@@ -49,6 +49,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.network.chat.contents.objects.ObjectInfo;
 import net.minecraft.network.chat.contents.objects.PlayerSprite;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -248,6 +249,9 @@ public final class ItemUtils {
 					return id + "_100M";
 				}
 			}
+			case "FACTION_RABBIT" -> {
+				return id + "_" + customData.getStringOr("faction_rabbit_id", "").toUpperCase(Locale.ENGLISH);
+			}
 			case "" -> {
 				Screen currentScreen = Minecraft.getInstance().gui.screen();
 				if (currentScreen instanceof ContainerScreen container && container.getTitle().getString().startsWith("Superpairs")) {
@@ -327,6 +331,7 @@ public final class ItemUtils {
 			case "PARTY_HAT_CRAB", "BALLOON_HAT_2024", "BALLOON_HAT_2025", "CAKE_HAT_2026" -> id + "_" + customData.getStringOr("party_hat_color", "").toUpperCase(Locale.ENGLISH);
 			case "PARTY_HAT_CRAB_ANIMATED" -> "PARTY_HAT_CRAB_" + customData.getStringOr("party_hat_color", "").toUpperCase(Locale.ENGLISH) + "_ANIMATED";
 			case "PARTY_HAT_SLOTH" -> id + "_" + customData.getStringOr("party_hat_emoji", "").toUpperCase(Locale.ENGLISH);
+			case "FACTION_RABBIT" -> id + "_" + customData.getStringOr("faction_rabbit_id", "").toUpperCase(Locale.ENGLISH);
 			default -> id.replace(":", "-");
 		};
 	}
@@ -738,20 +743,30 @@ public final class ItemUtils {
 	public static <T extends ItemInstance & SkyblockerStack> SkyblockItemRarity getItemRarity(T stack) {
 		if (stack.is(Items.AIR)) return SkyblockItemRarity.UNKNOWN;
 
-		if (!getCustomData(stack).getStringOr(ID, "").equals("PET")) {
-			return ItemUtils.getLore(stack)
-					.reversed()
-					.stream()
-					.map(Component::getString)
-					.map(SkyblockItemRarity::containsName)
-					.flatMap(Optional::stream)
-					.findFirst()
-					.orElse(SkyblockItemRarity.UNKNOWN);
-		} else {
+		// Pets
+		if (getCustomData(stack).getStringOr(ID, "").equals("PET")) {
 			PetInfo info = stack.getPetInfo();
 			if (info.isEmpty()) return SkyblockItemRarity.UNKNOWN;
 			return info.item().isPresent() && info.item().get().equals("PET_ITEM_TIER_BOOST") ? info.rarity().next() : info.rarity();
 		}
+
+		// Attempt to parse rarity from lore
+		Optional<SkyblockItemRarity> rarity = ItemUtils.getLore(stack)
+				.reversed()
+				.stream()
+				.map(Component::getString)
+				.map(SkyblockItemRarity::containsName)
+				.flatMap(Optional::stream)
+				.findFirst();
+		if (rarity.isPresent()) return rarity.get();
+
+		// Fall back to tooltip style for reforge stone core to work
+		Identifier tooltipStyle = stack.get(DataComponents.TOOLTIP_STYLE);
+		if (tooltipStyle != null && tooltipStyle.getNamespace().equals(Utils.HYPIXEL_SKYBLOCK_NAMESPACE)) {
+			return SkyblockItemRarity.containsName(tooltipStyle.getPath().toUpperCase(Locale.ENGLISH)).orElse(SkyblockItemRarity.UNKNOWN);
+		}
+
+		return SkyblockItemRarity.UNKNOWN;
 	}
 
 	/**

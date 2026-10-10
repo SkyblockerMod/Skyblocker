@@ -46,7 +46,7 @@ public class StatusBarTracker {
 	private static final Minecraft MINECRAFT = Minecraft.getInstance();
 
 	/// Caches the last message to avoid parsing the same message multiple times.
-	private static String lastMessage = "";
+	private static Component lastMessage = Component.empty();
 	/// Caches the last return value of {@link #onOverlayMessage(Component, boolean)}.
 	private static Component lastReturn = Component.empty();
 	private static long lastMessageTime = 0;
@@ -120,29 +120,31 @@ public class StatusBarTracker {
 		return InteractionResult.PASS;
 	}
 
-	private static boolean allowOverlayMessage(Component text, boolean overlay) {
-		return !onOverlayMessage(text, overlay).getString().isEmpty();
+	@VisibleForTesting
+	protected static boolean allowOverlayMessage(Component text, boolean overlay) {
+		return !overlay || !onOverlayMessage(text, overlay).getString().isEmpty();
 	}
 
 	private static Component onOverlayMessage(Component text, boolean overlay) {
 		if (!overlay || !Utils.isOnSkyblock()) {
 			return text;
 		}
-		String stringified = text.getString();
 
 		long now = System.currentTimeMillis();
-		if (lastMessage.equals(stringified) && lastMessageTime + 367 > now) { // Prime ms for a prime 7 ticks
+		if (lastMessage.equals(text) && lastMessageTime + 337 > now) { // Prime ms for a prime 7 ticks
 			return lastReturn;
 		}
-		lastMessage = stringified;
+		lastMessage = text;
 		lastMessageTime = now;
+		String stringified = text.getString();
 
 		try {
-			if (FancyStatusBars.isEnabled()) {
-				return lastReturn = Component.literal(update(stringified, SkyblockerConfigManager.get().chat.hideMana));
-			} else {
-				// Still update values for other parts of the mod to use
-				update(stringified, SkyblockerConfigManager.get().chat.hideMana);
+			// Always update values for other parts of the mod to use
+			String returned = update(stringified, SkyblockerConfigManager.get().chat.hideMana);
+
+			if (FancyStatusBars.INSTANCE.isEnabled() && !stringified.equals(returned)) {
+				// TODO This may still strip formatting from partially consumed message
+				return lastReturn = Component.literal(returned);
 			}
 		} catch (Exception e) {
 			String stripped = ChatFormatting.stripFormatting(stringified);
@@ -164,7 +166,7 @@ public class StatusBarTracker {
 				status = RIFT_TIME_STATUS.matcher(ChatFormatting.stripFormatting(statuses.group("status")));
 
 				// Rift time
-				if (FancyStatusBars.isExperienceFancyBarEnabled() && status.find())
+				if (FancyStatusBars.INSTANCE.isExperienceFancyBarEnabled() && status.find())
 					statuses.appendReplacement(output, "");
 			} else {
 				status = HEALTH_STATUS.matcher(ChatFormatting.stripFormatting(statuses.group("status")));
@@ -173,7 +175,7 @@ public class StatusBarTracker {
 				if (status.find()) {
 					updateHealth(status);
 
-					if (FancyStatusBars.isHealthFancyBarEnabled()) {
+					if (FancyStatusBars.INSTANCE.isHealthFancyBarEnabled()) {
 						if (status.group("healing") == null) {
 							statuses.appendReplacement(output, "");
 						// Parse healing again to add back formatting
@@ -193,14 +195,14 @@ public class StatusBarTracker {
 				} else if (status.usePattern(DEFENSE_STATUS).find()) {
 					defense = RegexUtils.parseIntFromMatcher(status, "defense");
 
-					if (FancyStatusBars.isHealthFancyBarEnabled())
+					if (FancyStatusBars.INSTANCE.isHealthFancyBarEnabled())
 						statuses.appendReplacement(output, "");
 					else
 						statuses.appendReplacement(output, "$0");
 				// Vitality
 				} else if (status.usePattern(VITALITY_STATUS).find()) {
 					updateVitality(status);
-					if (FancyStatusBars.isBarEnabled(StatusBarType.VITALITY))
+					if (FancyStatusBars.INSTANCE.isBarEnabled(StatusBarType.VITALITY))
 						statuses.appendReplacement(output, "");
 					else
 						statuses.appendReplacement(output, "$0");
@@ -214,7 +216,7 @@ public class StatusBarTracker {
 			} else if (status.usePattern(MANA_STATUS).find()) {
 				updateMana(status);
 
-				if (FancyStatusBars.isBarEnabled(StatusBarType.INTELLIGENCE))
+				if (FancyStatusBars.INSTANCE.isBarEnabled(StatusBarType.INTELLIGENCE))
 					statuses.appendReplacement(output, "");
 				else
 					statuses.appendReplacement(output, "$0");
@@ -250,7 +252,7 @@ public class StatusBarTracker {
 	private static void updateVitality(Matcher m) {
 		if (!SkyblockerConfigManager.get().uiAndVisuals.bars.hasSeenVitalityAtLeastOnce) {
 			SkyblockerConfigManager.updateOnly(config -> config.uiAndVisuals.bars.hasSeenVitalityAtLeastOnce = true);
-			FancyStatusBars.makeVitalityVisible();
+			FancyStatusBars.INSTANCE.makeVitalityVisible();
 		}
 		vitality.update(new Resource(RegexUtils.parseIntFromMatcher(m, "vitality"), RegexUtils.parseIntFromMatcher(m, "max"), 0));
 	}
