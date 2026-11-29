@@ -2,14 +2,13 @@
 
 ## Highlight
 * Update to 26.3
-  * Has full support for OIT/Improved Transparency
-* Remove Enrichment Swapper from Bits Helper
+  * Has full support for Improved Transparency (OIT)
 * Fix HTTP sockets not closing
 * Fix NEU repo update problems
-* Fix looting enchantment abbreviation not working
+* Fix Looting Enchantment Abbreviation not working
 * Fix McGrubber count updater
-* Fix item ability detection
-* Fix map blur causing crash when the window gets resized
+* Fix Item Ability detection
+* Fix Map Blur causing crash when the window gets resized
 
 ## What's Changed
 * fix SlayerBossBar regex by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2805
