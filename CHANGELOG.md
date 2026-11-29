@@ -1,3 +1,33 @@
+# Release 6.12.0 (Beta 1)
+
+## Highlight
+* Update to 26.3
+  * Has full support for Improved Transparency (OIT)
+* Fix HTTP sockets not closing
+* Fix NEU repo update problems
+* Fix Looting Enchantment Abbreviation not working
+* Fix Slayer Boss Bar not working
+* Fix McGrubber count updater
+* Fix Item Ability detection
+* Fix Map Blur causing crash when the window gets resized
+
+## What's Changed
+* fix SlayerBossBar regex by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2805
+* looting_new Enchantment Abbreviation by @Bedrock-Armor in https://github.com/SkyblockerMod/Skyblocker/pull/2814
+* Remove Enrichment Swapper from BitsHelper by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2794
+* Fix Phoenix Pet Loading in PV2 by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2816
+* refresh http client every 20 minutes by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2806
+* Fix Ability Name Pattern by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2815
+* redownload repo on JGitInternalException by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2808
+* fix mc grubber updater by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2791
+* Fix Map Blur crash when resizing game window by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2822
+* 26.3 by @AzureAaron in https://github.com/SkyblockerMod/Skyblocker/pull/2828
+
+
+**Full Changelog**: https://github.com/SkyblockerMod/Skyblocker/compare/v6.11.0+26.2...v6.12.0-beta.1+26.3
+
+___
+
 # Release 6.11.0
 
 ## Highlight
