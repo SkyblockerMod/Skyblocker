@@ -36,7 +36,7 @@ public class FossilCalculations {
 	 * @return the probability of a fossil being in a tile
 	 */
 
-	protected static double[] getFossilChance(Structures.TileGrid tiles, String percentage) {
+	protected static double[] getFossilChance(Structures.TileGrid tiles, @Nullable String percentage) {
 		int[] total = new int[EXCAVATOR_WIDTH * EXCAVATOR_HEIGHT];
 		minimumTiles = EXCAVATOR_WIDTH * EXCAVATOR_HEIGHT;
 		AtomicInteger fossilCount = new AtomicInteger();
