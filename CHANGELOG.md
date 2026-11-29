@@ -6,6 +6,7 @@
 * Fix HTTP sockets not closing
 * Fix NEU repo update problems
 * Fix Looting Enchantment Abbreviation not working
+* Fix Slayer Boss Bar not working
 * Fix McGrubber count updater
 * Fix Item Ability detection
 * Fix Map Blur causing crash when the window gets resized
