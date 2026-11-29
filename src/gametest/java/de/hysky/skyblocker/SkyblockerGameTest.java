@@ -51,6 +51,15 @@ public class SkyblockerGameTest implements FabricClientGameTest {
 			singleplayer.getConnection().waitForChunksRender();
 			context.assertScreenshotEquals(TestScreenshotComparisonOptions.of("skyblocker_render").saveWithFileName("skyblocker_render"));
 
+			// Enable OIT then take and compare a screenshot.
+			context.runOnClient(client -> client.options.improvedTransparency().set(true));
+			context.waitTicks(20);
+			singleplayer.getConnection().waitForChunksRender();
+			context.assertScreenshotEquals(TestScreenshotComparisonOptions.of("skyblocker_render_oit").saveWithFileName("skyblocker_render_oit"));
+
+			// Restore OIT setting
+			context.runOnClient(client -> client.options.improvedTransparency().set(false));
+
 			// Restore the fancy status bars config
 			context.runOnClient(_ -> {
 				config.forEach(pair -> FancyStatusBars.INSTANCE.statusBars.get(pair.key()).loadFromJson(pair.value()));
