@@ -63,6 +63,7 @@ public class DungeonMap {
 		));
 		ClientPlayConnectionEvents.JOIN.register((_, _, _) -> reset());
 		DungeonEvents.DUNGEON_STARTED_EARLY.register(DungeonMap::onDungeonStart);
+		DungeonEvents.DUNGEON_ENDED.register(DungeonMap::onDungeonEnded);
 	}
 
 	public static boolean shouldProcess() {
@@ -176,6 +177,11 @@ public class DungeonMap {
 
 	public static boolean isPlayerHovered(PlayerRenderState player, double mouseX, double mouseY) {
 		return player.mapPos().distanceSquared(mouseX, mouseY) < 16;
+	}
+
+	private static void onDungeonEnded() {
+		if (SkyblockerConfigManager.get().dungeons.dungeonMap.showScoreMap) return;
+		dungeonStarted = false;
 	}
 
 	private static void onDungeonStart() {
