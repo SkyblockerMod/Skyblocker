@@ -8,16 +8,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
 import de.hysky.skyblocker.skyblock.special.SpecialEffects;
+import de.hysky.skyblocker.utils.render.state.ItemActivationTextRenderState;
 
 @Mixin(ScreenEffectRenderer.class)
 public class ScreenEffectRendererMixin {
@@ -48,13 +47,16 @@ public class ScreenEffectRendererMixin {
 	@Inject(method = "renderItemActivationAnimation", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
 	private void skyblocker$renderSpecialEffectsItemName(PlayerRenderState playerRenderState, PoseStack poseStack, float partialTicks, SubmitNodeCollector submitNodeCollector, CallbackInfo ci) {
 		// Render item names for all special effect items
-		if (SpecialEffects.ITEM.get() != playerRenderState.itemActivation.item) return;
+		ItemActivationTextRenderState textRenderState = playerRenderState.getData(SpecialEffects.RENDER_STATE_KEY);
 
-		Component name = playerRenderState.itemActivation.item.getHoverName();
-		int x = -Minecraft.getInstance().font.width(name) / 2;
+		if (textRenderState == null) {
+			return;
+		}
+
+		int x = -textRenderState.width() / 2;
 		poseStack.pushPose();
 		poseStack.scale(-0.03125f, -0.03125f, 0.03125f);
-		submitNodeCollector.submitText(poseStack, x, 16f, name.getVisualOrderText(), false, Font.DisplayMode.POLYGON_OFFSET, 0xF000F0, 0xFFFFFFFF, 0, 0);
+		submitNodeCollector.submitText(poseStack, x, 16f, textRenderState.text(), false, Font.DisplayMode.POLYGON_OFFSET, 0xF000F0, 0xFFFFFFFF, 0, 0);
 		poseStack.popPose();
 	}
 }
