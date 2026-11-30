@@ -66,8 +66,8 @@ public class InvisibugHighlighter {
 	 * @param packet the incoming particle packet from the server
 	 */
 	private static void onParticle(ClientboundLevelParticlesPacket packet) {
-		if (isActive() && ParticleTypes.CRIT.equals(packet.getParticle().getType()) && client.level != null) {
-			Vec3 pos = new Vec3(packet.getX(), packet.getY(), packet.getZ());
+		if (isActive() && ParticleTypes.CRIT.equals(packet.particle().getType()) && client.level != null) {
+			Vec3 pos = new Vec3(packet.x(), packet.y(), packet.z());
 			// Exclude particles that are emitted from striking an NPC
 			if (client.level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(pos, 1, 1, 1)).isEmpty() && !isNearPet(client.level, pos)) {
 				handleInvisibugParticle(pos);
