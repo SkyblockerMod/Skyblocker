@@ -80,7 +80,7 @@ public abstract class EventEntry extends ContainerObjectSelectionList.Entry<Even
 	public void extractTooltip(GuiGraphicsExtractor graphics, int x, int y) {
 		EventInstance currentInstance = getInstance();
 		if (textHovered && currentInstance != null) {
-			graphics.tooltip(minecraft.font, currentInstance.createTooltip(showWarp), x, y, DefaultTooltipPositioner.INSTANCE, null);
+			graphics.tooltip(minecraft.font, currentInstance.createTooltip(showWarp), x, y, DefaultTooltipPositioner.INSTANCE, null, true);
 		}
 	}
 
