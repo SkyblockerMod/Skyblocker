@@ -120,7 +120,6 @@ public class UpcomingEventsTab implements RecipeTab {
 
 	@Override
 	public boolean keyPressed(double mouseX, double mouseY, KeyEvent keyInput) {
-		System.out.println("Hello: " + keyInput);
 		if (keyInput.input() == InputConstants.KEY_F) {
 			Optional<EventEntry.AutoUpdate> update = eventsList.getChildAt(mouseX, mouseY)
 					.filter(EventEntry.AutoUpdate.class::isInstance)
