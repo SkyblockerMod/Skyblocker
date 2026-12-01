@@ -9,7 +9,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 
-public record EmblemConstants(List<Emblem> skills, List<Emblem> catacombs, List<Emblem> levelling, List<Emblem> slayer, List<Emblem> achievement, List<Emblem> superstar, List<Emblem> special) {
+public record EmblemConstants(List<Emblem> skills, List<Emblem> catacombs, List<Emblem> levelling, List<Emblem> slayer, List<Emblem> achievement, List<Emblem> superstar, List<Emblem> discord, List<Emblem> special) {
 	public static final Codec<EmblemConstants> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Emblem.LIST_CODEC.fieldOf("skills").forGetter(EmblemConstants::skills),
 			Emblem.LIST_CODEC.fieldOf("catacombs").forGetter(EmblemConstants::catacombs),
@@ -17,12 +17,13 @@ public record EmblemConstants(List<Emblem> skills, List<Emblem> catacombs, List<
 			Emblem.LIST_CODEC.fieldOf("slayer").forGetter(EmblemConstants::slayer),
 			Emblem.LIST_CODEC.fieldOf("achievement").forGetter(EmblemConstants::achievement),
 			Emblem.LIST_CODEC.fieldOf("superstar").forGetter(EmblemConstants::superstar),
+			Emblem.LIST_CODEC.fieldOf("discord").forGetter(EmblemConstants::discord),
 			Emblem.LIST_CODEC.fieldOf("special").forGetter(EmblemConstants::special)
 			).apply(instance, EmblemConstants::new));
-	public static final EmblemConstants EMPTY = new EmblemConstants(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+	public static final EmblemConstants EMPTY = new EmblemConstants(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
 	public List<Emblem> all() {
-		return List.of(this.skills(), this.catacombs(), this.levelling(), this.slayer(), this.achievement(), this.superstar(), this.special()).stream()
+		return List.of(this.skills(), this.catacombs(), this.levelling(), this.slayer(), this.achievement(), this.superstar(), this.discord(), this.special()).stream()
 				.flatMap(List::stream)
 				.toList();
 	}
