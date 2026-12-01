@@ -38,8 +38,8 @@ public class FossilSolver extends SimpleContainerSolver implements TooltipAdder 
 	private static final Pattern PERCENTAGE_PATTERN = Pattern.compile("Fossil Excavation Progress: (\\d{1,2}.\\d)%");
 	private static final Pattern CHARGES_PATTERN = Pattern.compile("Chisel Charges Remaining: (\\d{1,2})");
 
-	private static String percentage;
-	private static double[] probability;
+	private static @Nullable String percentage;
+	private static double[] probability = new double[0];
 	private static int chiselLeft = -1;
 
 	public FossilSolver() {
@@ -88,7 +88,7 @@ public class FossilSolver extends SimpleContainerSolver implements TooltipAdder 
 	 * @param slots items to check tooltip of
 	 * @return null if there is none or the value of the percentage
 	 */
-	private String getFossilPercentage(Int2ObjectMap<ItemStack> slots) {
+	private @Nullable String getFossilPercentage(Int2ObjectMap<ItemStack> slots) {
 		for (ItemStack item : slots.values()) {
 			for (Component line : item.getTooltipLines(Item.TooltipContext.EMPTY, CLIENT.player, TooltipFlag.NORMAL)) {
 				Matcher matcher = PERCENTAGE_PATTERN.matcher(line.getString());
@@ -156,7 +156,7 @@ public class FossilSolver extends SimpleContainerSolver implements TooltipAdder 
 		//add minimum tiles left count
 		lines.add(Component.translatable("skyblocker.config.mining.glacite.fossilSolver.toolTip.minimumTilesLeft").append(Component.literal(String.valueOf(minimumTiles)).withStyle(chiselLeft >= minimumTiles ? ChatFormatting.YELLOW : ChatFormatting.RED)));
 		//add probability if available and not uncovered
-		if (focusedSlot != null && probability != null && probability.length > focusedSlot.getContainerSlot() && stack.getItem() == Items.STAINED_GLASS_PANE.brown()) {
+		if (focusedSlot != null && probability.length > focusedSlot.getContainerSlot() && stack.getItem() == Items.STAINED_GLASS_PANE.brown()) {
 			lines.add(Component.translatable("skyblocker.config.mining.glacite.fossilSolver.toolTip.probability").append(Component.literal(Math.round(probability[focusedSlot.getContainerSlot()] * 100) + "%").withStyle(ChatFormatting.YELLOW)));
 		}
 		//if only 1 type of fossil left and a fossil is partially uncovered add the fossil name
