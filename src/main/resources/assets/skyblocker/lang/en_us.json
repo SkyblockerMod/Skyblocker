@@ -348,6 +348,8 @@
   "skyblocker.config.dungeons.map.roomLabelType.SECRETS_FOUND": "Secrets Found",
   "skyblocker.config.dungeons.map.showOutline": "Show Outline",
   "skyblocker.config.dungeons.map.showRoomLabels": "Show Room Labels",
+  "skyblocker.config.dungeons.map.showScoreMap": "Show Score Map",
+  "skyblocker.config.dungeons.map.showScoreMap.@Tooltip": "Whether to show the map on screen when it is displaying the Dungeon Score.",
   "skyblocker.config.dungeons.map.showSelfHead": "Show Self Head",
   "skyblocker.config.dungeons.map.showSelfHead.@Tooltip": "This feature will not work if a user uses /nick, making it hard to determine their identity.",
 
