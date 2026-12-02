@@ -155,6 +155,14 @@ public class DungeonsCategory {
 								.controller(ConfigUtils.createBooleanController())
 								.build())
 						.option(Option.<Boolean>createBuilder()
+								.name(Component.translatable("skyblocker.config.dungeons.map.showScoreMap"))
+								.description(Component.translatable("skyblocker.config.dungeons.map.showScoreMap.@Tooltip"))
+								.binding(defaults.dungeons.dungeonMap.showScoreMap,
+										() -> config.dungeons.dungeonMap.showScoreMap,
+										newValue -> config.dungeons.dungeonMap.showScoreMap = newValue)
+								.controller(ConfigUtils.createBooleanController())
+								.build())
+						.option(Option.<Boolean>createBuilder()
 								.name(Component.translatable("skyblocker.config.dungeons.map.fancyMap"))
 								.binding(defaults.dungeons.dungeonMap.fancyMap,
 										() -> config.dungeons.dungeonMap.fancyMap,
