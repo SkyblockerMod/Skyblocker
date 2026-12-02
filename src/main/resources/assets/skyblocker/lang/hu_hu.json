@@ -1955,5 +1955,7 @@
     "skyblocker.config.hunting.moongladeMobs.highlightInvisibug": "Invisibug Kiemelése",
     "skyblocker.config.hunting.moongladeMobs.highlightInvisibug.@Tooltip": "Kiemeli az Invisibugokat alapértelmezetten türkizzel, ezt a színt módosítani lehet.",
     "skyblocker.config.hunting.moongladeMobs.highlightInvisibugColor": "Invisibug Kemelés Színe",
-    "skyblocker.itemProtection.added.safer": "*tárgyad most már egy picit nagyobb biztonságban érzi magát :')*"
+    "skyblocker.itemProtection.added.safer": "*tárgyad most már egy picit nagyobb biztonságban érzi magát :')*",
+    "skyblocker.config.dungeons.map.showScoreMap": "Pont Térkép Mutatása",
+    "skyblocker.config.dungeons.map.showScoreMap.@Tooltip": "A térkép folyamatos mutatása a képernyőn, amikor az a Dungeon Pontokat mutatja."
 }
