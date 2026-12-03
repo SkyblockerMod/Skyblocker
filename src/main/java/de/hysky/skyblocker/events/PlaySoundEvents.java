@@ -17,7 +17,7 @@ public class PlaySoundEvents {
 	/**
 	 * Called to determine whether a {@code sound} should be played or not.
 	 */
-	public static final Event<AllowSound> ALLOW_SOUND = EventFactory.create(AllowSound.class, EventFactory.Behavior.STOP_ON_FALSE);
+	public static final Event<AllowSound> ALLOW_SOUND = EventFactory.create(AllowSound.class, EventFactory.Behavior.ALL_TRUE);
 
 	@Environment(EnvType.CLIENT)
 	@FunctionalInterface
