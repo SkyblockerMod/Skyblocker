@@ -13,23 +13,11 @@ public class PlaySoundEvents {
 	 *
 	 * @implNote This event always fires regardless of any other events.
 	 */
-	public static final Event<FromServer> FROM_SERVER = EventFactory.createArrayBacked(FromServer.class, callbacks -> packet -> {
-		for (FromServer callback : callbacks) {
-			callback.onPlaySoundFromServer(packet);
-		}
-	});
+	public static final Event<FromServer> FROM_SERVER = EventFactory.create(FromServer.class);
 	/**
 	 * Called to determine whether a {@code sound} should be played or not.
 	 */
-	public static final Event<AllowSound> ALLOW_SOUND = EventFactory.createArrayBacked(AllowSound.class, callbacks -> sound -> {
-		boolean allowSound = true;
-
-		for (AllowSound callback : callbacks) {
-			allowSound &= callback.allowSound(sound);
-		}
-
-		return allowSound;
-	});
+	public static final Event<AllowSound> ALLOW_SOUND = EventFactory.create(AllowSound.class, EventFactory.Behavior.ALL_TRUE);
 
 	@Environment(EnvType.CLIENT)
 	@FunctionalInterface

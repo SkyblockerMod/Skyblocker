@@ -10,11 +10,7 @@ public class ParticleEvents {
 	/**
 	 * Called upon receiving a {@link ClientboundLevelParticlesPacket} from the server.
 	 */
-	public static final Event<FromServer> FROM_SERVER = EventFactory.createArrayBacked(FromServer.class, callbacks -> packet -> {
-		for (FromServer callback : callbacks) {
-			callback.onParticleFromServer(packet);
-		}
-	});
+	public static final Event<FromServer> FROM_SERVER = EventFactory.create(FromServer.class);
 
 	@Environment(EnvType.CLIENT)
 	@FunctionalInterface
