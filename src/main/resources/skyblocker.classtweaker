@@ -49,6 +49,9 @@ accessible	field	com/mojang/blaze3d/vertex/DefaultVertexFormat	UV2_FORMAT	Lcom/m
 accessible	field	com/mojang/blaze3d/vertex/DefaultVertexFormat	NORMAL_FORMAT	Lcom/mojang/renderpearl/api/GpuFormat;
 accessible	field	com/mojang/blaze3d/vertex/DefaultVertexFormat	LINE_WIDTH_FORMAT	Lcom/mojang/renderpearl/api/GpuFormat;
 
+# Apple Silicon buffer workaround (GlCommandEncoderMixin)
+accessible	field	com/mojang/renderpearl/backend/opengl/GlBuffer	canPersistentMap	Z
+
 # Custom Screens
 # Gets rid of a compiler error for Eclipse (I guess its more strict)
 accessible	class	net/minecraft/client/gui/components/AbstractSelectionList$Entry
