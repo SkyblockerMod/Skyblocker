@@ -19,7 +19,7 @@ import de.hysky.skyblocker.utils.Location;
 @RegisterWidget
 public class PickobulusHudWidget extends ElementBasedWidget {
 	private static final MutableComponent TITLE = Component.literal("Pickobulus").withStyle(ChatFormatting.BLUE, ChatFormatting.BOLD);
-	private static final Set<Location> AVAILABLE_LOCATIONS = EnumSet.of(Location.GOLD_MINE, Location.DEEP_CAVERNS, Location.DWARVEN_MINES, Location.CRYSTAL_HOLLOWS, Location.GLACITE_MINESHAFTS);
+	private static final Set<Location> AVAILABLE_LOCATIONS = EnumSet.of(Location.GOLEMFORGE, Location.DEEP_CAVERNS, Location.DWARVEN_MINES, Location.CRYSTAL_HOLLOWS, Location.GLACITE_MINESHAFTS);
 	private static @Nullable PickobulusHudWidget instance;
 
 	public PickobulusHudWidget() {

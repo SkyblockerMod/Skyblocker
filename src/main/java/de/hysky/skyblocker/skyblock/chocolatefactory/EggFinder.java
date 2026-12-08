@@ -59,7 +59,7 @@ public class EggFinder {
 	private static final Pattern NO_EGGS_PATTERN = Pattern.compile("^There are no hidden Chocolate Rabbit Eggs nearby! Try again later!$");
 	private static final Set<Location> LOCATIONS = Set.of(
 			Location.BACKWATER_BAYOU, Location.CRIMSON_ISLE, Location.CRYSTAL_HOLLOWS, Location.DEEP_CAVERNS,
-			Location.DUNGEON_HUB, Location.DWARVEN_MINES, Location.GALATEA, Location.GOLD_MINE, Location.HUB,
+			Location.DUNGEON_HUB, Location.DWARVEN_MINES, Location.GALATEA, Location.GOLEMFORGE, Location.HUB,
 			Location.LOTUS_ATOLL, Location.SPIDERS_DEN, Location.THE_END, Location.THE_FARMING_ISLAND, Location.THE_PARK,
 			Location.TORRHUS_CANYON
 	);
