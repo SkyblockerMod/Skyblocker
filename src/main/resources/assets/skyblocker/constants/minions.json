@@ -22,6 +22,7 @@
 		"MINING": [
 			"COAL",
 			"COBBLESTONE",
+			"COPPER",
 			"DIAMOND",
 			"EMERALD",
 			"ENDER_STONE",
@@ -55,12 +56,18 @@
 			"CAVESPIDER",
 			"REVENANT",
 			"TARANTULA",
+			"SVEN",
 			"VOIDLING"
 		],
 		"FISHING": [
 			"CLAY",
+			"SQUID",
 			"LILY_PAD",
-			"FISHING"
+			"PUFFERFISH",
+			"COD",
+			"SALMON",
+			"SPONGE",
+			"TROPICAL_FISH"
 		],
 		"FORAGING": [
 			"ACACIA",
