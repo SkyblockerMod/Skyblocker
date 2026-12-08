@@ -170,7 +170,7 @@ public class PickobulusHelper {
 							|| Utils.getArea() == Area.DwarvenMines.GREAT_GLACITE_LAKE) handleGlaciteTunnels(pos, state, i, j, k);
 					else if (Utils.getArea() == Area.DwarvenMines.GLACITE_MINESHAFTS) handleGlaciteMineshafts(pos, state, i, j, k);
 					else switch (Utils.getLocation()) {
-						case GOLD_MINE, DEEP_CAVERNS, DWARVEN_MINES -> handleConvertIntoBedrock(pos, state, i, j, k);
+						case GOLEMFORGE, DEEP_CAVERNS, DWARVEN_MINES -> handleConvertIntoBedrock(pos, state, i, j, k);
 						case CRYSTAL_HOLLOWS -> handleCrystalHollows(pos, state, i, j, k);
 						case GLACITE_MINESHAFTS -> handleGlaciteMineshafts(pos, state, i, j, k); // This doesn't seem to be actually possible according to the API?
 					}
