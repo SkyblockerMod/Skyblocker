@@ -3,6 +3,7 @@ package de.hysky.skyblocker.skyblock.profileviewer2.utils;
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -29,6 +30,9 @@ import de.hysky.skyblocker.utils.datafixer.LegacyItemStackFixer;
 public class ItemLoader {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final int INVENTORY_SIZE = 36;
+	private static final Comparator<ItemStack> ACCESSORY_SORTING = Comparator.comparing(ItemStack::getSkyblockRarity)
+			.reversed()
+			.thenComparing(stack -> stack.getHoverName().getString());
 
 	public static CompletableFuture<ProfileItemStorage> decodeItems(ProfileMember member) {
 		return CompletableFuture.supplyAsync(() -> decodeItemsInternal(member), Executors.newVirtualThreadPerTaskExecutor());
@@ -39,7 +43,7 @@ public class ItemLoader {
 		List<ItemStack> armour = member.inventories.armourContents != null ? decode(member.inventories.armourContents.data).reversed() : List.of();
 		List<ItemStack> equipment = member.inventories.equipmentContents != null ? decode(member.inventories.equipmentContents.data) : List.of();
 		List<ItemStack> enderChest = member.inventories.enderChestContents != null ? decode(member.inventories.enderChestContents.data) : List.of();
-		List<ItemStack> accessories = member.inventories.bagContents.talismanBag != null ? decode(member.inventories.bagContents.talismanBag.data) : List.of();
+		List<ItemStack> accessories = member.inventories.bagContents.talismanBag != null ? sortAccessories(decode(member.inventories.bagContents.talismanBag.data)) : List.of();
 
 		// The tree map will automatically sort the stringified number keys so the iteration order will be correct for free!
 		TreeMap<Integer, ProfileItemStorage.Backpack> backpacks = new TreeMap<>();
@@ -170,5 +174,14 @@ public class ItemLoader {
 		fixedInventory.addAll(inventory.subList(0, 9));
 
 		return List.copyOf(fixedInventory);
+	}
+
+	private static List<ItemStack> sortAccessories(List<ItemStack> accessories) {
+		List<ItemStack> sorted = new ArrayList<>(accessories);
+		// Remove empty item stacks since these sort to be first
+		sorted.removeIf(ItemStack::isEmpty);
+		sorted.sort(ACCESSORY_SORTING);
+
+		return List.copyOf(sorted);
 	}
 }
