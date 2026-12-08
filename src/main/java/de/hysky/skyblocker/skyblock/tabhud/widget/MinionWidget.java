@@ -12,6 +12,7 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.Items;
 
 import de.hysky.skyblocker.annotations.RegisterWidget;
+import de.hysky.skyblocker.skyblock.tabhud.util.Ico;
 import de.hysky.skyblocker.skyblock.tabhud.util.PlayerListManager;
 import de.hysky.skyblocker.skyblock.tabhud.widget.element.Elements;
 import de.hysky.skyblocker.skyblock.tabhud.widget.element.PlainTextElement;
@@ -29,6 +30,7 @@ public class MinionWidget extends TabHudWidget {
 
 	// hmm...
 	static {
+		// Combat
 		MIN_ICOS.put("Blaze", new FlexibleItemStack(Items.BLAZE_ROD));
 		MIN_ICOS.put("Cave Spider", new FlexibleItemStack(Items.SPIDER_EYE));
 		MIN_ICOS.put("Creeper", new FlexibleItemStack(Items.GUNPOWDER));
@@ -39,6 +41,8 @@ public class MinionWidget extends TabHudWidget {
 		MIN_ICOS.put("Slime", new FlexibleItemStack(Items.SLIME_BALL));
 		MIN_ICOS.put("Spider", new FlexibleItemStack(Items.STRING));
 		MIN_ICOS.put("Zombie", new FlexibleItemStack(Items.ROTTEN_FLESH));
+
+		// Farming
 		MIN_ICOS.put("Cactus", new FlexibleItemStack(Items.CACTUS));
 		MIN_ICOS.put("Carrot", new FlexibleItemStack(Items.CARROT));
 		MIN_ICOS.put("Chicken", new FlexibleItemStack(Items.CHICKEN));
@@ -53,12 +57,24 @@ public class MinionWidget extends TabHudWidget {
 		MIN_ICOS.put("Rabbit", new FlexibleItemStack(Items.RABBIT));
 		MIN_ICOS.put("Sheep", new FlexibleItemStack(Items.WOOL.white()));
 		MIN_ICOS.put("Sugar Cane", new FlexibleItemStack(Items.SUGAR_CANE));
+		MIN_ICOS.put("Sunflower", Ico.SUNFLOWER);
 		MIN_ICOS.put("Wheat", new FlexibleItemStack(Items.WHEAT));
+
+		// Fishing
 		MIN_ICOS.put("Clay", new FlexibleItemStack(Items.CLAY));
 		MIN_ICOS.put("Fishing", new FlexibleItemStack(Items.FISHING_ROD));
+		MIN_ICOS.put("Squid", new FlexibleItemStack(Items.INK_SAC));
 		MIN_ICOS.put("Lily Pad", new FlexibleItemStack(Items.LILY_PAD));
+		MIN_ICOS.put("Pufferfish", new FlexibleItemStack(Items.PUFFERFISH));
+		MIN_ICOS.put("Cod", new FlexibleItemStack(Items.COD));
+		MIN_ICOS.put("Salmon", new FlexibleItemStack(Items.SALMON));
+		MIN_ICOS.put("Sponge", new FlexibleItemStack(Items.SPONGE));
+		MIN_ICOS.put("Tropical Fish", new FlexibleItemStack(Items.TROPICAL_FISH));
+
+		// Mining
 		MIN_ICOS.put("Coal", new FlexibleItemStack(Items.COAL));
 		MIN_ICOS.put("Cobblestone", new FlexibleItemStack(Items.COBBLESTONE));
+		MIN_ICOS.put("Coppper", Ico.COPPER);
 		MIN_ICOS.put("Diamond", new FlexibleItemStack(Items.DIAMOND));
 		MIN_ICOS.put("Emerald", new FlexibleItemStack(Items.EMERALD));
 		MIN_ICOS.put("End Stone", new FlexibleItemStack(Items.END_STONE));
@@ -77,11 +93,16 @@ public class MinionWidget extends TabHudWidget {
 		MIN_ICOS.put("Redstone", new FlexibleItemStack(Items.REDSTONE));
 		MIN_ICOS.put("Sand", new FlexibleItemStack(Items.SAND));
 		MIN_ICOS.put("Snow", new FlexibleItemStack(Items.SNOWBALL));
+
+		// Slayer
 		MIN_ICOS.put("Inferno", new FlexibleItemStack(Items.BLAZE_SPAWN_EGG));
 		MIN_ICOS.put("Revenant", new FlexibleItemStack(Items.ZOMBIE_SPAWN_EGG));
+		MIN_ICOS.put("Sven", new FlexibleItemStack(Items.WOLF_SPAWN_EGG));
 		MIN_ICOS.put("Tarantula", new FlexibleItemStack(Items.SPIDER_SPAWN_EGG));
 		MIN_ICOS.put("Vampire", new FlexibleItemStack(Items.REDSTONE));
 		MIN_ICOS.put("Voidling", new FlexibleItemStack(Items.ENDERMAN_SPAWN_EGG));
+
+		// Foraging
 		MIN_ICOS.put("Acacia", new FlexibleItemStack(Items.ACACIA_LOG));
 		MIN_ICOS.put("Birch", new FlexibleItemStack(Items.BIRCH_LOG));
 		MIN_ICOS.put("Dark Oak", new FlexibleItemStack(Items.DARK_OAK_LOG));
