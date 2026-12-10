@@ -12,7 +12,6 @@ import de.hysky.skyblocker.utils.ServerTickCounter;
 
 @Mixin(ClientCommonPacketListenerImpl.class)
 public class ClientCommonPacketListenerImplMixin {
-
 	@Inject(method = "handlePing", at = @At("RETURN"))
 	private void skyblocker$onServerTick(ClientboundPingPacket packet, CallbackInfo ci) {
 		ServerTickCounter.onServerTick(packet);

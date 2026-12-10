@@ -393,6 +393,10 @@ public class UIAndVisualsConfig {
 
 		public Color teleportOverlayColor = new Color(0x7F761594, true);
 
+		public boolean showFailedEtherwarp = false;
+
+		public Color failedEtherwarpColor = new Color(0x7FFF0000, true);
+
 		public HighlightType highlightType = HighlightType.HIGHLIGHT;
 
 		public enum HighlightType {
