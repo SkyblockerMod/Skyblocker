@@ -46,14 +46,14 @@
   ],
   "accessWidener": "skyblocker.classtweaker",
   "depends": {
-    "fabricloader": ">=0.20.1",
-    "fabric-api": ">=0.166.0+26.3",
-	"dandelion": ">=1.0.0-alpha.23+26.3",
-	"yet_another_config_lib_v3": ">=3.9.7+26.3",
-	"fabric-language-kotlin": "*",
-	"render-chest": ">=2.0.0+26.3",
-    "hm-api": ">=1.0.5+26.3",
-    "minecraft": "~26.3",
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": ">=${fabric_api_version}",
+    "dandelion": ">=${dandelion_version}",
+    "yet_another_config_lib_v3": ">=${yacl_version}",
+    "fabric-language-kotlin": "*",
+    "render-chest": ">=${render_chest_version}",
+    "hm-api": ">=${hm_api_version}",
+    "minecraft": "~${minecraft_version}",
     "java": ">=25"
   },
   "conflicts": {
