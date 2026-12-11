@@ -47,7 +47,7 @@
   "accessWidener": "skyblocker.classtweaker",
   "depends": {
     "fabricloader": ">=0.20.1",
-    "fabric-api": ">=0.166.0+26.3",
+    "fabric-api": ">=0.168.0+26.3",
 	"dandelion": ">=1.0.0-alpha.23+26.3",
 	"yet_another_config_lib_v3": ">=3.9.7+26.3",
 	"fabric-language-kotlin": "*",
