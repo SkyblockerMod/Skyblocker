@@ -43,7 +43,9 @@ public final class HoneyhiveHighlighter extends AbstractBlockHighlighter {
 	@Init
 	public static void initClass() {
 		INSTANCE.init();
-		ClientEntityEvents.ENTITY_UNLOAD.register((entity, _) -> INSTANCE.removePrompt(entity.getId()));
+		ClientEntityEvents.ENTITY_UNLOAD.register((entity, _) -> {
+			if (INSTANCE.shouldProcess()) INSTANCE.removePrompt(entity.getId());
+		});
 	}
 
 	public static void onArmorStandUpdate(ArmorStand armorStand) {
@@ -56,15 +58,11 @@ public final class HoneyhiveHighlighter extends AbstractBlockHighlighter {
 		if (armorStand.hasCustomName() && LOOT_PROMPT.equals(ChatFormatting.stripFormatting(armorStand.getName().getString()))) {
 			if (promptedHives.containsKey(armorStand.getId())) return;
 
-			// The prompt floats above the hive, check a few blocks down from the armor stand to find it
-			BlockPos.MutableBlockPos pos = armorStand.blockPosition().mutable().move(0, 1, 0);
-			for (int i = 0; i < 4; i++, pos.move(0, -1, 0)) {
-				if (armorStand.level().getBlockState(pos).is(Blocks.BEE_NEST)) {
-					BlockPos hive = pos.immutable();
-					promptedHives.put(armorStand.getId(), hive);
-					highlightedBlocks.add(hive);
-					return;
-				}
+			// The prompt is a tall armor stand standing under the hive, so the hive is the block right above its position
+			BlockPos hive = armorStand.blockPosition().above();
+			if (armorStand.level().getBlockState(hive).is(Blocks.BEE_NEST)) {
+				promptedHives.put(armorStand.getId(), hive);
+				highlightedBlocks.add(hive);
 			}
 		} else {
 			removePrompt(armorStand.getId());
