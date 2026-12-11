@@ -2,28 +2,28 @@
 
 ## Highlight
 * Dungeon Map now appears as soon as the run starts
-* Dead players no longer mess up leap menu ordering
-* Update Quiz solver minion answer
+* Dead players no longer mess up Leap Menu ordering
+* Update Quiz Solver minion answer
 * Improve Boulder Solver
 * Add support for Sven T5 Minibosses for highlights
 * Add support for Sven T5 XP in the Slayer HUD
 * Add support for new Golemforge Ores in Pickobulus Helper
 * Add support for new minions in the Fancy HUD
 * Add Giant Killer 7 and Sharpness 7 to Dungeon/Rare Drop Special Effects
-* Change all instances of "Gold Mine" to "Golemforge"
-* Change Enchantment Abbreviations
+* Update "Gold Mine" to "Golemforge"
+* Update Enchantment Abbreviations for 0.28
 * Change "Unknown" to "Everywhere" in Waypoints screen
-* Remove BBE breaks clause (26.3 only)
+* Remove BBE breaks clause
+* Remove Claw and Helix fossils from Fossil Solver
 * Fix Accessory Helper not tracking accessories
 * Fix Rare Drop Special Effects not detecting some drop messages
-* Fix Claw and Helix fossils not being removed from solver
 * Fix outdated Bits Helper prices
 * Fix Sweep Overlay warning potentially showing as soon as you join a new server
 * Fix Brass display in Garden Tab Widget
 * Fix Trophy Fish widget in the Crimson Isle having two buttons
-* Fix upcoming events toast tooltip spacing
+* Fix Upcoming Events toast tooltip spacing
 * Fix items in the Profile Viewer
-* Fix custom armour trim command suggestions
+* Fix Custom Armor Trim command suggestions
 
 ## What's Changed
 * Some small fixes for 26.3 by @kevinthegreat1 in https://github.com/SkyblockerMod/Skyblocker/pull/2831
