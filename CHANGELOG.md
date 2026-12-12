@@ -24,6 +24,7 @@
 * Fix Upcoming Events toast tooltip spacing
 * Fix items in the Profile Viewer
 * Fix Custom Armor Trim command suggestions
+* Fix Chat Confirmation Prompt Helper not working
 
 ## What's Changed
 * Some small fixes for 26.3 by @kevinthegreat1 in https://github.com/SkyblockerMod/Skyblocker/pull/2831
@@ -39,6 +40,7 @@
 * fix accessory helper after hypixel update by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2811
 * Boulder solver improvements by @kevinthegreat1 in https://github.com/SkyblockerMod/Skyblocker/pull/2752
 * Update unique minions count by @AzureAaron in https://github.com/SkyblockerMod/Skyblocker/pull/2838
+* Fix Chat ConfirmationPromptHelper by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2755
 
 
 **Full Changelog**: https://github.com/SkyblockerMod/Skyblocker/compare/v6.12.0-beta.1+26.3...v6.12.0-beta.2+26.3
