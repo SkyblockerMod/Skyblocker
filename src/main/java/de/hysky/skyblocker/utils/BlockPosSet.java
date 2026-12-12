@@ -15,8 +15,8 @@ public class BlockPosSet extends AbstractSet<BlockPos> implements Cloneable {
 	/// new BlockPos(unhashLong(TOMBSTONE)) and
 	/// new BlockPos(unhashLong(EMPTY)),
 	/// aka the coordinates
-	/// [15_425_900, 107, 31_185_031] and
-	/// [31_556_398, 107, 9_164_935].
+	/// [-9_604_034, 943, 31_561_579] and
+	/// [14_952_429, 943, 31_561_579].
 	/// However, this is unlikely to be an issue, as both positions
 	/// are outside the world border (+-30_000_000, +-30_000_000)
 	protected static final long TOMBSTONE = Long.MAX_VALUE;
@@ -214,6 +214,7 @@ public class BlockPosSet extends AbstractSet<BlockPos> implements Cloneable {
 
 	public void clearRetainingCapacity() {
 		this.size = 0;
+		this.tombstones = 0;
 		Arrays.fill(this.entries, EMPTY);
 	}
 
@@ -231,13 +232,12 @@ public class BlockPosSet extends AbstractSet<BlockPos> implements Cloneable {
 	/// (2 instructions worth of latency vs 5) while still providing
 	/// a good distribution from empirical testing.
 	public static long hashLong(final long l) {
-		// https://github.com/torvalds/linux/blob/master/include/linux/hash.h#L42 <- this one sucks
-		// https://www.pcg-random.org/posts/does-it-beat-the-minimal-standard.html <- used the 64 bit mcg constant
-		return Long.rotateRight(l * 0xCB45348A28CB43BDL, 32); // 64 bit mcg
+		// Constants empirically selected to avoid clustering in common shape volumes
+		return Long.rotateRight(l * 0xCAED30F520AB7CB1L, 38);
 	}
 
 	public static long unhashLong(final long h) {
-		return Long.rotateLeft(h, 32) * 0xE3EBDD17C2778F95L;
+		return Long.rotateLeft(h, 38) * 0x53796641E6894C51L;
 	}
 
 	@Override
