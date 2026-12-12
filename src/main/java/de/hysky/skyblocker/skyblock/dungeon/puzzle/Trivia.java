@@ -184,7 +184,7 @@ public class Trivia extends DungeonPuzzle {
 			answers.put("How many Fairy Souls are there in Hub?", getFairySoulsSizeString("hub"));
 			answers.put("How many Fairy Souls are there in The Hub?", getFairySoulsSizeString("hub"));
 			answers.put("How many Fairy Souls are there in Deep Caverns?", getFairySoulsSizeString("mining_2"));
-			answers.put("How many Fairy Souls are there in Gold Mine?", getFairySoulsSizeString("mining_1"));
+			answers.put("How many Fairy Souls are there in Golemforge?", getFairySoulsSizeString("mining_1"));
 			answers.put("How many Fairy Souls are there in Dungeon Hub?", getFairySoulsSizeString("dungeon_hub"));
 		});
 	}
