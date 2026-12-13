@@ -16,6 +16,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.util.StringRepresentable;
 
+import de.hysky.skyblocker.DisableAll;
 import de.hysky.skyblocker.skyblock.GyroOverlay;
 import de.hysky.skyblocker.skyblock.item.slottext.SlotTextMode;
 import de.hysky.skyblocker.skyblock.tabhud.screenbuilder.pipeline.Positioner;
@@ -212,6 +213,7 @@ public class UIAndVisualsConfig {
 
 		public int tabHudScale = 100;
 
+		@DisableAll.Ignored
 		public boolean showVanillaTabByDefault = true;
 
 		public TabHudStyle style = TabHudStyle.FANCY;
