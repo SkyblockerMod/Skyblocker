@@ -23,6 +23,8 @@ public class SkyMallFilterTest extends ChatFilterTest<SkyMallFilter> {
 		assertMatches("New buff: -20% Pickaxe Ability cooldowns.");
 		assertMatches("New buff: 10x chance to find Golden and Diamond Goblins.");
 		assertMatches("New buff: Gain 5x Titanium drops.");
+		// As of 2026-12-13 this buff's chat message does not end with a period unlike the others .-.
+		assertMatches("New buff: Gain 5x Titanium drops");
 	}
 
 	@Test
