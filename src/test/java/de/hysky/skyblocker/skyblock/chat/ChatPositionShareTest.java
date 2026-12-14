@@ -31,6 +31,8 @@ class ChatPositionShareTest {
 	@Test
 	void recognizesCoordinateSeparators() throws ReflectiveOperationException {
 		assertCoordinates("Guild > Player: 143,\u202f108,\u202f93", "143", "108", "93");
+		assertCoordinates("Guild > Player: 143,\u00a0108,\u00a093", "143", "108", "93");
+		assertCoordinates("Guild > Player: -655\u00a0107\u00a0-741", "-655", "107", "-741");
 		assertCoordinates("Guild > Player: -655\u202f107\u202f-741", "-655", "107", "-741");
 		assertCoordinates("Guild > Player: -703.5 162 3.5", "-703", "162", "3");
 		assertCoordinates("Guild > Player: 383.5, 126, 645.5", "383", "126", "645");
