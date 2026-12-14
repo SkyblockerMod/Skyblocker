@@ -1922,7 +1922,7 @@
     "skyblocker.config.hunting.moongladeMobs.highlightHideonleaf": "Surbrillance des Hideonleaf",
     "skyblocker.config.hunting.moongladeMobs.highlightHideonleaf.@Tooltip": "Marque les Hideonleaf qui se camoufle parmi le feuillage du Moonglade Marsh.",
     "skyblocker.config.hunting.moongladeMobs.highlightInvisibug": "Surbrillance des Invisibug",
-    "skyblocker.config.hunting.moongladeMobs.highlightInvisibug.@Tooltip": "Marque les Invisibug en cyan par défaut, avec l'option de changer de couleur.",
+    "skyblocker.config.hunting.moongladeMobs.highlightInvisibug.@Tooltip": "Marque les Invisibug qui se dissimule à la vue de tous.",
     "skyblocker.config.hunting.moongladeMobs.highlightInvisibugColor": "Couleur de la Surbrillance des Invisibug",
     "skyblocker.config.hunting.moongladeMobs.highlightShellwise": "Surbrillance des Shellwise",
     "skyblocker.config.hunting.moongladeMobs.highlightShellwise.@Tooltip": "Marque les Shellwise dont l'attribut d'immunité au recul est très convoité.",
@@ -1973,5 +1973,7 @@
     "skyblocker.hud.missingTabWidget[2]": "Assurez vous qu'il soit visible dans le tab vanilla,",
     "skyblocker.hud.missingTabWidget[3]": "qui est accessible en maintenant",
     "skyblocker.hud.missingTabWidget[4]": "soit %s or (%s et %s).",
-    "skyblocker.itemProtection.added.safer": "*ton objet est désormais un peu mieux protégé :')*"
+    "skyblocker.itemProtection.added.safer": "*ton objet est désormais un peu mieux protégé :')*",
+    "skyblocker.config.dungeons.map.showScoreMap": "Afficher la Carte avec le Score",
+    "skyblocker.config.dungeons.map.showScoreMap.@Tooltip": "Afficher ou non la carte à l’écran lorsque le Score du Donjon est affiché."
 }
