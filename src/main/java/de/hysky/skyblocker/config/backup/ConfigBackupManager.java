@@ -104,7 +104,8 @@ public class ConfigBackupManager {
 
 	public enum ConfigType {
 		MAIN(SkyblockerConfigManager.getConfigPath()),
-		HUD_WIDGETS(WidgetManager.FILE);
+		HUD_WIDGETS(WidgetManager.FILE),
+		WAYPOINTS(SkyblockerMod.CONFIG_DIR.resolve("waypoints.json"));
 
 		private final Path path;
 		private final String baseName;

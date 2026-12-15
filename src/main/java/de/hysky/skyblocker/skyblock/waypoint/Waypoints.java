@@ -54,6 +54,7 @@ import net.minecraft.util.StringRepresentable;
 
 import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
+import de.hysky.skyblocker.config.backup.ConfigBackupManager;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
 import de.hysky.skyblocker.utils.Constants;
 import de.hysky.skyblocker.utils.Location;
@@ -141,6 +142,7 @@ public class Waypoints {
 	}
 
 	public static void saveWaypoints(Minecraft client) {
+		ConfigBackupManager.backupConfig(ConfigBackupManager.ConfigType.WAYPOINTS);
 		try (BufferedWriter writer = Files.newBufferedWriter(WAYPOINTS_FILE)) {
 			JsonElement waypointsJson = CODEC.encodeStart(JsonOps.INSTANCE, List.copyOf(waypoints.values())).resultOrPartial(LOGGER::error).orElseThrow();
 			SkyblockerMod.GSON.toJson(waypointsJson, writer);
