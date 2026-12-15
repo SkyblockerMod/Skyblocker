@@ -36,10 +36,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set jar name
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         if: ${{ !inputs.skip_modify_version }}
         with:
           result-encoding: string
@@ -61,13 +61,13 @@ jobs:
             fs.writeFileSync("./gradle.properties", file);
 
       - name: Set up JDK 25
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: 'microsoft'
           java-version: '25'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
         with:
           cache-disabled: true
       - name: Build with Gradle
@@ -83,7 +83,7 @@ jobs:
             **/build/test-results/
 
       - name: Process artifacts
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         id: fname
         with:
           result-encoding: string
@@ -107,14 +107,14 @@ jobs:
         graphics_backend: [opengl, vulkan]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Set up JDK 25
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: 'microsoft'
           java-version: '25'
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v6
         with:
           cache-disabled: true
 
