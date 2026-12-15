@@ -27,20 +27,24 @@ public class RoomPreview {
 				dispatcher.register(ClientCommands.literal(SkyblockerMod.NAMESPACE).then(ClientCommands.literal("dungeons")
 						.then(ClientCommands.literal("preview").then(ClientCommands.literal("loadRoom").then(argument("type", StringArgumentType.string()).suggests(DungeonManager::suggestRoomTypes)
 								.then(argument("room", StringArgumentType.string()).suggests((ctx, sB) -> DungeonManager.suggestRooms(ctx.getArgument("type", String.class), sB))
-										.executes(RoomPreview::startPreview))))))));
+										.executes(RoomPreview::startPreviewCommand))))))));
 	}
 
-	private static int startPreview(CommandContext<FabricClientCommandSource> ctx) {
+	private static int startPreviewCommand(CommandContext<FabricClientCommandSource> ctx) {
+		CLIENT.schedule(() -> RoomPreview.startPreview(ctx));
+		return Command.SINGLE_SUCCESS;
+	}
+
+	private static void startPreview(CommandContext<FabricClientCommandSource> ctx) {
 		if (DungeonManager.getRoomBlockData(ctx.getArgument("type", String.class), ctx.getArgument("room", String.class)).isEmpty()) {
 			ctx.getSource().sendFeedback(Component.translatable("skyblocker.dungeons.roomPreview.invalidRoom").withStyle(ChatFormatting.RED));
-			return -1;
+			return;
 		}
 
 		CLIENT.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE);
 		if (CLIENT.hasSingleplayerServer() && CLIENT.getSingleplayerServer() != null) CLIENT.getSingleplayerServer().stopServer();
 		RoomPreviewServer.createServer();
 		RoomPreviewServer.loadRoom(ctx.getArgument("type", String.class), ctx.getArgument("room", String.class));
-		return Command.SINGLE_SUCCESS;
 	}
 
 	static void onJoin() {
