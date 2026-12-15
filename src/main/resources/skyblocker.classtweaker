@@ -49,10 +49,13 @@ accessible	field	com/mojang/blaze3d/vertex/DefaultVertexFormat	UV2_FORMAT	Lcom/m
 accessible	field	com/mojang/blaze3d/vertex/DefaultVertexFormat	NORMAL_FORMAT	Lcom/mojang/blaze3d/GpuFormat;
 accessible	field	com/mojang/blaze3d/vertex/DefaultVertexFormat	LINE_WIDTH_FORMAT	Lcom/mojang/blaze3d/GpuFormat;
 
+# Apple Silicon buffer workaround (GlCommandEncoderMixin)
+accessible	field	com/mojang/blaze3d/opengl/GlBuffer	canPersistentMap	Z
+
 # Custom Screens
 # Gets rid of a compiler error for Eclipse (I guess its more strict)
 accessible	class	net/minecraft/client/gui/components/AbstractSelectionList$Entry
-extendable  method  net/minecraft/client/gui/screens/inventory/AbstractContainerScreen isHovering (Lnet/minecraft/world/inventory/Slot;DD)Z
+extendable	method	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	isHovering	(Lnet/minecraft/world/inventory/Slot;DD)Z
 
 # Quick Nav
 accessible	method	net/minecraft/client/gui/screens/Screen	addWidget	(Lnet/minecraft/client/gui/components/events/GuiEventListener;)Lnet/minecraft/client/gui/components/events/GuiEventListener;
@@ -62,7 +65,7 @@ accessible	field	net/minecraft/ChatFormatting	code	C
 
 # Server Resource Packs
 accessible	field	net/minecraft/client/resources/server/DownloadedPackSource	manager	Lnet/minecraft/client/resources/server/ServerPackManager;
-accessible	field	net/minecraft/client/resources/server/ServerPackManager packs Ljava/util/List;
+accessible	field	net/minecraft/client/resources/server/ServerPackManager	packs	Ljava/util/List;
 accessible	class	net/minecraft/client/resources/server/ServerPackManager$ServerPackData
 accessible	field	net/minecraft/client/resources/server/ServerPackManager$ServerPackData	url	Ljava/net/URL;
 
