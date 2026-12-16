@@ -89,6 +89,7 @@ public class RareDropSpecialEffects {
 			case "Judgement Core" -> "JUDGEMENT_CORE";
 			//Blaze
 			case "High Class Archfiend Dice" -> "HIGH_CLASS_ARCHFIEND_DICE";
+			case "Sharpness VII" -> "SHARPNESS;7";
 
 			//Fishing
 			case "Prince's Crown Jewel" -> " PRINCES_CROWN_JEWEL";

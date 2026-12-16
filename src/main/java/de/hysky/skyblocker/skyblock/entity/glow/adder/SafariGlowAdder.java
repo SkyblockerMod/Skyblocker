@@ -74,6 +74,11 @@ public class SafariGlowAdder extends MobGlowAdder {
 			return false;
 		}
 
+		// Ignore entities whose custom name is hidden
+		if (!entity.isCustomNameVisible()) {
+			return false;
+		}
+
 		if (entity instanceof ItemDisplay display) {
 			ItemStack stack = display.getItemStack();
 

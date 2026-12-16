@@ -97,7 +97,7 @@ public class BitsHelper extends SimpleContainerSolver implements TooltipAdder {
 
 	private static final Object2IntMap<String> CAT_ABIPHONE = Util.make(new Object2IntOpenHashMap<>(), map -> {
 		map.put("TRIO_CONTACTS_ADDON", 6450);
-		map.put("ABICASE_SUMSUNG_1", 15000);
+		map.put("ABICASE_SUMSUNG_1", 5000);
 		map.put("ABICASE_SUMSUNG_2", 25000);
 		map.put("ABICASE_REZAR", 26000);
 		map.put("ABICASE_BLUE_AQUA", 17000);
@@ -113,26 +113,17 @@ public class BitsHelper extends SimpleContainerSolver implements TooltipAdder {
 	});
 
 	private static final Object2IntMap<String> CAT_ENCHANTS = Util.make(new Object2IntOpenHashMap<>(), map -> {
-		map.put("ENCHANTMENT_HECATOMB_1", 6000);
 		map.put("ENCHANTMENT_EXPERTISE_1", 4000);
 		map.put("ENCHANTMENT_COMPACT_1", 4000);
 		map.put("ENCHANTMENT_CULTIVATING_1", 4000);
+		map.put("ENCHANTMENT_ABSORB_1", 4000);
 		map.put("ENCHANTMENT_CHAMPION_1", 4000);
+		map.put("ENCHANTMENT_HECATOMB_1", 6000);
 		map.put("ENCHANTMENT_TOXOPHILITE_1", 4000);
 	});
 
 	private static final Object2IntMap<String> CAT_ENRICHMENTS = Util.make(new Object2IntOpenHashMap<>(), map -> {
-		map.put("TALISMAN_ENRICHMENT_WALK_SPEED", 5000);
-		map.put("TALISMAN_ENRICHMENT_INTELLIGENCE", 5000);
-		map.put("TALISMAN_ENRICHMENT_CRITICAL_DAMAGE", 5000);
-		map.put("TALISMAN_ENRICHMENT_CRITICAL_CHANCE", 5000);
-		map.put("TALISMAN_ENRICHMENT_STRENGTH", 5000);
-		map.put("TALISMAN_ENRICHMENT_DEFENSE", 5000);
-		map.put("TALISMAN_ENRICHMENT_HEALTH", 5000);
-		map.put("TALISMAN_ENRICHMENT_MAGIC_FIND", 5000);
-		map.put("TALISMAN_ENRICHMENT_FEROCITY", 5000);
-		map.put("TALISMAN_ENRICHMENT_SEA_CREATURE_CHANCE", 5000);
-		map.put("TALISMAN_ENRICHMENT_ATTACK_SPEED", 5000);
+		map.put("ACCESSORY_ENRICHMENT", 5000);
 	});
 
 	private static final Map<String, Map<String, Integer>> CATEGORIES = Map.of(

@@ -68,6 +68,7 @@ public class DungeonsSpecialEffects {
 			//M6
 			case "Giant's Sword" -> "GIANTS_SWORD";
 			case "Fourth Master Star" -> "FOURTH_MASTER_STAR";
+			case "Enchanted Book (Giant Killer VII)" -> "GIANT_KILLER;7";
 
 			//M7
 			case "Necron Dye" -> "NECRON_DYE";
