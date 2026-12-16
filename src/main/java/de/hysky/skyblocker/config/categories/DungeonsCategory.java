@@ -157,6 +157,7 @@ public class DungeonsCategory {
 						.option(Option.<Boolean>createBuilder()
 								.name(Component.translatable("skyblocker.config.dungeons.map.showScoreMap"))
 								.description(Component.translatable("skyblocker.config.dungeons.map.showScoreMap.@Tooltip"))
+								.tags(CommonTags.ADDED_IN_6_12_0)
 								.binding(defaults.dungeons.dungeonMap.showScoreMap,
 										() -> config.dungeons.dungeonMap.showScoreMap,
 										newValue -> config.dungeons.dungeonMap.showScoreMap = newValue)

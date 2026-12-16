@@ -1,5 +1,9 @@
 package de.hysky.skyblocker;
 
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
@@ -94,6 +98,8 @@ public class DisableAll {
 	protected static void disableEntries(Object target) throws IllegalAccessException {
 		for (Field field : target.getClass().getDeclaredFields()) {
 			if (Modifier.isStatic(field.getModifiers())) continue;
+			if (field.isAnnotationPresent(Ignored.class)) continue;
+
 			field.setAccessible(true);
 			Object value = field.get(target);
 			Class<?> type = field.getType();
@@ -119,5 +125,11 @@ public class DisableAll {
 				disableEntries(value);
 			}
 		}
+	}
+
+	/// Annotating a field with this causes it to be ignored by Disable All.
+	@Target(ElementType.FIELD)
+	@Retention(RetentionPolicy.RUNTIME)
+	public @interface Ignored {
 	}
 }

@@ -36,7 +36,7 @@ public class ServerWidget extends TabHudWidget {
 				case String s when s.contains("server") -> this.addSimpleIcoText(Ico.NTAG, "Server ID:", ChatFormatting.GRAY, string.split(":", 2)[1]);
 				case String s when s.contains("gems") -> this.addElement(Elements.iconTextComponent(Ico.EMERALD, text));
 				case String s when s.contains("crystals") -> this.addElement(Elements.iconTextComponent(Ico.EMERALD, text));
-				case String s when s.contains("copper") -> this.addElement(Elements.iconTextComponent(Ico.COPPER, text));
+				case String s when s.contains("brass") -> this.addElement(Elements.iconTextComponent(Ico.RESIN_BRICK, text));
 				case String s when s.contains("garden") -> this.addElement(Elements.iconTextComponent(Ico.EXPERIENCE_BOTTLE, text));
 				case String s when s.contains("fairy") -> this.addElement(Elements.iconTextComponent(ItemRepository.getItemStack("PLACEABLE_FAIRY_SOUL_RIFT", Ico.FAIRY_SOUL), text));
 				case String s when s.contains("rain") -> this.addElement(Elements.iconTextComponent(Ico.WATER, text));

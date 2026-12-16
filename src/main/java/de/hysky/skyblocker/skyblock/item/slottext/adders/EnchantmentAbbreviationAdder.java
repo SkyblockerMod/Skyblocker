@@ -44,6 +44,7 @@ public class EnchantmentAbbreviationAdder extends SimpleSlotTextAdder {
 		ENCHANTMENT_ABBREVIATIONS.put("blast_protection", "BP");
 		ENCHANTMENT_ABBREVIATIONS.put("blessing", "BL");
 		ENCHANTMENT_ABBREVIATIONS.put("bug_blender", "BUG");
+		ENCHANTMENT_ABBREVIATIONS.put("butcher", "BU");
 
 		ENCHANTMENT_ABBREVIATIONS.put("caster", "CAT");
 		ENCHANTMENT_ABBREVIATIONS.put("cayenne", "CAY");
@@ -139,7 +140,6 @@ public class EnchantmentAbbreviationAdder extends SimpleSlotTextAdder {
 		ENCHANTMENT_ABBREVIATIONS.put("silk_touch", "ST");
 		ENCHANTMENT_ABBREVIATIONS.put("small_brain", "SB");
 		ENCHANTMENT_ABBREVIATIONS.put("smarty_pants", "SP");
-		ENCHANTMENT_ABBREVIATIONS.put("smelting_touch", "SMT");
 		ENCHANTMENT_ABBREVIATIONS.put("smite", "SMI");
 		ENCHANTMENT_ABBREVIATIONS.put("smoldering", "SML");
 		ENCHANTMENT_ABBREVIATIONS.put("snipe", "SN");

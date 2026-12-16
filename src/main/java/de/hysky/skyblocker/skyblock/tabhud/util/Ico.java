@@ -69,6 +69,7 @@ public class Ico {
 	public static final FlexibleItemStack B_ROD = new FlexibleItemStack(Items.BLAZE_ROD);
 	public static final FlexibleItemStack B_POWDER = new FlexibleItemStack(Items.BLAZE_POWDER);
 	public static final FlexibleItemStack BOW = new FlexibleItemStack(Items.BOW);
+	public static final FlexibleItemStack RESIN_BRICK = new FlexibleItemStack(Items.RESIN_BRICK);
 	public static final FlexibleItemStack COPPER = new FlexibleItemStack(Items.COPPER_INGOT);
 	public static final FlexibleItemStack NETHERITE_UPGRADE_ST = new FlexibleItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE);
 	public static final FlexibleItemStack COMPOSTER = new FlexibleItemStack(Items.COMPOSTER);
