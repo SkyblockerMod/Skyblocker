@@ -311,7 +311,7 @@ public class SafariCritters {
 		assert MINECRAFT.level != null && MINECRAFT.player != null;
 
 		// Confirm block is within player's camera angle
-		if (!FrustumUtils.isVisible(frustum, pos)) return true;
+		if (!FrustumUtils.isVisible(frustum, pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1)) return true;
 
 		// Raycast to confirm if block is visible to player
 		BlockHitResult blockHitResult = MINECRAFT.level.clip(new ClipContext(MINECRAFT.player.getEyePosition(), side, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, MINECRAFT.player));
