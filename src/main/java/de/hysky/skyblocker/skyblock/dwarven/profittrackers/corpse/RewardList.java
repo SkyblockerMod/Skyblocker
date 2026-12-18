@@ -58,6 +58,7 @@ public class RewardList extends ContainerObjectSelectionList<RewardList.Abstract
 		rewards.sort(Comparator.comparingInt(RewardList::comparePriority).thenComparing(Reward::itemId));
 
 		Reference2IntArrayMap<CorpseType> keyAmounts = lootList.stream()
+				.filter(loot -> !loot.keySaved())
 				.collect(Reference2IntArrayMap::new,
 						(map, loot) -> map.mergeInt(loot.corpseType(), 1, Integer::sum),
 						Reference2IntArrayMap::putAll);
