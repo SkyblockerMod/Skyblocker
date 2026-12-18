@@ -13,6 +13,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import de.hysky.skyblocker.skyblock.itemlist.ItemRepository;
 import de.hysky.skyblocker.utils.ItemUtils;
 
 public class EnchantmentBookItemLookup implements WikiLookup {
@@ -31,6 +32,13 @@ public class EnchantmentBookItemLookup implements WikiLookup {
 
 	@Override
 	public void open(ItemStack itemStack, Player player) {
+		// Prefer the repo's wiki link (e.g. BUTCHER;6 -> /w/Butcher), since "<Name>_Enchantment" pages only exist for some enchantments
+		String wikiLink = ItemRepository.getWikiLink(itemStack.getNeuName());
+		if (wikiLink != null) {
+			WikiLookupManager.openWikiLink(wikiLink, player);
+			return;
+		}
+
 		CompoundTag nbt = ItemUtils.getCustomData(itemStack);
 		CompoundTag enchantments = nbt.getCompoundOrEmpty("enchantments");
 		String firstEnchantment = Iterables.getFirst(enchantments.keySet(), null)
