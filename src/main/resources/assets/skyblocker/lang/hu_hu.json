@@ -1953,7 +1953,12 @@
     "skyblocker.config.helpers.bazaar.enableBazaarMax": "Bazaar Max Jelző Engedélyezése",
     "skyblocker.config.helpers.bazaar.enableBazaarMax.@Tooltip": "Írd be: 'max' (vagy: 'm', 'x') egy Bazaar mennyiségmegadó táblába és nyomd meg a szóközt, hogy a maximális rendelési mennyiséget használd ami a menüben látható.",
     "skyblocker.config.hunting.moongladeMobs.highlightInvisibug": "Invisibug Kiemelése",
-    "skyblocker.config.hunting.moongladeMobs.highlightInvisibug.@Tooltip": "Kiemeli az Invisibugokat alapértelmezetten türkizzel, ezt a színt módosítani lehet.",
+    "skyblocker.config.hunting.moongladeMobs.highlightInvisibug.@Tooltip": "Kiemeli az Invisibugokat amik az égen rejtőzködnek.",
     "skyblocker.config.hunting.moongladeMobs.highlightInvisibugColor": "Invisibug Kemelés Színe",
-    "skyblocker.itemProtection.added.safer": "*tárgyad most már egy picit nagyobb biztonságban érzi magát :')*"
+    "skyblocker.itemProtection.added.safer": "*tárgyad most már egy picit nagyobb biztonságban érzi magát :')*",
+    "skyblocker.config.dungeons.map.showScoreMap": "Pont Térkép Mutatása",
+    "skyblocker.config.dungeons.map.showScoreMap.@Tooltip": "A térkép folyamatos mutatása a képernyőn, amikor az a Dungeon Pontokat mutatja.",
+    "skyblocker.config.hud.widget.hide": "Elrejtés",
+    "skyblocker.config.hud.widget.unlock": "Feloldás",
+    "skyblocker.config.hud.widget.unlock.@Tooltip": "Feloldja a widget-et a szép tabról, így mozgathatóvá teszi."
 }
