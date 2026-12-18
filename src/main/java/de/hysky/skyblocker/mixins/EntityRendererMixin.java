@@ -20,7 +20,7 @@ import de.hysky.skyblocker.config.configs.SlayersConfig;
 import de.hysky.skyblocker.skyblock.entity.MobBoundingBoxes;
 import de.hysky.skyblocker.skyblock.slayers.SlayerManager;
 import de.hysky.skyblocker.skyblock.teleport.PredictiveSmoothAOTE;
-import de.hysky.skyblocker.skyblock.teleport.ResponsiveSmoothAOTE;
+import de.hysky.skyblocker.skyblock.teleport.ReactiveSmoothAOTE;
 import de.hysky.skyblocker.utils.Boxes;
 import de.hysky.skyblocker.utils.ColorUtils;
 
@@ -47,15 +47,10 @@ public class EntityRendererMixin {
 		Minecraft client = Minecraft.getInstance();
 
 		if (entity == client.player && !client.options.getCameraType().isFirstPerson()) {
-			Vec3 pos;
-			if (SkyblockerConfigManager.get().uiAndVisuals.smoothAOTE.predictive) {
-				pos = PredictiveSmoothAOTE.getInterpolatedPlayerPos();
-
-			} else {
-				pos = ResponsiveSmoothAOTE.getInterpolatedPlayerPos(partialTicks);
-			}
-			if (pos != null)
-			{
+			final Vec3 pos = SkyblockerConfigManager.get().uiAndVisuals.smoothAOTE.predictive ?
+					PredictiveSmoothAOTE.getVisualPlayerPos() :
+					ReactiveSmoothAOTE.getVisualPlayerPos(partialTicks);
+			if (pos != null) {
 				state.x = pos.x;
 				state.y = pos.y;
 				state.z = pos.z;

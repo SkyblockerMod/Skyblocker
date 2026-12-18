@@ -4,17 +4,15 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
+import de.hysky.skyblocker.config.configs.UIAndVisualsConfig;
 import de.hysky.skyblocker.utils.ItemUtils;
 import de.hysky.skyblocker.utils.render.RenderHelper;
 
-import static de.hysky.skyblocker.skyblock.teleport.PredictiveSmoothAOTE.getItemDistance;
-
-public class ResponsiveSmoothAOTE {
+public class ReactiveSmoothAOTE {
 	private static final Minecraft CLIENT = Minecraft.getInstance();
 
 	private static long startTime;
@@ -28,12 +26,22 @@ public class ResponsiveSmoothAOTE {
 		if (CLIENT.player == null || SkyblockerConfigManager.get().uiAndVisuals.smoothAOTE.maximumAddedLag == 0) return;
 		//make sure teleport is enabled for held item
 		ItemStack heldItem = CLIENT.player.getMainHandItem();
-		String itemId = heldItem.getSkyblockId();
-		CompoundTag customData = ItemUtils.getCustomData(heldItem);
-		int distance = getItemDistance(itemId, customData);
-		if (distance == -1) {
+
+		UIAndVisualsConfig.SmoothAOTE config = SkyblockerConfigManager.get().uiAndVisuals.smoothAOTE;
+		TeleportUtils.TeleportType teleport = TeleportUtils.TeleportType.get(
+				heldItem.getSkyblockId(),
+				ItemUtils.getCustomData(heldItem),
+				CLIENT.player.getLastSentInput().shift(),
+				config.enableWeirdTransmission,
+				config.enableInstantTransmission,
+				config.enableEtherTransmission,
+				config.enableSinrecallTransmission,
+				config.enableWitherImpact
+		);
+		if (teleport == null) {
 			return;
 		}
+
 		// make sure the camera is not in 3rd person if disabled
 		if (CLIENT.options.getCameraType() != CameraType.FIRST_PERSON && !SkyblockerConfigManager.get().uiAndVisuals.smoothAOTE.thirdPerson) {
 			return;
@@ -63,14 +71,13 @@ public class ResponsiveSmoothAOTE {
 
 
 		//return interpolated pos
-		if (lastPosition == null) return null; // some who still a problem here
 		lastPosition = lastPosition.add(teleportVector.scale(relativeProgress));
 		lastProgress = progress;
 		return lastPosition;
 	}
 
 	@Nullable
-	public static Vec3 getInterpolatedPlayerPos(float partialTicks) {
+	public static Vec3 getVisualPlayerPos(float partialTicks) {
 		if (CLIENT.player == null || cameraStartPos == null) return null;
 		Vec3 diff = CLIENT.player.getPosition(partialTicks).subtract(cameraStartPos);
 		Vec3 camara = getInterpolatedPos(cameraStartPos);

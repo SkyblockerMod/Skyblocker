@@ -677,6 +677,27 @@ public class UIAndVisualsCategory {
 										})
 								.controller(ColourController.createBuilder().hasAlpha(true).build())
 								.build())
+						.option(Option.<Boolean>createBuilder()
+								.name(Component.translatable("skyblocker.config.uiAndVisuals.teleportOverlay.showFailedEtherwarp"))
+								.description(Component.translatable("skyblocker.config.uiAndVisuals.teleportOverlay.showFailedEtherwarp.@Tooltip"))
+								.tags(CommonTags.LATEST_VERSION_TAG)
+								.binding(defaults.uiAndVisuals.teleportOverlay.showFailedEtherwarp,
+										() -> config.uiAndVisuals.teleportOverlay.showFailedEtherwarp,
+										newValue -> config.uiAndVisuals.teleportOverlay.showFailedEtherwarp = newValue)
+								.controller(ConfigUtils.createBooleanController())
+								.build())
+						.option(Option.<Color>createBuilder()
+								.name(Component.translatable("skyblocker.config.uiAndVisuals.teleportOverlay.failedEtherwarpColor"))
+								.description(Component.translatable("skyblocker.config.uiAndVisuals.teleportOverlay.failedEtherwarpColor.@Tooltip"))
+								.tags(CommonTags.LATEST_VERSION_TAG)
+								.binding(defaults.uiAndVisuals.teleportOverlay.failedEtherwarpColor,
+										() -> config.uiAndVisuals.teleportOverlay.failedEtherwarpColor,
+										newValue -> {
+											config.uiAndVisuals.teleportOverlay.failedEtherwarpColor = newValue;
+											TeleportOverlay.failedEtherwarpColorCallback(newValue);
+										})
+								.controller(ColourController.createBuilder().hasAlpha(true).build())
+								.build())
 						.option(Option.<UIAndVisualsConfig.TeleportOverlay.HighlightType>createBuilder()
 								.name(Component.translatable("skyblocker.config.uiAndVisuals.teleportOverlay.highlightType"))
 								.description(Component.translatable("skyblocker.config.uiAndVisuals.teleportOverlay.highlightType.@Tooltip"))
