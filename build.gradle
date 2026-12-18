@@ -273,11 +273,20 @@ base {
 }
 
 tasks.withType(ProcessResources).configureEach {
-	def version = project.version
-	inputs.property "version", version
+	def modMetadataProperties = [
+		version: project.version,
+		loader_version: project.loader_version,
+		fabric_api_version: project.fabric_api_version,
+		dandelion_version: project.dandelion_version,
+		yacl_version: project.yacl_version,
+		render_chest_version: project.render_chest_version,
+		hm_api_version: project.hm_api_version,
+		minecraft_version: project.minecraft_version
+	]
+	inputs.properties modMetadataProperties
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand modMetadataProperties
 	}
 }
 
