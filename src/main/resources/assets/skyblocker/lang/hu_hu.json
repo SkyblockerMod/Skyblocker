@@ -1960,5 +1960,7 @@
     "skyblocker.config.dungeons.map.showScoreMap.@Tooltip": "A térkép folyamatos mutatása a képernyőn, amikor az a Dungeon Pontokat mutatja.",
     "skyblocker.config.hud.widget.hide": "Elrejtés",
     "skyblocker.config.hud.widget.unlock": "Feloldás",
-    "skyblocker.config.hud.widget.unlock.@Tooltip": "Feloldja a widget-et a szép tabról, így mozgathatóvá teszi."
+    "skyblocker.config.hud.widget.unlock.@Tooltip": "Feloldja a widget-et a szép tabról, így mozgathatóvá teszi.",
+    "skyblocker.config.uiAndVisuals.chestValue.useNpcPriceOnly": "Csak NPC Árak Használata",
+    "skyblocker.config.uiAndVisuals.chestValue.useNpcPriceOnly.@Tooltip": "Csak az NPC áraival számol, a Bazárt és az Aukciókat figyelmen kívül hagyja."
 }
