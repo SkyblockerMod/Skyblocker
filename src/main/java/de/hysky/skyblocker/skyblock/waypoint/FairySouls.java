@@ -7,8 +7,10 @@ import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -54,6 +56,7 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 public class FairySouls {
 	private static final Logger LOGGER = LoggerFactory.getLogger(FairySouls.class);
 	private static final Supplier<Waypoint.Type> TYPE_SUPPLIER = () -> SkyblockerConfigManager.get().uiAndVisuals.waypoints.waypointType;
+	private static final List<Runnable> AFTER_LOAD_TASKS = new CopyOnWriteArrayList<>();
 	private static CompletableFuture<Void> fairySoulsLoaded;
 	private static int maxSouls = 0;
 	private static final Map<String, Map<BlockPos, ProfileAwareWaypoint>> fairySouls = new HashMap<>();
@@ -64,6 +67,13 @@ public class FairySouls {
 			LOGGER.error("[Skyblocker] Fairy Souls have not being initialized yet! Please ensure the Fairy Souls configs is initialized before modules calling this method in SkyblockerMod#onInitializeClient. This error can be safely ignore in a test environment.");
 			return CompletableFuture.completedFuture(null);
 		}
+
+		// Same logic as the NEU repo tasks
+		fairySoulsLoaded.thenRunAsync(runnable, SkyblockerMod.VIRTUAL_THREAD_EXECUTOR).exceptionally(e -> {
+			LOGGER.error("[Skyblocker Fairy Souls] Encountered unknown exception while running after load task", e);
+			return null;
+		}).thenRun(() -> AFTER_LOAD_TASKS.add(runnable)); // Add to the list after so it doesn't get executed twice.
+
 		return fairySoulsLoaded.thenRunAsync(runnable);
 	}
 
@@ -106,7 +116,13 @@ public class FairySouls {
 				LOGGER.error("[Skyblocker] Failed to load found fairy souls", e);
 			}
 			LOGGER.info("[Skyblocker] Loaded {} fairy souls across {} locations", fairySouls.values().stream().mapToInt(Map::size).sum(), fairySouls.size());
-		});
+		// Same logic as the NEU repo tasks
+		}).thenRunAsync(() -> {
+			AFTER_LOAD_TASKS.forEach(task -> CompletableFuture.runAsync(task, SkyblockerMod.VIRTUAL_THREAD_EXECUTOR).exceptionally(e -> {
+				LOGGER.error("[Skyblocker Fairy Souls] Encountered unknown exception while running after load task", e);
+				return null;
+			}));
+		}, SkyblockerMod.VIRTUAL_THREAD_EXECUTOR);
 	}
 
 	private static void saveFoundFairySouls(Minecraft client) {

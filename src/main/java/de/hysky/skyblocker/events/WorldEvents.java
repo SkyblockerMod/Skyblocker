@@ -15,11 +15,7 @@ public class WorldEvents {
 	 *
 	 * @implNote This event will not run when chunks are initially sent by the server and loaded by the client.
 	 */
-	public static final Event<BlockStateUpdate> BLOCK_STATE_UPDATE = EventFactory.createArrayBacked(BlockStateUpdate.class, callbacks -> (pos, oldState, newState) -> {
-		for (BlockStateUpdate callback : callbacks) {
-			callback.onBlockStateUpdate(pos, oldState, newState);
-		}
-	});
+	public static final Event<BlockStateUpdate> BLOCK_STATE_UPDATE = EventFactory.create(BlockStateUpdate.class);
 
 	@Environment(EnvType.CLIENT)
 	@FunctionalInterface

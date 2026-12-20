@@ -4,11 +4,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.mojang.logging.LogUtils;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.jetbrains.annotations.VisibleForTesting;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -48,7 +48,8 @@ public class Trivia extends DungeonPuzzle {
 	private static final Direction[] DIRECTIONS = new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
 	private static final ArrayList<AABB> BOXES_TO_HIGHLIGHT = new ArrayList<>();
 
-	private static final Map<String, List<String>> answers = new Object2ObjectOpenHashMap<>();
+	// Concurrent since fairy soul answers are inserted off-thread
+	private static final Map<String, List<String>> answers = new ConcurrentHashMap<>();
 	private List<String> solutions = Collections.emptyList();
 	private static String currentSolution = "";
 

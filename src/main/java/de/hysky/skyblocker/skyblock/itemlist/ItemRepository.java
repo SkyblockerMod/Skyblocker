@@ -114,6 +114,8 @@ public class ItemRepository {
 		items.sort(Comparator.<FlexibleItemStack, String>comparing(stack -> stack.getSkyblockId().replaceAll(".\\d+$", ""))
 				.thenComparingInt(stack -> stack.getSkyblockId().length())
 				.thenComparing(FlexibleItemStack::getSkyblockId)
+				// All pets share the ID "PET", so break ties by NEU ID (e.g. SNAIL;0 to SNAIL;4) to list them by type and rarity
+				.thenComparing(FlexibleItemStack::getNeuName)
 		);
 		itemsImported = true;
 
