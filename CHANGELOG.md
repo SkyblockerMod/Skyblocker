@@ -1,3 +1,40 @@
+# Release 6.12.0 (Beta 3)
+
+## Highlight
+* Add NPC Price Only option for Chest Value
+* Add Not Very Moldy Bread to Protected Consumables
+* Improve Enchanted Book Wiki Links
+* Improve sorting of items in the Recipe Book
+* Improve Fancy Tab editing interface
+* Fix Sack Message Price Value using Incorrect Items
+* Fix Golemforge Fairy Soul Trivia Question
+* Fix Room Preview not working on 26.3+
+* Fix name for two Dungeon Rooms
+
+## What's Changed
+* Fix Golemforge fairy souls question by @AzureAaron in https://github.com/SkyblockerMod/Skyblocker/pull/2844
+* fix gl error spam on mac with GLA by @dogfountain in https://github.com/SkyblockerMod/Skyblocker/pull/2834
+* Various Room Preview Fixes by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2847
+* make fancy tab a bit easier to deal with by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2779
+* Add not very moldy bread to protected consumables by @TheTerrariaGuy in https://github.com/SkyblockerMod/Skyblocker/pull/2792
+* improvement: Use generated invokers for the events by @AvrgUser in https://github.com/SkyblockerMod/Skyblocker/pull/2835
+* Sort pets in the item list by type and rarity by @ejerram1 in https://github.com/SkyblockerMod/Skyblocker/pull/2849
+* Fix Bazaar Helper Not Working on Buy Orders With Sackable Items by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2852
+* Fix sack message price ignoring items with duplicate names by @goldkunibert in https://github.com/SkyblockerMod/Skyblocker/pull/2784
+* show sweep details HUD only when holding a foraging axe by @legentpc in https://github.com/SkyblockerMod/Skyblocker/pull/2810
+* Use the repo wiki link for enchanted books by @ejerram1 in https://github.com/SkyblockerMod/Skyblocker/pull/2850
+* NPC price only option for ChestValue by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2781
+
+## New Contributors
+* @dogfountain made their first contribution in https://github.com/SkyblockerMod/Skyblocker/pull/2834
+* @AvrgUser made their first contribution in https://github.com/SkyblockerMod/Skyblocker/pull/2835
+* @ejerram1 made their first contribution in https://github.com/SkyblockerMod/Skyblocker/pull/2849
+* @goldkunibert made their first contribution in https://github.com/SkyblockerMod/Skyblocker/pull/2784
+
+**Full Changelog**: https://github.com/SkyblockerMod/Skyblocker/compare/v6.12.0-beta.2+26.3...v6.12.0-beta.3+26.3
+
+___
+
 # Release 6.12.0 (Beta 2)
 
 ## Highlight

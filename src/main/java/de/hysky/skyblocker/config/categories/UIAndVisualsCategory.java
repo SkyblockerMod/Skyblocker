@@ -198,6 +198,7 @@ public class UIAndVisualsCategory {
 						.option(Option.<Boolean>createBuilder()
 								.name(Component.translatable("skyblocker.config.uiAndVisuals.chestValue.useNpcPriceOnly"))
 								.description(Component.translatable("skyblocker.config.uiAndVisuals.chestValue.useNpcPriceOnly.@Tooltip"))
+								.tags(CommonTags.ADDED_IN_6_12_0)
 								.binding(defaults.uiAndVisuals.chestValue.useNpcPriceOnly,
 										() -> config.uiAndVisuals.chestValue.useNpcPriceOnly,
 										newValue -> config.uiAndVisuals.chestValue.useNpcPriceOnly = newValue)
