@@ -53,7 +53,7 @@
     "fabric-language-kotlin": "*",
     "render-chest": ">=${render_chest_version}",
     "hm-api": ">=${hm_api_version}",
-    "minecraft": "~${minecraft_version}",
+    "minecraft": "~26.3",
     "java": ">=25"
   },
   "conflicts": {
