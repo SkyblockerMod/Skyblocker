@@ -1,4 +1,4 @@
-/*package de.hysky.skyblocker.skyblock.item;
+package de.hysky.skyblocker.skyblock.item;
 
 import java.time.Duration;
 
@@ -7,6 +7,8 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -48,17 +50,17 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 	protected void init() {
 		super.init();
 		this.narrow = this.width < 379;
-		this.recipeBook.init(this.width, this.height, this.minecraft, this.narrow);
-		this.leftPos = this.recipeBook.updateScreenPosition(this.width, this.imageWidth);
+		this.recipeBook.init(this.width, this.height, this.minecraft);
+		this.recipeBook.setPosition(this.leftPos - this.recipeBook.xOffset/2, this.topPos);
 		this.addRenderableWidget(new ImageButton(this.leftPos + 5, this.height / 2 - 49, 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
 			this.recipeBook.toggleVisibility();
-			this.leftPos = this.recipeBook.updateScreenPosition(this.width, this.imageWidth);
+//			this.leftPos = this.recipeBook.updateScreenPosition(this.width, this.imageWidth);
 			button.setPosition(this.leftPos + 5, this.height / 2 - 49);
 			if (moreCraftsButton != null) moreCraftsButton.setPosition(this.leftPos + 152, this.topPos + 63);
 		}));
 		if (!menu.mirrorverse) {
 			moreCraftsButton = new ImageButton(this.leftPos + 152, topPos + 63, 16, 16, MORE_CRAFTS_TEXTURES,
-					_ -> this.slotClicked(menu.slots.get(26), menu.slots.get(26).index, 0, ContainerInput.PICKUP));
+					_ -> this.slotClicked(null, menu.slots.get(26).index, 0, ContainerInput.PICKUP));
 			moreCraftsButton.setTooltipDelay(Duration.ofMillis(250L));
 			moreCraftsButton.setTooltip(Tooltip.create(Component.literal("More Crafts")));
 			this.addRenderableWidget(moreCraftsButton);
@@ -86,18 +88,27 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 		} else {
 			super.extractRenderState(graphics);
 			this.recipeBook.extractRenderState(graphics);
-			this.recipeBook.extractGhostRecipe(graphics, true);
+			this.recipeBook.extractGhostRecipe(graphics, 0, 0, true);
 		}
-		this.extractTooltip(graphics);
-		this.recipeBook.extractTooltip(graphics, null);
+		this.extractContents(graphics);
+		this.extractCarriedItem(graphics);
 	}
 
 	@Override
-	protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot) {
-		ItemStack stack = slot.getItem();
-		if (slot.index == 23 && stack.is(Items.BARRIER)) return;
-		if (stack.is(Items.STAINED_GLASS_PANE.gray()) && stack.getSkyblockId().isEmpty()) return;
-		super.extractSlot(graphics, slot);
+	protected void extractSlots(final GuiGraphicsExtractor graphics) {
+		for (SlotGroup group : this.slotGroups) {
+			for (SlotWidget slotWidget : group.children()) {
+				if (slotWidget.slot().isActive()) {
+					this.updateQuickCrafting(slotWidget);
+				}
+				Slot slot = slotWidget.slot();
+				ItemStack stack = slot.getItem();
+				if (slot.index == 23 && stack.is(Items.BARRIER)) continue;
+				if (stack.is(Items.STAINED_GLASS_PANE.gray()) && stack.getSkyblockId().isEmpty()) continue;
+				slotWidget.extractRenderState(graphics);
+			}
+		}
+
 	}
 
 	@Override
@@ -128,14 +139,8 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 	}
 
 	@Override
-	protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
-		boolean bl = mouseX < (double) left || mouseY < (double) top || mouseX >= (double) (left + this.imageWidth) || mouseY >= (double) (top + this.imageHeight);
+	protected boolean hasClickedOutside(double mouseX, double mouseY) {
+		boolean bl = mouseX < (double) this.leftPos || mouseY < (double) this.topPos || mouseX >= (double) (this.leftPos + this.imageWidth) || mouseY >= (double) (this.topPos + this.imageHeight);
 		return this.recipeBook.hasClickedOutside(mouseX, mouseY, this.leftPos, this.topPos, this.imageWidth, this.imageHeight) && bl;
 	}
-
-	@Override
-	protected void slotClicked(Slot slot, int slotId, int button, ContainerInput actionType) {
-		super.slotClicked(slot, slotId, button, actionType);
-		this.recipeBook.slotClicked(slot);
-	}
-}*/
+}
