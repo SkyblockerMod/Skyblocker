@@ -24,6 +24,7 @@ import org.slf4j.LoggerFactory;
 
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.ClickEvent;
@@ -73,6 +74,7 @@ public final class CorpseProfitTracker extends AbstractProfitTracker {
 	private ObjectArrayList<CorpseLoot> currentProfileRewards = new ObjectArrayList<>();
 	private final ProfiledData<ObjectArrayList<CorpseLoot>> allRewards = new ProfiledData<>(getRewardFilePath("corpse-profits.json"), CorpseLoot.CODEC.listOf().xmap(ObjectArrayList::new, Function.identity()));
 	private boolean insideRewardMessage = false;
+	private final ResourcefulMessageTracker resourceful = new ResourcefulMessageTracker();
 	private @Nullable CorpseLoot lastCorpseLoot = null;
 
 	private CorpseProfitTracker() {} // Singleton
@@ -80,10 +82,12 @@ public final class CorpseProfitTracker extends AbstractProfitTracker {
 	@Init
 	public static void init() {
 		ClientReceiveMessageEvents.ALLOW_GAME.register(INSTANCE::onChatMessage);
+		ClientPlayConnectionEvents.DISCONNECT.register((_, _) -> INSTANCE.resourceful.reset());
 
 		INSTANCE.allRewards.init();
 
 		SkyblockEvents.PROFILE_CHANGE.register(INSTANCE::onProfileChange);
+		SkyblockEvents.LOCATION_CHANGE.register(_ -> INSTANCE.resourceful.reset());
 
 		// @formatter:off // Don't you hate it when your format style for chained method calls makes a chain like this incredibly ugly?
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, _) -> dispatcher.register(
@@ -118,6 +122,7 @@ public final class CorpseProfitTracker extends AbstractProfitTracker {
 	}
 
 	private void onProfileChange(String prevProfileId, String newProfileId) {
+		resourceful.reset();
 		if (!isEnabled()) return;
 		currentProfileRewards = allRewards.computeIfAbsent(ObjectArrayList::new);
 		recalculateAll();
@@ -129,8 +134,13 @@ public final class CorpseProfitTracker extends AbstractProfitTracker {
 
 	@SuppressWarnings("SameReturnValue")
 	private boolean onChatMessage(Component text, boolean overlay) {
-		if (Utils.getLocation() != Location.GLACITE_MINESHAFTS || !INSTANCE.isEnabled() || overlay) return true;
+		if (Utils.getLocation() != Location.GLACITE_MINESHAFTS || !INSTANCE.isEnabled()) {
+			resourceful.reset();
+			return true;
+		}
+		if (overlay) return true;
 		String message = text.getString();
+		boolean keySaved = resourceful.onMessage(message, System.nanoTime());
 
 		// Reward messages end with a separator like so
 		if (insideRewardMessage && message.equals("▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬")) {
@@ -179,7 +189,8 @@ public final class CorpseProfitTracker extends AbstractProfitTracker {
 				lastCorpseLoot = new CorpseLoot(
 						type,
 						new ObjectArrayList<>(),
-						Instant.now()
+						Instant.now(),
+						keySaved
 				);
 			} catch (IllegalArgumentException _) {
 				LOGGER.error("Unknown corpse type `{}` for message: `{}`. Report this!", corpse, message);
@@ -187,7 +198,7 @@ public final class CorpseProfitTracker extends AbstractProfitTracker {
 			}
 
 			try {
-				lastCorpseLoot.profit(lastCorpseLoot.profit() - type.getKeyPrice()); //Negated since the key price is a cost, not a reward
+				lastCorpseLoot.profit(lastCorpseLoot.profit() - lastCorpseLoot.keyPrice()); //Negated since the key price is a cost, not a reward
 			} catch (IllegalStateException _) { // This is thrown when the key price is not found
 				LOGGER.warn("No key price found for corpse type `{}`. Profit calculation will not be accurate, therefore it will not be sent to chat. It will still be added to the corpse history.", corpse);
 				lastCorpseLoot.markPriceDataIncomplete();
@@ -222,7 +233,7 @@ public final class CorpseProfitTracker extends AbstractProfitTracker {
 				reward.pricePerUnit(price.getAsDouble());
 			}
 			try {
-				corpseLoot.profit(corpseLoot.profit() - corpseLoot.corpseType().getKeyPrice());
+				corpseLoot.profit(corpseLoot.profit() - corpseLoot.keyPrice());
 			} catch (IllegalStateException _) {
 				LOGGER.warn("No key price found for corpse type `{}`. Profit calculation will not be accurate.", corpseLoot.corpseType());
 				corpseLoot.markPriceDataIncomplete();
