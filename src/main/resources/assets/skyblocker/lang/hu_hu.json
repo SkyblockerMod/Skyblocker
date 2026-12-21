@@ -814,7 +814,7 @@
     "skyblocker.dungeons.secretsTracker.failFeedback": "Nem sikerült kiszámolni, hogy ki mennyi titkot talált meg ebben a körben!",
     "skyblocker.config.dungeons.map.backgroundBlur": "Háttér Elmosása",
     "skyblocker.config.dungeons.map.showOutline": "Körvonal Mutatása",
-    "skyblocker.config.general.itemProtection.protectValuableConsumables.@Tooltip": "Megakadályozza az olyan tárgyak elfogyasztását, mint Bottles of Jyrre, Dark Cacao Truffle, Discrite, Moby Duck, és Rosewater Flask mielőtt azok kifejlődnek.",
+    "skyblocker.config.general.itemProtection.protectValuableConsumables.@Tooltip": "Megakadályozza az olyan tárgyak elfogyasztását, mint Bottles of Jyrre, Dark Cacao Truffle, Discrite, Moby Duck, Rosewater Flask és Not Very Moldy Bread mielőtt azok kifejlődnek.",
     "skyblocker.config.general.itemTooltip.enableAccessoriesHelper": "Kiegészítők (Accessories) Segítő Leírás Engedélyezése",
     "skyblocker.config.general.specialEffects.rareDyeDropEffects": "Ritka festék Drop Effektek",
     "skyblocker.config.mining.crystalsWaypoints.enabled": "Helyjelölők Engedélyezve",
