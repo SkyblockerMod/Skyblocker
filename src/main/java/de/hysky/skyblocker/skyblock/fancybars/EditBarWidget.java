@@ -88,21 +88,21 @@ public class EditBarWidget extends AbstractContainerWidget {
 	public int insideMouseY = 0;
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		if (isHovered()) {
-			insideMouseX = mouseX;
-			insideMouseY = mouseY;
+			insideMouseX = graphics.mouseX();
+			insideMouseY = graphics.mouseY();
 		} else {
-			int i = mouseX - insideMouseX;
-			int j = mouseY - insideMouseY;
+			int i = graphics.mouseX() - insideMouseX;
+			int j = graphics.mouseY() - insideMouseY;
 			if (i * i + j * j > 30 * 30) visible = false;
 		}
 		Matrix3x2fStack matrices = graphics.pose();
 		matrices.pushMatrix();
 		matrices.translate(getX(), getY());
 		TooltipRenderUtil.extractTooltipBackground(graphics, 0, 0, getWidth(), getHeight(), null);
-		nameWidget.extractRenderState(graphics, mouseX, mouseY, a);
-		for (AbstractWidget option : options) option.extractRenderState(graphics, mouseX - getX(), mouseY - getY(), a);
+		nameWidget.extractRenderState(graphics);
+		//for (AbstractWidget option : options) option.extractRenderState(graphics, graphics.mouseX() - getX(), graphics.mouseY() - getY());
 		matrices.popMatrix();
 	}
 
@@ -139,7 +139,7 @@ public class EditBarWidget extends AbstractContainerWidget {
 		}
 
 		@Override
-		protected int extractValue(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected int extractValue(GuiGraphicsExtractor graphics) {
 			return 0;
 		}
 
@@ -191,13 +191,13 @@ public class EditBarWidget extends AbstractContainerWidget {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-			if (isMouseOver(mouseX, mouseY)) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+			if (isMouseOver(graphics.mouseX(), graphics.mouseY())) {
 				graphics.fill(getX(), getY(), getRight(), getBottom(), 0x20FFFFFF);
 			}
 			Font font = Minecraft.getInstance().font;
 			ActiveTextCollector textRenderer = graphics.textRenderer();
-			int valueWidth = extractValue(graphics, mouseX, mouseY, a);
+			int valueWidth = extractValue(graphics);
 			Component message = getMessage().copy().withColor(active ? CommonColors.WHITE : CommonColors.GRAY);
 			if (font.width(getMessage()) > getWidth() - valueWidth - 2) {
 				textRenderer.acceptScrollingWithDefaultCenter(message, getX() + 1, getRight() - valueWidth - 1, getY(), getBottom());
@@ -209,7 +209,7 @@ public class EditBarWidget extends AbstractContainerWidget {
 		/**
 		 * @return the width taken by the value
 		 */
-		protected abstract int extractValue(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a);
+		protected abstract int extractValue(GuiGraphicsExtractor graphics);
 
 		protected abstract int expectedValueWidth();
 
@@ -233,7 +233,7 @@ public class EditBarWidget extends AbstractContainerWidget {
 		}
 
 		@Override
-		protected int extractValue(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected int extractValue(GuiGraphicsExtractor graphics) {
 			Font textRenderer = Minecraft.getInstance().font;
 			String string = current != null ? current.toString() : "???";
 			int valueWidth = textRenderer.width(string) + 1;
@@ -265,7 +265,7 @@ public class EditBarWidget extends AbstractContainerWidget {
 		}
 
 		@Override
-		protected int extractValue(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected int extractValue(GuiGraphicsExtractor graphics) {
 			GuiHelper.border(graphics, getRight() - 10, getY() + 1, 9, 9, active ? -1 : CommonColors.GRAY);
 			if (active && Boolean.TRUE.equals(current)) graphics.fill(getRight() - 8, getY() + 3, getRight() - 3, getY() + 8, CommonColors.WHITE);
 			return 10;
@@ -296,7 +296,7 @@ public class EditBarWidget extends AbstractContainerWidget {
 		}
 
 		@Override
-		protected int extractValue(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected int extractValue(GuiGraphicsExtractor graphics) {
 			GuiHelper.border(graphics, getRight() - 10, getY() + 1, 9, 9, active ? -1 : CommonColors.GRAY);
 			graphics.fill(getRight() - 8, getY() + 3, getRight() - 3, getY() + 8, active && current != null ? current.getRGB() : CommonColors.GRAY);
 			return 10;

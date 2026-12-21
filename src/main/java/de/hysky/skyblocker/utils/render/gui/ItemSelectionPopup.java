@@ -123,7 +123,7 @@ public class ItemSelectionPopup extends AbstractSelectionPopup<ItemSelectionPopu
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 			graphics.item(item, getX() + 2, getY() + 2);
 			if (selectedItem == this) {
 				graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), 0x3000FF00);

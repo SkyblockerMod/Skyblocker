@@ -20,9 +20,9 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
@@ -201,7 +201,7 @@ public class BackpackPreview {
 		return storages;
 	}
 
-	public static boolean extractPreview(GuiGraphicsExtractor graphics, Screen screen, int index, int mouseX, int mouseY) {
+	public static boolean extractPreview(GuiGraphicsExtractor graphics, Screen screen, int index, int mouseXOverride, int mouseYOverride) {
 		if (index >= 9 && index < 18) index -= 9;
 		else if (index >= 27 && index < 45) index -= 18;
 		else return false;
@@ -209,11 +209,11 @@ public class BackpackPreview {
 		if (storages[index] == null) return false;
 		int rows = (storages[index].size() - 9) / 9;
 
-		int x = mouseX + 184 >= screen.width ? mouseX - 188 : mouseX + 8;
-		int y = Math.max(0, mouseY - 16);
+		int x = mouseXOverride + 184 >= screen.width ? mouseXOverride - 188 : mouseXOverride + 8;
+		int y = Math.max(0, mouseYOverride - 16);
 
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, 176, rows * 18 + 17, 256, 256);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y + rows * 18 + 17, 0, 215, 176, 7, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, 176, rows * 18 + 17, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y + rows * 18 + 17, 0, 215, 176, 7, 256, 256);
 
 		Font textRenderer = Minecraft.getInstance().font;
 		graphics.text(textRenderer, storages[index].name(), x + 8, y + 6, 0xFF404040, false);

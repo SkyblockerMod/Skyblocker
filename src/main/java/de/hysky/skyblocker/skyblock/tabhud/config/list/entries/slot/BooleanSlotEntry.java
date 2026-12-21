@@ -42,9 +42,9 @@ public class BooleanSlotEntry extends WidgetsListSlotEntry {
 	}
 
 	@Override
-	public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+	public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 		extractIconAndText(graphics, this.getY(), this.getX(), this.getHeight());
 		enableButton.setPosition(this.getX() + this.getWidth() - 70, this.getY() + (this.getHeight() - 12) / 2);
-		enableButton.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
+		enableButton.extractRenderState(graphics);
 	}
 }

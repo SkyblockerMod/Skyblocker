@@ -11,7 +11,7 @@ public final class HideStatusEffectOverlay {
 	@Init
 	public static void init() {
 		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, hudElement -> {
-			if (Utils.isOnSkyblock() && SkyblockerConfigManager.get().uiAndVisuals.hideStatusEffectOverlay) return (_, _) -> {};
+			if (Utils.isOnSkyblock() && SkyblockerConfigManager.get().uiAndVisuals.hideStatusEffectOverlay) return _ -> {};
 			return hudElement;
 		});
 	}

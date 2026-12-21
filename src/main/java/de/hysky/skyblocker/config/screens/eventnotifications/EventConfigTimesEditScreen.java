@@ -114,10 +114,10 @@ public class EventConfigTimesEditScreen extends Screen {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			entryLayout.setPosition(getContentRight() - entryLayout.getWidth(), getContentY());
 			for (AbstractWidget widget : widgets) {
-				widget.extractRenderState(graphics, mouseX, mouseY, a);
+				widget.extractRenderState(graphics);
 			}
 		}
 

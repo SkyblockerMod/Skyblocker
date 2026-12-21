@@ -27,7 +27,7 @@ import net.minecraft.client.model.object.skull.SkullModelBase;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -95,7 +95,7 @@ public class GreenhousePaste {
 			LiteralArgumentBuilder<FabricClientCommandSource> greenhouseCommands = literal("greenhouse")
 					.then(literal("paste").executes(_ -> runGreenhousePaste()).then(
 							argument("preset", StringArgumentType.greedyString())
-									.suggests((_, builder) -> SharedSuggestionProvider.suggest(PRESETS_DATA.getData().keySet(), builder))
+									.suggests((_, builder) -> SuggestionContext.suggest(PRESETS_DATA.getData().keySet(), builder))
 									.executes(context -> runGreenhousePaste(StringArgumentType.getString(context, "preset")))
 					))
 					.then(literal("endPaste").executes(_ -> runGreenhousePasteRemove()))

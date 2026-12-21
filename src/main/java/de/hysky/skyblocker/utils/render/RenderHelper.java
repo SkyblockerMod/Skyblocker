@@ -6,8 +6,8 @@ import org.jspecify.annotations.Nullable;
 import net.fabricmc.fabric.api.client.rendering.v1.FeatureRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -67,7 +67,7 @@ public class RenderHelper {
 		profiler.pop();
 	}
 
-	private static void dispatchSubmits(LevelRenderContext context) {
+	private static void dispatchSubmits(LevelSubmitContext context) {
 		ProfilerFiller profiler = Profiler.get();
 		profiler.push("skyblockerDispatchSubmits");
 		collector.dispatchSubmits(context.levelState(), context.submitNodeCollector());

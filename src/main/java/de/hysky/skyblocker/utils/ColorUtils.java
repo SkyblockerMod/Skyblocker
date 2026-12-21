@@ -1,6 +1,7 @@
 package de.hysky.skyblocker.utils;
 
 import net.minecraft.util.ARGB;
+import net.minecraft.util.CommonColors;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 
@@ -23,7 +24,7 @@ public class ColorUtils {
 	 * @param dye The dye from which the entity color will be used for the components.
 	 */
 	public static float[] getFloatComponents(DyeColor dye) {
-		return getFloatComponents(dye.getTextureDiffuseColor());
+		return getFloatComponents(CommonColors.TEXTURE_TINT_COLORS.pick(dye));
 	}
 
 	/**

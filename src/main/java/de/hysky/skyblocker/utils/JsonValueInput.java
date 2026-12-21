@@ -34,7 +34,7 @@ public class JsonValueInput {
 		return switch (codec.parse(JsonOps.INSTANCE, element)) {
 			case DataResult.Success<T> success -> Optional.of(success.value());
 			case DataResult.Error<T> error -> {
-				reporter.report(() -> "Failed to decode value '" + element + "' from field '" + name + "': " + error.message());
+				reporter.reportError(() -> "Failed to decode value '" + element + "' from field '" + name + "': " + error.message());
 				yield error.partialValue();
 			}
 		};
@@ -44,7 +44,7 @@ public class JsonValueInput {
 		return switch (JsonOps.INSTANCE.getMap(this.input).flatMap(/* lambda$read$0 */ map -> codec.decode(JsonOps.INSTANCE, map))) {
 			case DataResult.Success<T> success -> Optional.of(success.value());
 			case DataResult.Error<T> error -> {
-				this.reporter.report(() ->  "Failed to decode from map: " + error.message());
+				this.reporter.reportError(() ->  "Failed to decode from map: " + error.message());
 				yield error.partialValue();
 			}
 		};
@@ -128,12 +128,12 @@ public class JsonValueInput {
 		try {
 			return element.getAsJsonPrimitive().getAsNumber();
 		} catch (NumberFormatException _) {
-			reporter.report(() -> "Expected valid number for " + name + ", got " + element.getAsString() + " instead.");
+			reporter.reportError(() -> "Expected valid number for " + name + ", got " + element.getAsString() + " instead.");
 			return null;
 		}
 	}
 
-	private static ProblemReporter.Problem expectedPrimtiveProblem(String name, JsonElement element) {
+	private static ProblemReporter.Error expectedPrimtiveProblem(String name, JsonElement element) {
 		return () -> "Expected json primitive for " + name + ", got " + element.getClass().getSimpleName() + " instead.";
 	}
 }

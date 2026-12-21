@@ -220,7 +220,7 @@ public final class InventoryPage implements ProfileViewerPage<Pair<LoadingInform
 	private static void selectTab(int index, List<LayoutElement> tabContentLayouts) {
 		for (int i = 0; i < tabContentLayouts.size(); i++) {
 			boolean shouldBeVisible = i == index;
-			tabContentLayouts.get(i).visitWidgets(widget -> widget.visible = shouldBeVisible);
+			tabContentLayouts.get(i).visitWidgets(widget -> widget.setVisible(shouldBeVisible));
 		}
 	}
 

@@ -5,11 +5,11 @@ import java.awt.Color;
 import com.mojang.serialization.Codec;
 import org.jspecify.annotations.Nullable;
 
+import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.item.DyeColor;
 
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
 import de.hysky.skyblocker.utils.waypoint.DistancedNamedWaypoint;
@@ -170,9 +170,9 @@ public class MiningLocationLabel extends DistancedNamedWaypoint {
 	 */
 	public enum CrystalHollowsLocationsCategory implements Category, StringRepresentable {
 		UNKNOWN("Unknown", Color.WHITE, null), //used when a location is known but what's at the location is not known
-		JUNGLE_TEMPLE("Jungle Temple", new Color(DyeColor.PURPLE.getTextColor()), "[NPC] Kalhuiki Door Guardian:"),
+		JUNGLE_TEMPLE("Jungle Temple", new Color(AbstractSignRenderer.BRIGHT_TEXT_COLORS.purple()), "[NPC] Kalhuiki Door Guardian:"),
 		MINES_OF_DIVAN("Mines of Divan", Color.GREEN, CRYSTALS_SPACER + "Jade Crystal"),
-		GOBLIN_QUEENS_DEN("Goblin Queen's Den", new Color(DyeColor.ORANGE.getTextColor()), CRYSTALS_SPACER + "Amber Crystal"),
+		GOBLIN_QUEENS_DEN("Goblin Queen's Den", new Color(AbstractSignRenderer.BRIGHT_TEXT_COLORS.orange()), CRYSTALS_SPACER + "Amber Crystal"),
 		LOST_PRECURSOR_CITY("Lost Precursor City", Color.CYAN, CRYSTALS_SPACER + "Sapphire Crystal"),
 		KHAZAD_DUM("Khazad-dûm", Color.YELLOW, CRYSTALS_SPACER + "Topaz Crystal"),
 		FAIRY_GROTTO("Fairy Grotto", Color.PINK, null),

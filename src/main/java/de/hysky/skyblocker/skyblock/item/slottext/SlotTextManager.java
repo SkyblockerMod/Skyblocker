@@ -160,8 +160,8 @@ public class SlotTextManager {
 		return text;
 	}
 
-	public static void extractSlotText(GuiGraphicsExtractor graphics, Font textRenderer, Slot slot) {
-		extractSlotText(graphics, textRenderer, slot, slot.getItem(), slot.index, slot.x, slot.y);
+	public static void extractSlotText(GuiGraphicsExtractor graphics, Font textRenderer, Slot slot, int x, int y) {
+		extractSlotText(graphics, textRenderer, slot, slot.getItem(), slot.index, x, y);
 	}
 
 	public static void extractSlotText(GuiGraphicsExtractor graphics, Font textRenderer, @Nullable Slot slot, ItemStack stack, int slotId, int x, int y) {

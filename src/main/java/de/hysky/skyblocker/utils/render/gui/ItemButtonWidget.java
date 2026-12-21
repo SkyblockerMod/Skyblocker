@@ -28,7 +28,7 @@ public class ItemButtonWidget extends Button {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		this.extractDefaultSprite(graphics);
 		graphics.item(this.item, getX() + getWidth() / 2 - 8, getY() + getHeight() / 2 - 8);
 	}

@@ -6,11 +6,11 @@ import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -181,7 +181,7 @@ public class ColorPickerWidget extends AbstractWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		int color = 0x80_60_60_60;
 		// Hue
 		graphics.fill(hRect.left() - 1, hRect.top() - 1, hRect.right() + 1, hRect.bottom() + 1, color);
@@ -204,7 +204,7 @@ public class ColorPickerWidget extends AbstractWidget {
 		GuiHelper.horizontalGradient(graphics, pickerX, pickerY, pickerEndX, pickerEndY, -1, svColor);
 		graphics.fillGradient(pickerX, pickerY, pickerEndX, pickerEndY, 1, 0xFF_00_00_00);
 
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SV_THUMB_TEXTURE,
+		graphics.blitSprite(GuiPipeline.TEXTURED, SV_THUMB_TEXTURE,
 				svRect.left() + (int) svThumbX - 2,
 				svRect.top() + (int) svThumbY - 2,
 				5, 5
@@ -226,7 +226,7 @@ public class ColorPickerWidget extends AbstractWidget {
 		// Cursor changes (functions similar to Vanilla's slider widgets)
 		if (this.isHovered()) {
 			// Apply hand cursor to indicate that the element can be interacted with
-			if (this.svRect.containsPoint(mouseX, mouseY) || this.hRect.containsPoint(mouseX, mouseY) || this.aRect.containsPoint(mouseX, mouseY)) {
+			if (this.svRect.containsPoint(graphics.mouseX(), graphics.mouseY()) || this.hRect.containsPoint(graphics.mouseX(), graphics.mouseY()) || this.aRect.containsPoint(graphics.mouseX(), graphics.mouseY())) {
 				graphics.requestCursor(CursorTypes.POINTING_HAND);
 			}
 

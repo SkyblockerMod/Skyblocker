@@ -29,6 +29,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -215,7 +216,7 @@ public class ShortcutsConfigListWidget extends ContainerObjectSelectionList<Shor
 		public List<? extends NarratableEntry> narratables() {
 			return List.of(new NarratableEntry() {
 				@Override
-				public NarrationPriority narrationPriority() {
+				public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
 					return NarrationPriority.HOVERED;
 				}
 
@@ -227,11 +228,11 @@ public class ShortcutsConfigListWidget extends ContainerObjectSelectionList<Shor
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			graphics.centeredText(minecraft.font, targetName, getContentXMiddle() - 85, getY() + TEXT_Y_OFFSET, CommonColors.WHITE);
 			graphics.centeredText(minecraft.font, replacementName, getContentXMiddle() + 85, getY() + TEXT_Y_OFFSET, CommonColors.WHITE);
-			if (tooltip != null && isMouseOver(mouseX, mouseY)) {
-				graphics.setTooltipForNextFrame(tooltip, mouseX, mouseY);
+			if (tooltip != null && isMouseOver(graphics.mouseX(), graphics.mouseY())) {
+				graphics.setTooltipForNextFrame(tooltip, graphics.mouseX(), graphics.mouseY());
 			}
 		}
 	}
@@ -252,7 +253,7 @@ public class ShortcutsConfigListWidget extends ContainerObjectSelectionList<Shor
 		public List<? extends NarratableEntry> narratables() {
 			return List.of(new NarratableEntry() {
 				@Override
-				public NarrationPriority narrationPriority() {
+				public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
 					return NarrationPriority.HOVERED;
 				}
 
@@ -264,7 +265,7 @@ public class ShortcutsConfigListWidget extends ContainerObjectSelectionList<Shor
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			graphics.centeredText(minecraft.font, text, this.getWidth() / 2, this.getY() + TEXT_Y_OFFSET, CommonColors.WHITE);
 		}
 	}
@@ -289,9 +290,9 @@ public class ShortcutsConfigListWidget extends ContainerObjectSelectionList<Shor
 		protected abstract String key();
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			replacement.setY(this.getY() + TEXT_FIELD_PADDING);
-			replacement.extractRenderState(graphics, mouseX, mouseY, a);
+			replacement.extractRenderState(graphics);
 			graphics.centeredText(minecraft.font, "→", this.getX() + this.getWidth() / 2, this.getY() + TEXT_Y_OFFSET, CommonColors.WHITE);
 		}
 
@@ -354,10 +355,10 @@ public class ShortcutsConfigListWidget extends ContainerObjectSelectionList<Shor
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
-			super.extractContent(graphics, mouseX, mouseY, hovered, a);
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+			super.extractContent(graphics, hovered);
 			target.setY(this.getY() + TEXT_FIELD_PADDING);
-			target.extractRenderState(graphics, mouseX, mouseY, a);
+			target.extractRenderState(graphics);
 		}
 
 		@Override
@@ -451,10 +452,10 @@ public class ShortcutsConfigListWidget extends ContainerObjectSelectionList<Shor
 		 * Modified from {@link net.minecraft.client.gui.screens.options.controls.KeyBindsList.KeyEntry#extractRenderState(GuiGraphicsExtractor, int, int, float)}  ControlsListWidget.KeyBindingEntry#render(DrawContext, int, int, int, int, int, int, int, boolean, float)}.
 		 */
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
-			super.extractContent(graphics, mouseX, mouseY, hovered, a);
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+			super.extractContent(graphics, hovered);
 			keybindButton.setY(this.getY() + TEXT_FIELD_PADDING);
-			keybindButton.extractRenderState(graphics, mouseX, mouseY, a);
+			keybindButton.extractRenderState(graphics);
 			if (conflicting || duplicate) {
 				int color = duplicate ? CommonColors.RED : CommonColors.YELLOW;
 				graphics.fill(keybindButton.getX() - 6, this.getY(), keybindButton.getX() - 3, this.getY() + this.getHeight(), color);

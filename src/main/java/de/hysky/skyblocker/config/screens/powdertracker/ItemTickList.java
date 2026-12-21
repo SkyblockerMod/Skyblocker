@@ -95,13 +95,13 @@ public class ItemTickList<T> extends ContainerObjectSelectionList<ItemTickList.I
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			for (Checkbox child : children) {
 				child.setX(this.getX());
 				child.setY(this.getY());
 				child.setWidth(this.getWidth());
 				child.setHeight(this.getHeight());
-				child.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
+				child.extractRenderState(graphics);
 			}
 		}
 

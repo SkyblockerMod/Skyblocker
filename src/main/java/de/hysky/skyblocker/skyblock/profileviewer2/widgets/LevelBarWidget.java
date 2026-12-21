@@ -9,10 +9,10 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.render.GuiRenderer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonColors;
@@ -104,9 +104,9 @@ public sealed class LevelBarWidget extends AbstractWidget permits DungeonLevelBa
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		// Background
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+		graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, this.getX(), this.getY(), this.getWidth(), this.getHeight());
 
 		// Icon
 		graphics.fakeItem(this.icon, this.getX() + (ICON_AREA_SIZE - GuiRenderer.DEFAULT_ITEM_SIZE) / 2, this.getY() + (ICON_AREA_SIZE - GuiRenderer.DEFAULT_ITEM_SIZE) / 2);
@@ -118,12 +118,12 @@ public sealed class LevelBarWidget extends AbstractWidget permits DungeonLevelBa
 		int barX = this.getX() + ICON_AREA_SIZE;
 		int barY = this.getY() + BAR_OFFSET;
 		int barFillWidth = (int) (this.barFillPercentage * BAR_WIDTH);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BAR_BACKGROUND, barX, barY, BAR_WIDTH, BAR_HEIGHT);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BAR_FILL, barX, barY, barFillWidth, BAR_HEIGHT, this.barFillColour);
+		graphics.blitSprite(GuiPipeline.TEXTURED, BAR_BACKGROUND, barX, barY, BAR_WIDTH, BAR_HEIGHT);
+		graphics.blitSprite(GuiPipeline.TEXTURED, BAR_FILL, barX, barY, barFillWidth, BAR_HEIGHT, this.barFillColour);
 
 		// Tooltip
-		if (GuiHelper.pointIsInArea(mouseX, mouseY, barX, barY, barX + BAR_WIDTH, barY + BAR_HEIGHT)) {
-			graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, this.tooltip, mouseX, mouseY, this.tooltipStyle);
+		if (GuiHelper.pointIsInArea(graphics.mouseX(), graphics.mouseY(), barX, barY, barX + BAR_WIDTH, barY + BAR_HEIGHT)) {
+			graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, this.tooltip, graphics.mouseX(), graphics.mouseY(), this.tooltipStyle);
 		}
 	}
 

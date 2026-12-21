@@ -5,7 +5,7 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.gui.screens.recipebook.RecipeBookTabButton;
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
@@ -29,7 +29,7 @@ public class CategoryTabWidget extends SideTabButtonWidget {
 						SkyblockerMod.id("auctions_gui/category_tab_" + (index + 1)),
 						SkyblockerMod.id("auctions_gui/category_tab_selected_" + (index + 1))
 				),
-				RecipeBookTabButton.SPRITES)).get();
+				RecipeBookComponent.TAB_SPRITES)).get();
 		return sprite.get();
 	}
 
@@ -39,11 +39,11 @@ public class CategoryTabWidget extends SideTabButtonWidget {
 	}
 
 	@Override
-	public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractContents(graphics, mouseX, mouseY, a);
+	public void extractContents(GuiGraphicsExtractor graphics) {
+		super.extractContents(graphics);
 
-		if (isMouseOver(mouseX, mouseY)) {
-			graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, icon.getTooltipLines(TooltipContext.EMPTY, Minecraft.getInstance().player, TooltipFlag.NORMAL), mouseX, mouseY);
+		if (isMouseOver(graphics.mouseX(), graphics.mouseY())) {
+			graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, icon.getTooltipLines(TooltipContext.EMPTY, Minecraft.getInstance().player, TooltipFlag.NORMAL), graphics.mouseX(), graphics.mouseY());
 		}
 	}
 

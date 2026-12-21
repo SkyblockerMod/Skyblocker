@@ -70,9 +70,9 @@ public class TitleContainerConfigScreen extends HudConfigScreen {
 	}
 
 	@Override
-	protected void extractRenderState(GuiGraphicsExtractor context, List<BasicWidget> widgets, float delta) {
-		super.extractRenderState(context, widgets, delta);
-		TitleContainer.render(context, EXAMPLES, widgets.getFirst().getX(), widgets.getFirst().getY(), delta, renderScale, direction, alignment);
+	protected void extractRenderState(GuiGraphicsExtractor context, List<BasicWidget> widgets) {
+		super.extractRenderState(context, widgets);
+		TitleContainer.render(context, EXAMPLES, widgets.getFirst().getX(), widgets.getFirst().getY(), context.partialTicks(), renderScale, direction, alignment);
 		context.centeredText(font, "Press Q/E to change Alignment: " + alignment, width / 2, font.lineHeight * 2, Color.WHITE.getRGB());
 		context.centeredText(font, "Press R to change Direction: " + direction, width / 2, font.lineHeight * 3 + 5, Color.WHITE.getRGB());
 		context.centeredText(font, "Press +/- to change Scale", width / 2, font.lineHeight * 4 + 10, Color.WHITE.getRGB());

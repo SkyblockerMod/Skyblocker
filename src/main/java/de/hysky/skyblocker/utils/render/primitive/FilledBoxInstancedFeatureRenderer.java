@@ -9,7 +9,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.device.GpuDevice;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
 import net.minecraft.client.renderer.feature.FeatureRendererType;
@@ -41,8 +40,7 @@ public class FilledBoxInstancedFeatureRenderer extends PrimitiveFeatureRenderer<
 						.transientMemory()
 						.uploadGpu(uniformSegment.asByteBuffer(), device.getDeviceInfo().limits().minUniformOffsetAlignment(), GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER);
 
-				RenderPipeline pipeline = submit.throughWalls() ? SkyblockerRenderPipelines.FILLED_THROUGH_WALLS_INSTANCED : SkyblockerRenderPipelines.FILLED_INSTANCED;
-				VertexConsumer builder = this.getVertexBuilder(pipeline, SkyblockerRenderPipelines.OIT_FILLED_INSTANCED, new InstancingParameters(boxes, "BoxData", tbo));
+				VertexConsumer builder = this.getVertexBuilder(SkyblockerRenderPipelines.FILLED_BOX_INSTANCED, new InstancingParameters(boxes, "BoxData", tbo));
 				buildUnitBox((float) UNIT_BOX.minX, (float) UNIT_BOX.minY, (float) UNIT_BOX.minZ, (float) UNIT_BOX.maxX, (float) UNIT_BOX.maxY, (float) UNIT_BOX.maxZ, builder);
 			}
 		}
@@ -86,7 +84,7 @@ public class FilledBoxInstancedFeatureRenderer extends PrimitiveFeatureRenderer<
 		builder.addVertex(minX, minY, minZ);
 	}
 
-	public record Submit(List<FilledBoxRenderState> states, CameraRenderState camera, boolean throughWalls) implements SubmitNode {
+	public record Submit(List<FilledBoxRenderState> states, CameraRenderState camera) implements SubmitNode {
 		@Override
 		public FeatureRendererType<? extends SubmitNode> featureType() {
 			return TYPE;

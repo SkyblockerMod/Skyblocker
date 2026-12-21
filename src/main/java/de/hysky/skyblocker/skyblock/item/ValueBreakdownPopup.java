@@ -24,6 +24,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.ScrollableLayout;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
@@ -34,12 +35,11 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.CommonColors;
-import net.minecraft.world.inventory.Slot;
 
 import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
-import de.hysky.skyblocker.mixins.accessors.AbstractContainerScreenAccessor;
 import de.hysky.skyblocker.skyblock.itemlist.ItemRepository;
+import de.hysky.skyblocker.utils.ContainerUtils;
 import de.hysky.skyblocker.utils.EnchantedBookUtils;
 import de.hysky.skyblocker.utils.Formatters;
 import de.hysky.skyblocker.utils.NEURepoManager;
@@ -231,9 +231,9 @@ public class ValueBreakdownPopup extends AbstractPopupScreen {
 			if (screen instanceof AbstractContainerScreen<?> handledScreen) {
 				ScreenKeyboardEvents.afterKeyPress(screen).register((_, key) -> {
 					if (!KEY_BINDING.matches(key)) return;
-					Slot slot = ((AbstractContainerScreenAccessor) handledScreen).getFocusedSlot();
-					if (slot == null || !slot.hasItem()) return;
-					NetworthResult networth = NetworthCalculator.getItemNetworth(slot.getItem());
+					SlotWidget slot = ContainerUtils.getHighlightedSlot(handledScreen);
+					if (slot == null || !slot.slot().hasItem()) return;
+					NetworthResult networth = NetworthCalculator.getItemNetworth(slot.slot().getItem());
 					if (networth.price() > 0) client.gui.setScreen(new ValueBreakdownPopup(screen, networth));
 				});
 			}
@@ -282,14 +282,14 @@ public class ValueBreakdownPopup extends AbstractPopupScreen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		graphics.centeredText(font, title, width / 2, 15, CommonColors.WHITE);
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		extractPopupBackground(graphics, scrollable.getX(), scrollable.getY(), scrollable.getWidth(), scrollable.getHeight());
 	}
 

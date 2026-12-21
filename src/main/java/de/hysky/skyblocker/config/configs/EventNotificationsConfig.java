@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 
@@ -60,8 +61,8 @@ public class EventNotificationsConfig {
 			this.soundEvent = soundEvent;
 		}
 
-		public @Nullable SoundEvent getSoundEvent() {
-			return soundEvent;
+		public @Nullable Holder<SoundEvent> getSoundEvent() {
+			return this.soundEvent != null ? Holder.direct(this.soundEvent) : null;
 		}
 
 		@Override

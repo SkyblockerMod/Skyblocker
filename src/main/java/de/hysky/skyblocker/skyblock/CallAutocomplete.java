@@ -11,7 +11,7 @@ import io.github.moulberry.repo.constants.AbiphoneContact;
 import org.jspecify.annotations.Nullable;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.utils.NEURepoManager;
@@ -43,7 +43,7 @@ public class CallAutocomplete {
 				.requires(_ -> Utils.isOnSkyblock())
 				.executes(CommandUtils.noOp)
 				.then(argument("contact", StringArgumentType.greedyString())
-						.suggests((_, builder) -> SharedSuggestionProvider.suggest(suggestions, builder))
+						.suggests((_, builder) -> SuggestionContext.suggest(suggestions, builder))
 						.executes(CommandUtils.noOp))
 				.build();
 	}

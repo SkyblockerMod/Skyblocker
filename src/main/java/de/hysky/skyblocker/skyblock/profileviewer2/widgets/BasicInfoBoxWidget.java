@@ -1,9 +1,9 @@
 package de.hysky.skyblocker.skyblock.profileviewer2.widgets;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -18,8 +18,8 @@ public sealed class BasicInfoBoxWidget extends AbstractWidget permits AccessoryP
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, this.getX(), this.getY(), this.getWidth(), this.getHeight());
 	}
 
 	@Override

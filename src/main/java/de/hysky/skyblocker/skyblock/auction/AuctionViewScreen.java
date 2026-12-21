@@ -13,6 +13,7 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.PopupScreen;
 import net.minecraft.client.gui.components.StringWidget;
@@ -20,7 +21,6 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -88,7 +88,7 @@ public class AuctionViewScreen extends AbstractCustomHypixelGUI<AuctionHouseScre
 		verticalLayout.visitWidgets(this::addRenderableWidget);
 		updateLayout();
 
-		Button backButton = new Button.Builder(Component.literal("<"), _ -> this.clickSlot(BACK_BUTTON_SLOT))
+		Button backButton = Button.builder(Component.literal("<"), _ -> this.clickSlot(BACK_BUTTON_SLOT))
 				.pos(leftPos + imageWidth - 16, topPos + 4)
 				.size(12, 12)
 				.tooltip(Tooltip.create(Component.literal("or press ESC!")))
@@ -111,7 +111,7 @@ public class AuctionViewScreen extends AbstractCustomHypixelGUI<AuctionHouseScre
 			case AFFORD -> {
 				infoTextWidget.setMessage(Component.empty());
 				buyButton.active = true;
-				buyButton.visible = true;
+				buyButton.setVisible(true);
 			}
 			case COLLECT_AUCTION -> {
 				infoTextWidget.setMessage(changeProfile ? Component.translatable("skyblocker.fancyAuctionHouse.differentProfile") : wonAuction ? Component.empty() : Component.translatable("skyblocker.fancyAuctionHouse.didntWin"));
@@ -134,10 +134,10 @@ public class AuctionViewScreen extends AbstractCustomHypixelGUI<AuctionHouseScre
 				buyButton.setWidth(font.width(buyButton.getMessage()) + 4);
 
 				buyButton.active = true;
-				buyButton.visible = true;
+				buyButton.setVisible(true);
 			}
 			case OWN_AUCTION -> {
-				buyButton.visible = false;
+				buyButton.setVisible(false);
 				priceWidget.active = false;
 
 				infoTextWidget.setMessage(Component.translatable("skyblocker.fancyAuctionHouse.yourAuction"));
@@ -156,14 +156,14 @@ public class AuctionViewScreen extends AbstractCustomHypixelGUI<AuctionHouseScre
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
+		graphics.blit(GuiPipeline.TEXTURED, BACKGROUND_TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 
 		if (isWaitingForServer) graphics.text(font, "Waiting...", 0, 0, CommonColors.WHITE, true);
 
@@ -179,24 +179,24 @@ public class AuctionViewScreen extends AbstractCustomHypixelGUI<AuctionHouseScre
 		matrices.popMatrix();
 
 		if (!isBinAuction && buyState != BuyState.COLLECT_AUCTION) {
-			if (priceWidget.isMouseOver(mouseX, mouseY) && buyState != BuyState.CANT_AFFORD) {
+			if (priceWidget.isMouseOver(graphics.mouseX(), graphics.mouseY()) && buyState != BuyState.CANT_AFFORD) {
 				priceWidget.setMessage(clickToEditBidText);
 			} else {
 				priceWidget.setMessage(priceText);
 			}
 		}
 
-		extractTooltip(graphics, mouseX, mouseY);
+		//extractTooltip(graphics, mouseX, mouseY);
 	}
 
-	@Override
+	/*@Override
 	protected void extractTooltip(GuiGraphicsExtractor graphics, int x, int y) {
 		super.extractTooltip(graphics, x, y);
 		if (x > this.leftPos + 75 && x < this.leftPos + 75 + 26 && y > this.topPos + 13 && y < this.topPos + 13 + 26) {
 			ItemStack itemStack = menu.getSlot(13).getItem();
 			graphics.setTooltipForNextFrame(this.font, itemStack, x, y);
 		}
-	}
+	}*/
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
@@ -303,7 +303,7 @@ public class AuctionViewScreen extends AbstractCustomHypixelGUI<AuctionHouseScre
 			} else if (lowerCase.contains("own auction")) { // it's yours
 				changeState(BuyState.OWN_AUCTION);
 			}
-			text.visit((style, asString) -> {
+			text.visitUnbounded((style, asString) -> {
 				// The regex removes [, ] and +. To ignore mvp++ rank and orange + in mvp+
 				String res = Objects.equals(style.getColor(), TextColor.fromLegacyFormat(ChatFormatting.GOLD)) && !asString.matches(".*[]\\[+].*") && !asString.contains("Collect") ? asString : null;
 				return Optional.ofNullable(res);

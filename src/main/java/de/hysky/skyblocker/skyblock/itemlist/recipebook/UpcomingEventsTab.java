@@ -49,7 +49,9 @@ public class UpcomingEventsTab implements RecipeTab {
 	public void initialize(Minecraft client, int parentLeft, int parentTop) {}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y) {
+		final int mouseX = graphics.mouseX();
+		final int mouseY = graphics.mouseY();
 		x += 9;
 		y += 9;
 
@@ -78,7 +80,7 @@ public class UpcomingEventsTab implements RecipeTab {
 	@Override
 	public void extractTooltip(GuiGraphicsExtractor graphics, int x, int y) {
 		if (this.hovered != null) {
-			graphics.tooltip(CLIENT.font, this.hovered.getTooltip(), x, y, DefaultTooltipPositioner.INSTANCE, null, true);
+			graphics.tooltip(CLIENT.font, this.hovered.getTooltip(), x, y, DefaultTooltipPositioner.INSTANCE, null, 1);
 		}
 	}
 

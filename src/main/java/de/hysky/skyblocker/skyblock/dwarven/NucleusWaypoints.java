@@ -11,6 +11,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.phys.Vec3;
 
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
@@ -48,7 +49,7 @@ public class NucleusWaypoints {
 			if (enabled && inCrystalHollows) {
 				for (Waypoint waypoint : WAYPOINTS) {
 
-					int rgb = waypoint.color.getFireworkColor();
+					int rgb = FireworkExplosion.defaultFireworkTint(waypoint.color);
 					TextColor textColor = TextColor.fromRgb(rgb);
 
 					MutableComponent text = Component.literal(waypoint.name).setStyle(Style.EMPTY.withColor(textColor));

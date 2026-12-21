@@ -11,11 +11,11 @@ import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -129,9 +129,9 @@ public class HeadSelectionWidget extends SearchableGridWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, INNER_SPACE_TEXTURE, getX() - 2, getY() - 2, getWidth() + 4, getHeight() + 4);
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		graphics.blitSprite(GuiPipeline.TEXTURED, INNER_SPACE_TEXTURE, getX() - 2, getY() - 2, getWidth() + 4, getHeight() + 4);
+		super.extractWidgetRenderState(graphics);
 	}
 
 	public void setCurrentItem(ItemStack item) {
@@ -204,7 +204,7 @@ public class HeadSelectionWidget extends SearchableGridWidget {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 			graphics.item(this.getHead(), getX() + 2, getY() + 2);
 			if (this.selected) {
 				graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), 0x3000FF00);

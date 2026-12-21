@@ -185,7 +185,7 @@ public class ProfileViewerTextWidget {
 		return p;
 	}
 
-	public void extractRenderState(GuiGraphicsExtractor graphics, Font textRenderer, int root_x, int root_y, int mouseX, int mouseY) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, Font textRenderer, int root_x, int root_y) {
 		// Profile Icon
 		Matrix3x2fStack matrices = graphics.pose();
 		matrices.pushMatrix();
@@ -204,9 +204,9 @@ public class ProfileViewerTextWidget {
 		int nwX = root_x + 2;
 		int nwY = root_y + 7 + ROW_GAP * 4;
 		graphics.text(textRenderer, nwString, nwX, nwY, CommonColors.WHITE, true);
-		if (mouseX >= nwX && mouseX <= nwX + textRenderer.width(nwString)
-				&& mouseY >= nwY && mouseY <= nwY + textRenderer.lineHeight) {
-			graphics.setComponentTooltipForNextFrame(textRenderer, networthTooltip, mouseX, mouseY);
+		if (graphics.mouseX() >= nwX && graphics.mouseX() <= nwX + textRenderer.width(nwString)
+				&& graphics.mouseY() >= nwY && graphics.mouseY() <= nwY + textRenderer.lineHeight) {
+			graphics.setComponentTooltipForNextFrame(textRenderer, networthTooltip, graphics.mouseX(), graphics.mouseY());
 		}
 
 		graphics.text(textRenderer, "§6MP:§r " + MAGICAL_POWER, root_x + 2, root_y + 7 + ROW_GAP * 5, CommonColors.WHITE, true);

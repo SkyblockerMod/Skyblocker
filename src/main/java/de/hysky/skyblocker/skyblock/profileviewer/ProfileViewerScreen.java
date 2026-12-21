@@ -23,12 +23,13 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.RemotePlayer;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -50,8 +51,6 @@ import de.hysky.skyblocker.utils.EntityUtils;
 import de.hysky.skyblocker.utils.Http;
 import de.hysky.skyblocker.utils.ProfileUtils;
 import de.hysky.skyblocker.utils.scheduler.Scheduler;
-
-import static net.minecraft.client.gui.screens.inventory.InventoryScreen.extractEntityInInventoryFollowsMouse;
 
 public class ProfileViewerScreen extends Screen {
 	public static final Logger LOGGER = LoggerFactory.getLogger(ProfileViewerScreen.class);
@@ -111,34 +110,34 @@ public class ProfileViewerScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 
 		int rootX = width / 2 - GUI_WIDTH / 2;
 		int rootY = height / 2 - GUI_HEIGHT / 2 + 5;
 
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, rootX, rootY, 0, 0, GUI_WIDTH, GUI_HEIGHT, GUI_WIDTH, GUI_HEIGHT);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, rootX, rootY, 0, 0, GUI_WIDTH, GUI_HEIGHT, GUI_WIDTH, GUI_HEIGHT);
 		for (ProfileViewerNavButton button : profileViewerNavButtons) {
 			button.setX(rootX + button.getIndex() * 28 + 4);
 			button.setY(rootY - 28);
-			button.extractRenderState(graphics, mouseX, mouseY, delta);
+			button.extractRenderState(graphics);
 		}
 
 
-		if (textWidget != null) textWidget.extractRenderState(graphics, font, rootX + 8, rootY + 120, mouseX, mouseY);
-		extractPlayerEntity(graphics, playerName != null ? playerName : "Loading...", rootX, rootY, mouseX, mouseY);
+		if (textWidget != null) textWidget.extractRenderState(graphics, font, rootX + 8, rootY + 120);
+		extractPlayerEntity(graphics, playerName != null ? playerName : "Loading...", rootX, rootY);
 
 		if (profileViewerPages[activePage] != null) {
 			profileViewerPages[activePage].markWidgetsAsVisible();
-			profileViewerPages[activePage].extractRenderState(graphics, mouseX, mouseY, delta, rootX + 93, rootY + 7);
+			profileViewerPages[activePage].extractRenderState(graphics, rootX + 93, rootY + 7);
 		} else {
 			graphics.centeredText(font, profileNotFound ? errorMessage : "Loading...", rootX + 200, rootY + 80, Color.WHITE.getRGB());
 		}
 	}
 
-	private void extractPlayerEntity(GuiGraphicsExtractor graphics, String username, int rootX, int rootY, int mouseX, int mouseY) {
+	private void extractPlayerEntity(GuiGraphicsExtractor graphics, String username, int rootX, int rootY) {
 		if (entity != null)
-			extractEntityInInventoryFollowsMouse(graphics, rootX + 9, rootY + 16, rootX + 89, rootY + 124, 42, 0.0625f, mouseX, mouseY, entity);
+			EntityPortraitWidget.extractEntityInInventoryFollowsMouse(graphics, rootX + 9, rootY + 16, rootX + 89, rootY + 124, 42, 0.0625f, entity);
 		graphics.centeredText(font, username.length() > 15 ? username.substring(0, 15) : username, rootX + 47, rootY + 14, Color.WHITE.getRGB());
 	}
 
@@ -235,7 +234,7 @@ public class ProfileViewerScreen extends Screen {
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, _) -> {
 			LiteralArgumentBuilder<FabricClientCommandSource> literalArgumentBuilder = ClientCommands.literal("pv")
 					.then(ClientCommands.argument("username", StringArgumentType.string())
-							.suggests((source, builder) -> SharedSuggestionProvider.suggest(getPlayerSuggestions(source.getSource()), builder))
+							.suggests((source, builder) -> SuggestionContext.suggest(getPlayerSuggestions(source.getSource()), builder))
 							.executes(Scheduler.queueOpenScreenFactoryCommand(context -> new ProfileViewerScreen(StringArgumentType.getString(context, "username"))))
 					)
 					.executes(Scheduler.queueOpenScreenCommand(() -> new ProfileViewerScreen(Minecraft.getInstance().getUser().getName())));
@@ -263,6 +262,6 @@ public class ProfileViewerScreen extends Screen {
 	 * Ensures that "dummy" players aren't included in command suggestions
 	 */
 	private static String[] getPlayerSuggestions(FabricClientCommandSource source) {
-		return source.getOnlinePlayerNames().stream().filter(playerName -> playerName.matches("[A-Za-z0-9_]+")).toArray(String[]::new);
+		return source.onlinePlayerNames().stream().filter(playerName -> playerName.matches("[A-Za-z0-9_]+")).toArray(String[]::new);
 	}
 }

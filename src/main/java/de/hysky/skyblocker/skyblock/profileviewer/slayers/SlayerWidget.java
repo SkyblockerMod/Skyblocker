@@ -12,7 +12,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -61,19 +61,21 @@ public class SlayerWidget {
 		} catch (Exception _) {}
 	}
 
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, int x, int y) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y) {
+		final int mouseX = graphics.mouseX();
+		final int mouseY = graphics.mouseY();
 		Font font = Minecraft.getInstance().font;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, 109, 26, 109, 26);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, this.item, x + 1, y + 3, 0, 0, 20, 20, 20, 20);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, 109, 26, 109, 26);
+		graphics.blit(GuiPipeline.TEXTURED, this.item, x + 1, y + 3, 0, 0, 20, 20, 20, 20);
 		graphics.text(font, slayerName + " " + slayerLevel.level, x + 31, y + 5, Color.white.hashCode(), false);
 
 		int col2 = x + 113;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, col2, y, 0, 0, 109, 26, 109, 26);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, col2, y, 0, 0, 109, 26, 109, 26);
 		graphics.item(this.drop.getStackOrThrow(), col2 + 3, y + 5);
 		graphics.text(font, "§aKills: §r" + findTotalKills(), col2 + 30, y + 4, Color.white.hashCode(), true);
 		graphics.text(font, findTopTierKills(), findTopTierKills().equals("No Data") ? col2 + 30 : col2 + 29, y + 15, Color.white.hashCode(), true);
 
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BAR_BACK, x + 30, y + 15, 75, 6);
+		graphics.blitSprite(GuiPipeline.TEXTURED, BAR_BACK, x + 30, y + 15, 75, 6);
 		Color fillColor = slayerLevel.fill == 1 ? Color.MAGENTA : Color.green;
 		GuiHelper.nineSliceColored(graphics, BAR_FILL, x + 30, y + 15, (int) (75 * slayerLevel.fill), 6, fillColor);
 

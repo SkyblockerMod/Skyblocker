@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.tabs.MenuTabBar;
@@ -28,7 +29,6 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -113,7 +113,8 @@ public class CustomizeScreen extends Screen {
 
 		armorTab = new ArmorTab(this);
 		tabNavigation = MenuTabBar.builder(tabManager, width)
-				.addTabs(armorTab, new ItemTab(this))
+				.addTab(Component.translatable("skyblocker.customization.armor"), armorTab)
+				.addTab(Component.translatable("skyblocker.customization.item"), new ItemTab(this))
 				.build();
 		int i = tabNavigation.getRectangle().bottom();
 		tabNavigation.arrangeElements(width);
@@ -191,8 +192,8 @@ public class CustomizeScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		//context.drawCenteredTextWithShadow(textRenderer, getTitle(), this.width / 2, footerLayout.getY() + footerLayout.getHeight() + 2, Colors.WHITE);
 	}
 
@@ -233,8 +234,8 @@ public class CustomizeScreen extends Screen {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TEXTURE, getX(), getY(), getWidth(), getHeight(), isHovered() ? 0xFFFAFA96 : 0x80FFFFFF);
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+			graphics.blitSprite(GuiPipeline.TEXTURED, TEXTURE, getX(), getY(), getWidth(), getHeight(), isHovered() ? 0xFFFAFA96 : 0x80FFFFFF);
 			this.handleCursor(graphics);
 		}
 

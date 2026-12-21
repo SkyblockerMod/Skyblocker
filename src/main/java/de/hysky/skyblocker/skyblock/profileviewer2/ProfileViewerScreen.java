@@ -129,22 +129,22 @@ public final class ProfileViewerScreen extends AbstractProfileViewerScreen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		// Reposition everything that is rendering
 		//this.repositionElements();
 		// Render the unselected buttons under the background
-		this.extractTabButtons(graphics, mouseX, mouseY, a, false);
+		this.extractTabButtons(graphics, false);
 		// Render the background
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 		// Render the selected tab on top of the background
-		this.extractTabButtons(graphics, mouseX, mouseY, a, true);
+		this.extractTabButtons(graphics, true);
 
 		ProfileViewerPage<?> selectedPage = this.getSelectedPage();
 
 		// Render the loaded page or some generic loading text
 		if (this.loadedPages.contains(selectedPage)) {
 			for (AbstractWidget widget : selectedPage.getWidgets()) {
-				widget.extractRenderState(graphics, mouseX, mouseY, a);
+				widget.extractRenderState(graphics);
 			}
 		} else {
 			int centreX = this.getBackgroundX() + (BACKGROUND_WIDTH / 2);
@@ -161,14 +161,14 @@ public final class ProfileViewerScreen extends AbstractProfileViewerScreen {
 		}
 	}
 
-	private void extractTabButtons(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, boolean onlySelected) {
+	private void extractTabButtons(GuiGraphicsExtractor graphics, boolean onlySelected) {
 		for (PageTabWidget tabWidget : this.tabWidgets) {
 			// We need to render the selected tab button behind the screen
 			if (onlySelected && this.tabWidgets.indexOf(tabWidget) != this.selectedPageIndex) {
 				continue;
 			}
 
-			tabWidget.extractRenderState(graphics, mouseX, mouseY, a);
+			tabWidget.extractRenderState(graphics);
 		}
 	}
 }

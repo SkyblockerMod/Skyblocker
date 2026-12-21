@@ -86,20 +86,20 @@ public class FancyStatusBars {
 	public void init() {
 		Function<HudElement, HudElement> hideIfFancyStatusBarsEnabled = hudElement -> {
 			if (shouldProcess())
-				return (_, _) -> {};
+				return _ -> {};
 			return hudElement;
 		};
 
 		HudElementRegistry.replaceElement(VanillaHudElements.HEALTH_BAR, hudElement -> {
 			if (!shouldProcess()) return hudElement;
 			if (isHealthFancyBarEnabled()) {
-				return (_, _) -> {};
+				return _ -> {};
 			} else if (isExperienceFancyBarEnabled()) {
-				return (context, tickCounter) -> {
-					Matrix3x2fStack pose = context.pose();
+				return graphics -> {
+					Matrix3x2fStack pose = graphics.pose();
 					pose.pushMatrix();
 					pose.translate(0, 6);
-					hudElement.extractRenderState(context, tickCounter);
+					hudElement.extractRenderState(graphics);
 					pose.popMatrix();
 				};
 			}
@@ -107,19 +107,19 @@ public class FancyStatusBars {
 		});
 		HudElementRegistry.replaceElement(VanillaHudElements.EXPERIENCE_LEVEL, hudElement -> {
 			if (!shouldProcess() || !isExperienceFancyBarEnabled()) return hudElement;
-			return (_, _) -> {};
+			return _ -> {};
 		});
 		HudElementRegistry.replaceElement(VanillaHudElements.INFO_BAR, hudElement -> {
 			if (!shouldProcess() || !isExperienceFancyBarEnabled()) return hudElement;
-			return (_, _) -> {};
+			return _ -> {};
 		});
 		HudElementRegistry.replaceElement(VanillaHudElements.ARMOR_BAR, hideIfFancyStatusBarsEnabled);
 		HudElementRegistry.replaceElement(VanillaHudElements.MOUNT_HEALTH, hideIfFancyStatusBarsEnabled);
 		HudElementRegistry.replaceElement(VanillaHudElements.FOOD_BAR, hideIfFancyStatusBarsEnabled);
 		HudElementRegistry.replaceElement(VanillaHudElements.AIR_BAR, hideIfFancyStatusBarsEnabled);
 
-		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, HUD_LAYER, (context, _) -> {
-			if (shouldProcess()) extractRenderState(context, Minecraft.getInstance());
+		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, HUD_LAYER, graphics -> {
+			if (shouldProcess()) extractRenderState(graphics, Minecraft.getInstance());
 		});
 
 		for (StatusBarType type : StatusBarType.values()) {

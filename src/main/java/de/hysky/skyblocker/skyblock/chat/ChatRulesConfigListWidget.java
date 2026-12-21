@@ -104,7 +104,7 @@ public class ChatRulesConfigListWidget extends ContainerObjectSelectionList<Chat
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			graphics.centeredText(minecraft.font, Component.translatable("skyblocker.config.chat.chatRules.screen.ruleName"), ChatRulesConfigListWidget.this.getWidth() / 2 - 100, this.getY() + 5, CommonColors.WHITE);
 			graphics.centeredText(minecraft.font, Component.translatable("skyblocker.config.chat.chatRules.screen.ruleEnabled"), ChatRulesConfigListWidget.this.getWidth() / 2 - 10, this.getY() + 5, CommonColors.WHITE);
 			graphics.centeredText(minecraft.font, Component.translatable("skyblocker.config.chat.chatRules.screen.modify"), ChatRulesConfigListWidget.this.getWidth() / 2 + 77, this.getY() + 5, CommonColors.WHITE);
@@ -182,11 +182,11 @@ public class ChatRulesConfigListWidget extends ContainerObjectSelectionList<Chat
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			// Text
-			nameWidget.extractRenderState(graphics, mouseX, mouseY, a);
+			nameWidget.extractRenderState(graphics);
 			// Widgets
-			layout.visitWidgets(child -> child.extractRenderState(graphics, mouseX, mouseY, a));
+			layout.visitWidgets(child -> child.extractRenderState(graphics));
 		}
 
 		@Override

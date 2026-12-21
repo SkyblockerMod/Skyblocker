@@ -26,7 +26,7 @@ import org.slf4j.LoggerFactory;
 import net.azureaaron.hmapi.data.rank.PackageRank;
 import net.azureaaron.hmapi.data.rank.RankType;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
@@ -97,7 +97,7 @@ public class WarpAutocomplete {
 				.requires(_ -> Utils.isOnSkyblock())
 				.executes(CommandUtils.noOp)
 				.then(argument("destination", StringArgumentType.greedyString())
-						.suggests((_, builder) -> SharedSuggestionProvider.suggest(getEligibleWarps(warps), builder))
+						.suggests((_, builder) -> SuggestionContext.suggest(getEligibleWarps(warps), builder))
 						.executes(CommandUtils.noOp)
 				).build();
 	}

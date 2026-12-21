@@ -14,7 +14,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -112,7 +112,7 @@ public class GenericCategory implements ProfileViewerPage {
 
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, int rootX, int rootY) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int rootX, int rootY) {
 		Component categoryTitle = Component.literal(category.charAt(0) + category.substring(1).toLowerCase(Locale.ENGLISH) + " Collections").withStyle(ChatFormatting.BOLD);
 		graphics.text(textRenderer, categoryTitle, rootX + 88 - (textRenderer.width(categoryTitle) / 2), rootY, Color.DARK_GRAY.getRGB(), false);
 
@@ -120,7 +120,7 @@ public class GenericCategory implements ProfileViewerPage {
 			int x = rootX + 2 + (i % COLUMNS) * COLUMN_GAP;
 			int y = rootY + 19 + (i / COLUMNS) * ROW_GAP;
 
-			graphics.blit(RenderPipelines.GUI_TEXTURED, BUTTON_TEXTURE, x - 3, y - 3, 0, 0, 22, 22, 22, 22);
+			graphics.blit(GuiPipeline.TEXTURED, BUTTON_TEXTURE, x - 3, y - 3, 0, 0, 22, 22, 22, 22);
 			graphics.item(collections.get(i), x, y);
 
 			ItemStack itemStack = collections.get(i);
@@ -140,9 +140,9 @@ public class GenericCategory implements ProfileViewerPage {
 				}
 			}
 
-			if (mouseX > x && mouseX < x + 16 && mouseY > y && mouseY < y + 16) {
+			if (graphics.mouseX() > x && graphics.mouseX() < x + 16 && graphics.mouseY() > y && graphics.mouseY() < y + 16) {
 				List<Component> tooltip = collections.get(i).getTooltipLines(Item.TooltipContext.EMPTY, Minecraft.getInstance().player, TooltipFlag.NORMAL);
-				graphics.setComponentTooltipForNextFrame(textRenderer, tooltip, mouseX, mouseY);
+				graphics.setComponentTooltipForNextFrame(textRenderer, tooltip, graphics.mouseX(), graphics.mouseY());
 			}
 		}
 	}

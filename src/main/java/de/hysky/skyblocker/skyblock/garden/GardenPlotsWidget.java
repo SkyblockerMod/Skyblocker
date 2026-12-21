@@ -18,6 +18,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -26,7 +27,6 @@ import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -162,13 +162,13 @@ public class GardenPlotsWidget extends AbstractContainerWidget {
 
 	@SuppressWarnings("deprecation")
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		Font textRenderer = Minecraft.getInstance().font;
 		Matrix3x2fStack matrices = graphics.pose();
 		matrices.pushMatrix();
 		matrices.translate(getX(), getY());
 
-		graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE, 0, 0, 0, 0, getWidth(), getHeight(), getWidth(), getHeight());
+		graphics.blit(GuiPipeline.TEXTURED, BACKGROUND_TEXTURE, 0, 0, 0, 0, getWidth(), getHeight(), getWidth(), getHeight());
 
 		graphics.text(textRenderer, editingSlotIcon < 0 ? getMessage() : Component.literal("Custom Icon"), 8, 6, CommonColors.DARK_GRAY, false);
 
@@ -178,18 +178,18 @@ public class GardenPlotsWidget extends AbstractContainerWidget {
 		for (int i = 0; i < stacks.length; i++) {
 			int slotX = 7 + (i % 5) * 18;
 			int slotY = 17 + (i / 5) * 18;
-			boolean hovered = slotX + getX() <= mouseX && mouseX < slotX + getX() + 18 && slotY + getY() <= mouseY && mouseY < slotY + getY() + 18;
+			boolean hovered = slotX + getX() <= graphics.mouseX() && graphics.mouseX() < slotX + getX() + 18 && slotY + getY() <= graphics.mouseY() && graphics.mouseY() < slotY + getY() + 18;
 			boolean infested = infectedPlots.contains(i);
 
 			if (hovered) {
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, slotX - 3, slotY - 3, 24, 24);
+				graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, slotX - 3, slotY - 3, 24, 24);
 			}
 
 			ItemStack item = stacks[i];
 			// Still show hover highlight & pest outline in empty slots.
 			if (item == null) {
 				if (hovered)
-					graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, slotX - 3, slotY - 3, 24, 24);
+					graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, slotX - 3, slotY - 3, 24, 24);
 
 				if (infested && (timeMillis & 512) != 0)
 					GuiHelper.border(graphics, slotX + 1, slotY + 1, 16, 16, CommonColors.RED);
@@ -208,14 +208,14 @@ public class GardenPlotsWidget extends AbstractContainerWidget {
 					graphics.item(item, 0, 0);
 					matrices.popMatrix();
 				}
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, slotX - 3, slotY - 3, 24, 24);
+				graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, slotX - 3, slotY - 3, 24, 24);
 				hoveredSlot = i;
 			} else
 				graphics.item(item, slotX + 1, slotY + 1);
 
 			if (editingSlotIcon >= 0) {
 				if (hovered) {
-					graphics.setComponentTooltipForNextFrame(textRenderer, List.of(item.getHoverName()), mouseX, mouseY);
+					graphics.setComponentTooltipForNextFrame(textRenderer, List.of(item.getHoverName()), graphics.mouseX(), graphics.mouseY());
 				}
 				continue;
 			}
@@ -244,14 +244,14 @@ public class GardenPlotsWidget extends AbstractContainerWidget {
 										Component.empty(),
 										TP_TEXT
 								);
-				graphics.setComponentTooltipForNextFrame(textRenderer, tooltip, mouseX, mouseY);
+				graphics.setComponentTooltipForNextFrame(textRenderer, tooltip, graphics.mouseX(), graphics.mouseY());
 			}
 		}
 
 		matrices.popMatrix();
 
 		for (ItemButtonWidget widget : widgets) {
-			widget.extractRenderState(graphics, mouseX, mouseY, a);
+			widget.extractRenderState(graphics);
 		}
 
 
@@ -261,7 +261,7 @@ public class GardenPlotsWidget extends AbstractContainerWidget {
 			updateInfestedFromTab();
 		}
 
-		dragAreaHovered = getX() + 4 < mouseX && getY() + 4 < mouseY && mouseX < getRight() - 4 && mouseY < getY() + 15;
+		dragAreaHovered = getX() + 4 < graphics.mouseX() && getY() + 4 < graphics.mouseY() && graphics.mouseX() < getRight() - 4 && graphics.mouseY() < getY() + 15;
 		if (dragAreaHovered) graphics.requestCursor(CursorTypes.RESIZE_ALL);
 	}
 

@@ -113,7 +113,7 @@ public class RewardList extends ContainerObjectSelectionList<RewardList.Abstract
 		protected List<AbstractWidget> children;
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {}
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {}
 
 		public void repositionElements(int x, int y, int width, int height) {}
 
@@ -149,11 +149,11 @@ public class RewardList extends ContainerObjectSelectionList<RewardList.Abstract
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			if (drawBorder) GuiHelper.border(graphics, this.getX(), this.getY(), this.getWidth(), this.getHeight() + 1, BORDER_COLOR);
 			for (var child : children) {
 				child.setY(getY() + INNER_MARGIN);
-				child.extractRenderState(graphics, mouseX, mouseY, a);
+				child.extractRenderState(graphics);
 			}
 		}
 
@@ -216,7 +216,7 @@ public class RewardList extends ContainerObjectSelectionList<RewardList.Abstract
 		// Name  | amount | total price | price per unit
 		// 33.3% | 16.6%  | 25%         | 25%
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			int x = this.getX();
 			int y = this.getY();
 			int entryWidth = this.getWidth();
@@ -230,22 +230,22 @@ public class RewardList extends ContainerObjectSelectionList<RewardList.Abstract
 			if (itemName != null) {
 				itemName.setY(entryY);
 				itemName.setMaxWidth(entryWidth / 3 - 2 * INNER_MARGIN, StringWidget.TextOverflow.SCROLLING);
-				itemName.extractRenderState(graphics, mouseX, mouseY, a);
+				itemName.extractRenderState(graphics);
 			}
 
 			if (amount != null) {
 				amount.setY(entryY);
-				amount.extractRenderState(graphics, mouseX, mouseY, a);
+				amount.extractRenderState(graphics);
 			}
 
 			if (totalPrice != null) {
 				totalPrice.setY(entryY);
-				totalPrice.extractRenderState(graphics, mouseX, mouseY, a);
+				totalPrice.extractRenderState(graphics);
 			}
 
 			if (pricePerUnit != null) {
 				pricePerUnit.setY(entryY);
-				pricePerUnit.extractRenderState(graphics, mouseX, mouseY, a);
+				pricePerUnit.extractRenderState(graphics);
 			}
 		}
 

@@ -1,4 +1,4 @@
-package de.hysky.skyblocker.skyblock.storageoverlay;
+/*package de.hysky.skyblocker.skyblock.storageoverlay;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -18,6 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -30,7 +31,6 @@ import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -155,14 +155,14 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 		} else {
 			return "Backpack " + (index - 8);
 		}
-	}
+	}*/
 
 	/**
 	 * Temporarily hide the overlay and show normal backpack
 	 *
 	 * @param button button
 	 */
-	private void hide(Button button) {
+	/*private void hide(Button button) {
 		if (CLIENT.player == null) return;
 		CLIENT.player.containerMenu = defaultHandler;
 		CLIENT.gui.setScreen(new ContainerScreen(defaultHandler, CLIENT.player.getInventory(), name));
@@ -278,9 +278,9 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
-		this.extractTooltip(graphics, mouseX, mouseY);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		this.extractTooltip(graphics);
 	}
 
 	@Override
@@ -301,7 +301,7 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 	}
 
 	@Override
-	protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
+	protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot) {
 		if (slot.container instanceof Inventory || grid == null) {
 			super.extractSlot(graphics, slot, mouseX, mouseY);
 		} else {
@@ -353,12 +353,12 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		//render background
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND.get(), getLeftPos(), this.topPos, getWidth(), getHeight());
+		graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND.get(), getLeftPos(), this.topPos, getWidth(), getHeight());
 		//render inventory
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos + getHeight() - 3, 0, 132, 175, 90, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos, this.topPos + getHeight() - 3, 0, 132, 175, 90, 256, 256);
 	}
 
 	private class BackpackGridWidget extends SearchableGridWidget {
@@ -442,8 +442,8 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-			super.extractWidgetRenderState(context, mouseX, mouseY, deltaTicks);
+		protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+			super.extractWidgetRenderState(context);
 
 			//make sure that when the open backpack is not being rendered the slots are also not rendered.
 			if (openBackpack != null && (openBackpack.getBottom() < getY() + HEADER_H || openBackpack.getY() >= getBottom())) {
@@ -530,18 +530,21 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 			while (columnsRemaining > 0) {
 				int batch = Math.min(columnsRemaining, MAX_COL_BATCH);
 				int batchX = (columns - columnsRemaining) * SLOT_SIZE + EDGE_PADDING + x;
-				graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, batchX, y, EDGE_PADDING, textureYOffset, batch * SLOT_SIZE, height, 256, 256);
+				graphics.blit(GuiPipeline.TEXTURED, TEXTURE, batchX, y, EDGE_PADDING, textureYOffset, batch * SLOT_SIZE, height, 256, 256);
 				columnsRemaining -= batch;
 			}
 			//blit left and right edges for section
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, textureYOffset, EDGE_PADDING, height, 256, 256);
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, columns * SLOT_SIZE + EDGE_PADDING + x, y, 169, textureYOffset, EDGE_PADDING, height, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, textureYOffset, EDGE_PADDING, height, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, columns * SLOT_SIZE + EDGE_PADDING + x, y, 169, textureYOffset, EDGE_PADDING, height, 256, 256);
 		}
 
 
-		private void renderCustomBackpack(GuiGraphicsExtractor graphics, int mouseX, int mouseY, int x, int y, int rows, int columns, String label, BackpackPreview.Storage storage) {
+		private void renderCustomBackpack(GuiGraphicsExtractor graphics, int x, int y, int rows, int columns, String label, BackpackPreview.Storage storage) {
 			//render background
 			customInventorySize(graphics, x, y, rows, columns);
+
+			final int mouseX = graphics.mouseX();
+			final int mouseY = graphics.mouseY();
 
 			//render label
 			Font textRenderer = CLIENT.font;
@@ -592,8 +595,8 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 		}
 
 		@Override
-		public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-			renderCustomBackpack(graphics, mouseX, mouseY, getX(), getY(), rows, columns, label, storage);
+		public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+			renderCustomBackpack(graphics, getX(), getY(), rows, columns, label, storage);
 			//outline open
 			if (open) {
 				graphics.outline(getX(), getY(), getWidth(), getHeight(), Color.yellow.getRGB());
@@ -616,4 +619,4 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 		protected void updateWidgetNarration(NarrationElementOutput output) {
 		}
 	}
-}
+}*/

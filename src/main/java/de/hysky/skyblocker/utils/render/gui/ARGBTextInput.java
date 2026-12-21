@@ -119,7 +119,7 @@ public class ARGBTextInput extends AbstractWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
 		int selectionStart = textRenderer.width(input.substring(0, index));
 		int selectionEnd = textRenderer.width(input.substring(0, index + 1));
 		int textX = getX() + (drawBackground ? 3 : 0);
@@ -150,7 +150,7 @@ public class ARGBTextInput extends AbstractWidget {
 				visitor -> {
 					int start = hasAlpha ? 0 : 1;
 					for (int i = 0; i < input.length(); i++) {
-						if (!visitor.accept(i, isHoveredOrFocused() ? Style.EMPTY.applyFormat(FORMATTINGS[i / 2 + start]) : Style.EMPTY, input.charAt(i))) return false;
+						if (!visitor.accept(i, isHighlighted() ? Style.EMPTY.applyFormat(FORMATTINGS[i / 2 + start]) : Style.EMPTY, input.charAt(i))) return false;
 					}
 					return true;
 				},

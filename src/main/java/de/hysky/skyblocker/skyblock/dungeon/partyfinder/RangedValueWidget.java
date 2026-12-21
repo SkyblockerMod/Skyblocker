@@ -48,7 +48,7 @@ public class RangedValueWidget extends AbstractContainerWidget {
 		this.okButton = Button.builder(Component.literal("✔"), _ -> sendPacket())
 				.bounds(x + width - 15, y + 25, 15, 15)
 				.build();
-		this.okButton.visible = false;
+		this.okButton.setVisible(false);
 	}
 
 	@Override
@@ -77,7 +77,7 @@ public class RangedValueWidget extends AbstractContainerWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		graphics.text(Minecraft.getInstance().font, name, getX(), getY(), 0xFFD0D0D0, false);
 		int textOffset = 10;
 		if (!visible) return;
@@ -88,8 +88,8 @@ public class RangedValueWidget extends AbstractContainerWidget {
 			graphics.text(textRenderer, String.valueOf(maxSlotId), getX() + 40, getY() - 10, 0xFFFF0000, true);
 			graphics.text(textRenderer, String.valueOf(backSlotId), getX() + 60, getY() - 10, 0xFFFF0000, true);
 		}
-		this.input.extractRenderState(graphics, mouseX, mouseY, a);
-		this.okButton.extractRenderState(graphics, mouseX, mouseY, a);
+		this.input.extractRenderState(graphics);
+		this.okButton.extractRenderState(graphics);
 		if (Objects.requireNonNull(this.state) == State.CLOSED) {
 			graphics.fill(getX(), getY() + textOffset, getX() + width, getY() + 15 + textOffset, 0xFFFFFFFF);
 			graphics.fill(getX() + 1, getY() + 1 + textOffset, getX() + width - 1, getY() + 14 + textOffset, 0xFF000000);
@@ -101,8 +101,8 @@ public class RangedValueWidget extends AbstractContainerWidget {
 			int selectedColor = 0xFFFFFF00;
 			int unselectedColor = 0xFFD0D0D0;
 
-			boolean mouseOverMin = mouseOverMinButton(mouseX, mouseY);
-			boolean mouseOverMax = mouseOverMaxButton(mouseX, mouseY);
+			boolean mouseOverMin = mouseOverMinButton(graphics.mouseX(), graphics.mouseY());
+			boolean mouseOverMax = mouseOverMaxButton(graphics.mouseX(), graphics.mouseY());
 
 			// Minimum
 			int minStartX = getX() + 1;
@@ -136,7 +136,7 @@ public class RangedValueWidget extends AbstractContainerWidget {
 			case CLOSED, OPEN -> {
 				this.input.setVisible(false);
 				this.input.setFocused(false);
-				this.okButton.visible = false;
+				this.okButton.setVisible(false);
 				this.okButton.setFocused(false);
 			}
 			case MODIFYING_MIN, MODIFYING_MAX -> {
@@ -144,7 +144,7 @@ public class RangedValueWidget extends AbstractContainerWidget {
 				this.input.moveCursorTo(0, false);
 				this.input.setValue(String.valueOf(state == State.MODIFYING_MIN ? min : max));
 				this.input.setFocused(true);
-				this.okButton.visible = true;
+				this.okButton.setVisible(true);
 			}
 		}
 	}

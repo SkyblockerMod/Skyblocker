@@ -32,7 +32,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -116,7 +116,7 @@ public class VisitorHelper extends AbstractWidget {
 							updateItems();
 							ctx.getSource().sendFeedback(Constants.PREFIX.get().append(Component.translatableEscape("skyblocker.farming.visitorHelper.command.removedVisitor", visitor.get().name())));
 							return Command.SINGLE_SUCCESS;
-						}).suggests((_, builder) -> SharedSuggestionProvider.suggest(activeVisitors.stream().map(Visitor::name).map(Component::getString), builder))))
+						}).suggests((_, builder) -> SuggestionContext.suggest(activeVisitors.stream().map(Visitor::name).map(Component::getString), builder))))
 				))));
 	}
 
@@ -211,7 +211,8 @@ public class VisitorHelper extends AbstractWidget {
 	/**
 	 * Draws the visitor items and their associated information.
 	 */
-	public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	@Override
+	public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		if (activeVisitors.isEmpty()) return;
 
 		Font textRenderer = Minecraft.getInstance().font;
@@ -270,7 +271,7 @@ public class VisitorHelper extends AbstractWidget {
 			}
 			newWidth = Math.max(newWidth, textX + textRenderer.width(itemText) - x);
 
-			extractTextWithHoverUnderline(graphics, textRenderer, itemText, textX, yPosition, mouseX, mouseY);
+			extractTextWithHoverUnderline(graphics, textRenderer, itemText, textX, yPosition, graphics.mouseX(), graphics.mouseY());
 
 			index++;
 		}

@@ -65,9 +65,9 @@ public abstract class HudConfigScreen extends Screen {
 	}
 
 	@Override
-	public final void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
-		extractRenderState(graphics, widgets, delta);
+	public final void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		extractRenderState(graphics, widgets);
 		graphics.centeredText(font, "Right Click To Reset Position", width / 2, height / 2, Color.GRAY.getRGB());
 	}
 
@@ -77,9 +77,9 @@ public abstract class HudConfigScreen extends Screen {
 	 * @param context the context to render in
 	 * @param widgets the widgets to render
 	 */
-	protected void extractRenderState(GuiGraphicsExtractor graphics, List<BasicWidget> widgets, float delta) {
+	protected void extractRenderState(GuiGraphicsExtractor graphics, List<BasicWidget> widgets) {
 		for (BasicWidget widget : widgets) {
-			widget.extractRenderState(graphics, -1, -1, delta);
+			graphics.extractWithoutMouse(() -> widget.extractRenderState(graphics));
 		}
 	}
 

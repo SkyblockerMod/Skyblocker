@@ -29,12 +29,12 @@ public class AddWidgetWidget extends AbstractSelectionList<AddWidgetWidget.Entry
 	protected void updateWidgetNarration(NarrationElementOutput builder) {}
 
 	@Override
-	protected void extractListBackground(GuiGraphicsExtractor context) {
-		context.fill(getX(), getY(), getRight(), getBottom(), ARGB.black(0.6f));
+	protected void extractListBackground(GuiGraphicsExtractor graphics) {
+		graphics.fill(getX(), getY(), getRight(), getBottom(), ARGB.black(0.6f));
 		if (scrollAmount() > 0) {
 			for (int x = 0; x < this.getWidth(); x++) {
 				if (x % 2 == 0) {
-					context.fill(this.getX() + x, this.getY() - 1, this.getX() + x + 1, this.getY(), -1);
+					graphics.fill(this.getX() + x, this.getY() - 1, this.getX() + x + 1, this.getY(), -1);
 				}
 			}
 		}
@@ -42,7 +42,7 @@ public class AddWidgetWidget extends AbstractSelectionList<AddWidgetWidget.Entry
 		if (scrollAmount() < maxScrollAmount()) {
 			for (int x = 0; x < this.getWidth(); x++) {
 				if (x % 2 == 0) {
-					context.fill(
+					graphics.fill(
 							this.getX() + x, this.getY() + this.getHeight(), this.getX() + x + 1, this.getY() + this.getHeight() + 1, -1
 					);
 				}
@@ -51,13 +51,13 @@ public class AddWidgetWidget extends AbstractSelectionList<AddWidgetWidget.Entry
 	}
 
 	@Override
-	public void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-		super.extractWidgetRenderState(context, mouseX, mouseY, deltaTicks);
-		if (mouseX < getX() - 20 || mouseY < getY() - 20 || mouseX > getRight() + 20 || mouseY > getBottom() + 20) visible = false;
+	public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		super.extractWidgetRenderState(graphics);
+		if (graphics.mouseX() < getX() - 20 || graphics.mouseY() < getY() - 20 || graphics.mouseX() > getRight() + 20 || graphics.mouseY() > getBottom() + 20) visible = false;
 	}
 
 	@Override
-	protected void extractListSeparators(GuiGraphicsExtractor context) {}
+	protected void extractListSeparators(GuiGraphicsExtractor graphics) {}
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
@@ -85,12 +85,12 @@ public class AddWidgetWidget extends AbstractSelectionList<AddWidgetWidget.Entry
 	}
 
 	@Override
-	protected void extractScrollbar(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+	protected void extractScrollbar(GuiGraphicsExtractor graphics) {
 		if (this.scrollable()) {
 			int x = this.scrollBarX();
 			int y = this.scrollBarY();
 			int h = this.scrollerHeight();
-			context.fill(x, y, x + 2, y + h, CommonColors.WHITE);
+			graphics.fill(x, y, x + 2, y + h, CommonColors.WHITE);
 		}
 	}
 
@@ -108,11 +108,11 @@ public class AddWidgetWidget extends AbstractSelectionList<AddWidgetWidget.Entry
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickProgress) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			if (hovered) {
-				context.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), ARGB.white(0.1f));
+				graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), ARGB.white(0.1f));
 			}
-			context.textRenderer().accept(getX() + 2, getY() + 2, hudWidget.getInformation().displayName());
+			graphics.textRenderer().accept(getX() + 2, getY() + 2, hudWidget.getInformation().displayName());
 			//ClickableWidget.drawScrollableText(context, client.textRenderer, hudWidget.getInformation().displayName(), x, y, x + entryWidth, y + entryHeight, Colors.WHITE);
 		}
 

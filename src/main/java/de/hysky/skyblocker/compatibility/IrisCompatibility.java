@@ -5,12 +5,11 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.Objects;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.logging.LogUtils;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import org.slf4j.Logger;
 
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.renderer.RenderPipelines;
 
 import de.hysky.skyblocker.utils.render.SkyblockerRenderPipelines;
 
@@ -28,19 +27,16 @@ public class IrisCompatibility {
 	 */
 	public static void assignPipelines() {
 		if (IRIS_ENABLED) {
-			assignPipeline(SkyblockerRenderPipelines.FILLED_INSTANCED, "BASIC");
-			assignPipeline(SkyblockerRenderPipelines.FILLED_THROUGH_WALLS_INSTANCED, "BASIC");
-			assignPipeline(RenderPipelines.DEBUG_FILLED_BOX, "BASIC");
-			assignPipeline(SkyblockerRenderPipelines.FILLED_THROUGH_WALLS, "BASIC");
-			assignPipeline(SkyblockerRenderPipelines.OUTLINED_BOX_INSTANCED, "LINES");
-			assignPipeline(SkyblockerRenderPipelines.OUTLINED_BOX_THROUGH_WALLS_INSTANCED, "LINES");
-			assignPipeline(SkyblockerRenderPipelines.LINES_THROUGH_WALLS, "LINES");
-			assignPipeline(SkyblockerRenderPipelines.QUADS_THROUGH_WALLS, "BASIC");
-			assignPipeline(SkyblockerRenderPipelines.TEXTURE, "TEXTURED");
-			assignPipeline(SkyblockerRenderPipelines.TEXTURE_THROUGH_WALLS, "TEXTURED");
-			assignPipeline(SkyblockerRenderPipelines.CYLINDER, "BASIC");
-			assignPipeline(SkyblockerRenderPipelines.CIRCLE, "BASIC");
-			assignPipeline(SkyblockerRenderPipelines.CIRCLE_LINES, "BASIC");
+			assignPipeline(SkyblockerRenderPipelines.FILLED_BOX_INSTANCED.apply(null), "BASIC");
+			assignPipeline(SkyblockerRenderPipelines.FILLED_BOX_NORMAL.apply(null), "BASIC");
+			assignPipeline(SkyblockerRenderPipelines.OUTLINED_BOX_INSTANCED.apply(null), "LINES");
+			assignPipeline(SkyblockerRenderPipelines.OUTLINED_BOX_NORMAL.apply(null), "LINES");
+			assignPipeline(SkyblockerRenderPipelines.TEXTURE.apply(null), "TEXTURED");
+			assignPipeline(SkyblockerRenderPipelines.LINES.apply(null), "LINES");
+			assignPipeline(SkyblockerRenderPipelines.QUADS.apply(null), "BASIC");
+			assignPipeline(SkyblockerRenderPipelines.CYLINDER.apply(null), "BASIC");
+			assignPipeline(SkyblockerRenderPipelines.CIRCLE.apply(null), "BASIC");
+			assignPipeline(SkyblockerRenderPipelines.CIRCLE_LINES.apply(null), "BASIC");
 		}
 	}
 

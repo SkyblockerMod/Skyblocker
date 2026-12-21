@@ -101,7 +101,7 @@ public class ConfirmationPromptHelper {
 		if (!SkyblockerConfigManager.get().chat.confirmationPromptHelper) return true;
 
 		if (containsConfirmationPhrase(message)) {
-			Optional<ClickEvent> confirmation = message.visit((style, asString) -> {
+			Optional<ClickEvent> confirmation = message.visitUnbounded((style, asString) -> {
 				ClickEvent event = style.getClickEvent();
 				if (event == null) return Optional.empty();
 

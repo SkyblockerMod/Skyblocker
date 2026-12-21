@@ -6,9 +6,9 @@ import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -28,7 +28,7 @@ public class GlaciteColdOverlay {
 	public static void init() {
 		Scheduler.INSTANCE.scheduleCyclic(GlaciteColdOverlay::update, 20);
 		ClientReceiveMessageEvents.ALLOW_GAME.register(GlaciteColdOverlay::coldReset);
-		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, POWDER_SNOW_OUTLINE, (context, _) -> extract(context));
+		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, POWDER_SNOW_OUTLINE, graphics -> extract(graphics));
 	}
 
 	private static boolean coldReset(Component text, boolean b) {
@@ -61,12 +61,12 @@ public class GlaciteColdOverlay {
 	}
 
 	/**
-	 * @see Gui#renderTextureOverlay as this is a carbon copy of it
+	 * @see Hud#extractTextureOverlay as this is a carbon copy of it
 	 */
 	private static void extractOverlay(GuiGraphicsExtractor graphics, Identifier texture, float opacity) {
 		int white = ARGB.white(opacity);
 		graphics.blit(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			texture,
 			0,
 			0,

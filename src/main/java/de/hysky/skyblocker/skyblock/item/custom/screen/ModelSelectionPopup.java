@@ -55,7 +55,7 @@ public class ModelSelectionPopup extends AbstractSelectionPopup<ModelSelectionPo
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 			graphics.item(icon, getX() + 2, getY() + 2);
 			if (selectedItem == this) graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), 0x3000FF00);
 			if (isHovered()) graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), 0x20FFFFFF);

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.PopupScreen;
@@ -15,7 +16,6 @@ import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -93,10 +93,10 @@ class TopBarWidget extends AbstractContainerWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-		context.blitSprite(RenderPipelines.GUI_TEXTURED, TEXTURE, getX() - 2, getY() - 2, getWidth() + 4, HEIGHT + 2);
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		graphics.blitSprite(GuiPipeline.TEXTURED, TEXTURE, getX() - 2, getY() - 2, getWidth() + 4, HEIGHT + 2);
 		for (AbstractWidget widget : widgets) {
-			widget.extractRenderState(context, mouseX, mouseY, deltaTicks);
+			widget.extractRenderState(graphics);
 		}
 	}
 
@@ -115,10 +115,10 @@ class TopBarWidget extends AbstractContainerWidget {
 		return 0;
 	}
 
-	static void drawButtonBorder(GuiGraphicsExtractor context, int x, int y, int y2) {
-		context.verticalLine(x - 1, y, y2, ARGB.color(15, -1));
-		context.verticalLine(x, y, y2, ARGB.color(100, 0));
-		context.verticalLine(x + 1, y, y2, ARGB.color(15, -1));
+	static void drawButtonBorder(GuiGraphicsExtractor graphics, int x, int y, int y2) {
+		graphics.verticalLine(x - 1, y, y2, ARGB.color(15, -1));
+		graphics.verticalLine(x, y, y2, ARGB.color(100, 0));
+		graphics.verticalLine(x + 1, y, y2, ARGB.color(15, -1));
 	}
 
 	private class Layout extends AbstractLayout {

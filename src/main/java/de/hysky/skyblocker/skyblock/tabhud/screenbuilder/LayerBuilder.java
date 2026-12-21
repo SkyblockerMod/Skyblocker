@@ -9,7 +9,6 @@ import java.util.Set;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import org.joml.Matrix3x2fStack;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.profiling.Profiler;
@@ -76,13 +75,12 @@ public class LayerBuilder {
 			updatePositions(screenWidth, screenHeight);
 		}
 		Matrix3x2fStack pose = graphics.pose();
-		float delta = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks();
 		for (PositionedWidget widget : getRendered()) {
 			if (!widget.visible && !config) continue;
 			pose.pushMatrix();
 			pose.translate(widget.widget.getX(), widget.widget.getY());
-			if (config) widget.widget.extractRenderStateForConfig(graphics, delta);
-			else widget.widget.extractRenderState(graphics, delta);
+			if (config) widget.widget.extractRenderStateForConfig(graphics);
+			else widget.widget.extractRenderState(graphics);
 			pose.popMatrix();
 		}
 		Profiler.get().pop();

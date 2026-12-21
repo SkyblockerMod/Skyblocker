@@ -61,12 +61,12 @@ public class InventoryPage implements ProfileViewerPage {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, int rootX, int rootY) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int rootX, int rootY) {
 		int startingY = rootY + (TOTAL_HEIGHT - inventorySelectButtons.size() * 21) / 2;
 		for (int i = 0; i < inventorySelectButtons.size(); i++) {
 			inventorySelectButtons.get(i).setX(rootX);
 			inventorySelectButtons.get(i).setY(startingY + i * 21);
-			inventorySelectButtons.get(i).extractRenderState(graphics, mouseX, mouseY, delta);
+			inventorySelectButtons.get(i).extractRenderState(graphics);
 		}
 
 		if (inventorySubPages[activePage] == null) {
@@ -75,7 +75,7 @@ public class InventoryPage implements ProfileViewerPage {
 		}
 
 		inventorySubPages[activePage].markWidgetsAsVisible();
-		inventorySubPages[activePage].extractRenderState(graphics, mouseX, mouseY, delta, rootX + 35, rootY + 6);
+		inventorySubPages[activePage].extractRenderState(graphics, rootX + 35, rootY + 6);
 	}
 
 	public void onNavButtonClick(SubPageSelectButton clickedButton) {
@@ -100,7 +100,7 @@ public class InventoryPage implements ProfileViewerPage {
 	public void markWidgetsAsVisible() {
 		if (inventorySubPages[activePage] != null) inventorySubPages[activePage].markWidgetsAsVisible();
 		for (SubPageSelectButton button : inventorySelectButtons) {
-			button.visible = true;
+			button.setVisible(true);
 			button.active = true;
 		}
 	}
@@ -109,7 +109,7 @@ public class InventoryPage implements ProfileViewerPage {
 	public void markWidgetsAsInvisible() {
 		if (inventorySubPages[activePage] != null) inventorySubPages[activePage].markWidgetsAsInvisible();
 		for (SubPageSelectButton button : inventorySelectButtons) {
-			button.visible = false;
+			button.setVisible(false);
 			button.active = false;
 		}
 	}

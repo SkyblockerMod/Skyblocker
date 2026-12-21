@@ -4,10 +4,10 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -29,10 +29,10 @@ public class AbstractPopupScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		this.backgroundScreen.extractBackground(graphics, -1, -1, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		this.backgroundScreen.extractBackground(graphics);
 		graphics.nextStratum();
-		this.backgroundScreen.extractRenderState(graphics, -1, -1, a);
+		this.backgroundScreen.extractRenderState(graphics);
 		graphics.nextStratum();
 		this.extractTransparentBackground(graphics);
 	}
@@ -41,7 +41,7 @@ public class AbstractPopupScreen extends Screen {
 	 * These are the inner positions and size of the popup, not outer
 	 */
 	public static void extractPopupBackground(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE, x - 18, y - 18, width + 36, height + 36);
+		graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND_TEXTURE, x - 18, y - 18, width + 36, height + 36);
 	}
 
 	@Override

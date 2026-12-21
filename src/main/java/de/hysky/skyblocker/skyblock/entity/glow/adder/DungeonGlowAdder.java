@@ -2,12 +2,12 @@ package de.hysky.skyblocker.skyblock.entity.glow.adder;
 
 import java.util.List;
 
+import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.DyeColor;
 
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
@@ -52,8 +52,8 @@ public class DungeonGlowAdder extends MobGlowAdder {
 			// Wither & Blood Keys
 			case ArmorStand as when SkyblockerConfigManager.get().dungeons.highlightDoorKeys && as.hasItemInSlot(EquipmentSlot.HEAD) -> {
 				yield switch (ItemUtils.getHeadTexture(as.getItemBySlot(EquipmentSlot.HEAD))) {
-					case String s when s.equals(HeadTextures.WITHER_KEY) -> DyeColor.CYAN.getTextColor();
-					case String s when s.equals(HeadTextures.BLOOD_KEY) -> DyeColor.CYAN.getTextColor();
+					case String s when s.equals(HeadTextures.WITHER_KEY) -> AbstractSignRenderer.BRIGHT_TEXT_COLORS.cyan();
+					case String s when s.equals(HeadTextures.BLOOD_KEY) -> AbstractSignRenderer.BRIGHT_TEXT_COLORS.cyan();
 					default -> NO_GLOW;
 				};
 			}

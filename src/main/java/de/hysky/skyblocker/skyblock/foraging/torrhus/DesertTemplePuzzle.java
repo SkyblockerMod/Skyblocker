@@ -20,13 +20,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.StainedGlassBlock;
 import net.minecraft.world.phys.Vec3;
 
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
+import de.hysky.skyblocker.mixins.accessors.StainedGlassBlockAccessor;
 import de.hysky.skyblocker.utils.Area;
 import de.hysky.skyblocker.utils.Utils;
 import de.hysky.skyblocker.utils.render.LevelRenderExtractionCallback;
@@ -103,8 +103,8 @@ public class DesertTemplePuzzle {
 		while (!queue.isEmpty()) {
 			BlockPos current = queue.remove();
 
-			if (level.getBlockState(current).getBlock() instanceof StainedGlassBlock glassBlock) {
-				colours.add(glassBlock.getColor());
+			if (level.getBlockState(current).getBlock() instanceof StainedGlassBlockAccessor glassBlock) {
+				colours.add(glassBlock.getColorField());
 			}
 
 			for (Vector3ic offset : NEIGHBOUR_OFFSETS) {
@@ -156,7 +156,7 @@ public class DesertTemplePuzzle {
 				collector.submitLinesFromPoints(new Vec3[] { start, end }, WHITE, 1f, LINE_WIDTH, false);
 
 				Quaternionf rotation = new Quaternionf().rotationTo(new Vector3f(1.0f, 0.0f, 0.0f), end.subtract(start).toVector3f().normalize());
-				float len = (float) Mth.clamp(end.distanceTo(start) * 0.1f, 0.1f, 1.0);
+				float len = (float) Math.clamp(end.distanceTo(start) * 0.1f, 0.1f, 1.0);
 				Vector3f[] tips = new Vector3f[]{
 						rotation.transform(-len, len, 0.0f, new Vector3f()),
 						rotation.transform(-len, 0.0f, len, new Vector3f()),

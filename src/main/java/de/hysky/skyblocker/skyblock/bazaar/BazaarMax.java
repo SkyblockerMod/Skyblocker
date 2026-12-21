@@ -7,7 +7,6 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -56,17 +55,18 @@ public final class BazaarMax {
 		}
 	}
 
-	public void expandMax(TextFieldHelper signField, String currentLine) {
-		if (lastSeenMax < 0) return;
-		switch (currentLine) {
-			case "max " -> signField.removeCharsFromCursor(-4);
-			case "m ", "x " -> signField.removeCharsFromCursor(-2);
-			default -> {
-				return;
-			}
+	public String expandMax(String currentLine) {
+		if (this.lastSeenMax < 0) {
+			return currentLine;
 		}
 
-		signField.insertText(Integer.toString(lastSeenMax));
+		currentLine = switch (currentLine) {
+			case "max " -> currentLine.substring(0, currentLine.length() - 4);
+			case "m ", "x " -> currentLine.substring(0, currentLine.length() - 2);
+			default -> currentLine;
+		};
+
+		return currentLine + Integer.toString(this.lastSeenMax);
 	}
 
 	public boolean isEnabled() {

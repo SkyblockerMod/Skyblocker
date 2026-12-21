@@ -2,7 +2,8 @@ package de.hysky.skyblocker.config.configs;
 
 import java.awt.Color;
 
-import net.minecraft.world.item.DyeColor;
+import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
+import net.minecraft.util.CommonColors;
 
 import de.hysky.skyblocker.utils.SkyBlockColors;
 
@@ -37,29 +38,29 @@ public class HuntingConfig {
 
 		public boolean highlightHideonleaf = true;
 
-		public Color hideonleafGlowColor = new Color(DyeColor.YELLOW.getTextColor(), false);
+		public Color hideonleafGlowColor = new Color(AbstractSignRenderer.BRIGHT_TEXT_COLORS.yellow(), false);
 
 		public boolean highlightShellwise = true;
 
-		public Color shellwiseGlowColor = new Color(DyeColor.ORANGE.getTextColor(), false);
+		public Color shellwiseGlowColor = new Color(AbstractSignRenderer.BRIGHT_TEXT_COLORS.orange(), false);
 
 		public boolean highlightCoralot = true;
 
-		public Color coralotGlowColor = new Color(DyeColor.BLUE.getTextColor(), false);
+		public Color coralotGlowColor = new Color(AbstractSignRenderer.BRIGHT_TEXT_COLORS.blue(), false);
 
 		public boolean highlightInvisibug = true;
 
-		public Color invisibugGlowColor = new Color(DyeColor.CYAN.getTextColor(), false);
+		public Color invisibugGlowColor = new Color(AbstractSignRenderer.BRIGHT_TEXT_COLORS.cyan(), false);
 	}
 
 	public static class TorrhusMobs {
 		public boolean highlightHideonsun = true;
 
-		public Color hideonsunHighlightColor = new Color(DyeColor.CYAN.getTextColor(), false);
+		public Color hideonsunHighlightColor = new Color(AbstractSignRenderer.BRIGHT_TEXT_COLORS.cyan(), false);
 
 		public boolean highlightBlueJay = true;
 
-		public Color blueJayHighlightColor = new Color(DyeColor.GREEN.getTextColor(), false);
+		public Color blueJayHighlightColor = new Color(AbstractSignRenderer.BRIGHT_TEXT_COLORS.green(), false);
 	}
 
 	public static class Safari {
@@ -71,29 +72,29 @@ public class HuntingConfig {
 
 		public boolean critterCapsuleHelper = false;
 
-		public Color critterCapsuleHelperColor = new Color(DyeColor.GREEN.getTextColor(), false);
+		public Color critterCapsuleHelperColor = new Color(AbstractSignRenderer.BRIGHT_TEXT_COLORS.green(), false);
 	}
 
 	public static class CavernBiome {
 		public boolean highlightRockmiteMounds = true;
 
-		public Color rockmiteMoundHighlightColor = new Color(DyeColor.LIGHT_BLUE.getTextColor(), false);
+		public Color rockmiteMoundHighlightColor = new Color(AbstractSignRenderer.BRIGHT_TEXT_COLORS.lightBlue(), false);
 	}
 
 	public static class ForestBiome {
 		public boolean highlightHideonfloor = true;
 
-		public Color hideonfloorHighlightColor = new Color(DyeColor.MAGENTA.getTextColor(), false);
+		public Color hideonfloorHighlightColor = new Color(AbstractSignRenderer.BRIGHT_TEXT_COLORS.magenta(), false);
 	}
 
 	public static class HauntedBiome {
 		public boolean highlightDuplico = true;
 
-		public Color duplicoHighlightColor = new Color(DyeColor.RED.getTextColor(), false);
+		public Color duplicoHighlightColor = new Color(AbstractSignRenderer.BRIGHT_TEXT_COLORS.red(), false);
 
 		public boolean highlightBloodbat = true;
 
-		public Color bloodbatHighlightColor = new Color(DyeColor.LIME.getTextColor(), false);
+		public Color bloodbatHighlightColor = new Color(AbstractSignRenderer.BRIGHT_TEXT_COLORS.lime(), false);
 
 		public boolean ignoreSlotLockingForShiningCoins = false;
 	}
@@ -105,7 +106,7 @@ public class HuntingConfig {
 	public static class FloorDrops {
 		public boolean highlightFloorDrops = true;
 
-		public Color floorDropHighlightColor = new Color(DyeColor.ORANGE.getTextureDiffuseColor(), false);
+		public Color floorDropHighlightColor = new Color(CommonColors.TEXTURE_TINT_COLORS.orange(), false);
 	}
 
 	public static class LassoHud {

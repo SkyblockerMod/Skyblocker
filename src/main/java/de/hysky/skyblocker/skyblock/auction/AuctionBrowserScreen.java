@@ -1,4 +1,4 @@
-package de.hysky.skyblocker.skyblock.auction;
+/*package de.hysky.skyblocker.skyblock.auction;
 
 import java.awt.Color;
 import java.time.Duration;
@@ -19,11 +19,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.Component;
@@ -104,7 +104,7 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 		resetFiltersButton.setTooltip(Tooltip.create(Component.literal("Reset Filters")));
 		resetFiltersButton.setTooltipDelay(Duration.ofMillis(500));
 
-		addRenderableWidget(new Button.Builder(Component.literal("<"), _ -> this.clickSlot(BACK_BUTTON_SLOT))
+		addRenderableWidget(Button.builder(Component.literal("<"), _ -> this.clickSlot(BACK_BUTTON_SLOT))
 				.pos(leftPos + 98, topPos + 4)
 				.size(12, 12)
 				.build());
@@ -132,16 +132,16 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		for (CategoryTabWidget categoryTabWidget : categoryTabWidgets) {
-			categoryTabWidget.extractRenderState(graphics, mouseX, mouseY, a);
+			categoryTabWidget.extractRenderState(graphics);
 		}
 		if (isWaitingForServer) {
 			String waiting = "Waiting for server...";
@@ -153,30 +153,30 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 		matrices.translate(leftPos, topPos);
 		// Search
 		graphics.enableScissor(7, 4, 97, 16);
-		graphics.text(font, Component.literal(search).withStyle(Style.EMPTY.withUnderlined(onSearchField(mouseX, mouseY))), 9, 6, CommonColors.WHITE, true);
+		graphics.text(font, Component.literal(search).withStyle(Style.EMPTY.withUnderlined(onSearchField(graphics.mouseX(), graphics.mouseY()))), 9, 6, CommonColors.WHITE, true);
 		graphics.disableScissor();
 
 		// Scrollbar
 		if (prevPageVisible) {
-			if (onScrollbarTop(mouseX, mouseY))
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, UP_ARROW.get(), 159, 13, 6, 3);
-			else graphics.blitSprite(RenderPipelines.GUI_TEXTURED, UP_ARROW.get(), 159, 13, 6, 3, ARGB.color(137, 137, 137));
+			if (onScrollbarTop(graphics.mouseX(), graphics.mouseY()))
+				graphics.blitSprite(GuiPipeline.TEXTURED, UP_ARROW.get(), 159, 13, 6, 3);
+			else graphics.blitSprite(GuiPipeline.TEXTURED, UP_ARROW.get(), 159, 13, 6, 3, ARGB.color(137, 137, 137));
 		}
 
 		if (nextPageVisible) {
-			if (onScrollbarBottom(mouseX, mouseY))
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, DOWN_ARROW.get(), 159, 72, 6, 3);
-			else graphics.blitSprite(RenderPipelines.GUI_TEXTURED, DOWN_ARROW.get(), 159, 72, 6, 3, ARGB.color(137, 137, 137));
+			if (onScrollbarBottom(graphics.mouseX(), graphics.mouseY()))
+				graphics.blitSprite(GuiPipeline.TEXTURED, DOWN_ARROW.get(), 159, 72, 6, 3);
+			else graphics.blitSprite(GuiPipeline.TEXTURED, DOWN_ARROW.get(), 159, 72, 6, 3, ARGB.color(137, 137, 137));
 		}
 		graphics.text(font, String.format("%d/%d", currentPage, totalPages), 111, 6, CommonColors.GRAY, false);
 		if (totalPages <= 1)
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_TEXTURE, 156, 18, 12, 15);
+			graphics.blitSprite(GuiPipeline.TEXTURED, SCROLLER_TEXTURE, 156, 18, 12, 15);
 		else
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_TEXTURE, 156, (int) (18 + (float) (Math.min(currentPage, totalPages) - 1) / (totalPages - 1) * 37), 12, 15);
+			graphics.blitSprite(GuiPipeline.TEXTURED, SCROLLER_TEXTURE, 156, (int) (18 + (float) (Math.min(currentPage, totalPages) - 1) / (totalPages - 1) * 37), 12, 15);
 
 		matrices.popMatrix();
 
-		this.extractTooltip(graphics, mouseX, mouseY);
+		this.extractTooltip(graphics);
 	}
 
 	@Override
@@ -367,7 +367,7 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 
 		// Code taken mostly from YACL by isxander. Love you <3
 		@Override
-		public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		public void extractContents(GuiGraphicsExtractor graphics) {
 			this.extractDefaultSprite(graphics);
 			Font font = Minecraft.getInstance().font;
 			Matrix3x2fStack matrices = graphics.pose();
@@ -380,4 +380,4 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 			matrices.popMatrix();
 		}
 	}
-}
+}*/

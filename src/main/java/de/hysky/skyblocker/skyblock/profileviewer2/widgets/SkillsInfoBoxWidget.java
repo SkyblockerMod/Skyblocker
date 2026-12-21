@@ -34,13 +34,15 @@ public final class SkillsInfoBoxWidget extends BasicInfoBoxWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		super.extractWidgetRenderState(graphics);
 
 		Font font = Minecraft.getInstance().font;
 		ApiProfile profile = this.info.profile();
 		ProfileMember member = this.info.member();
 
+		final int mouseX = graphics.mouseX();
+		final int mouseY = graphics.mouseY();
 		final int x = this.getX() + INFO_OFFSET;
 		int y = this.getY() + INFO_OFFSET;
 		final int textYStep = font.lineHeight + 1;

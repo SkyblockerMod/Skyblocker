@@ -10,7 +10,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import de.hysky.skyblocker.skyblock.chocolatefactory.EggFinder;
 
@@ -26,8 +26,8 @@ public final class EggTypeArgumentType implements ArgumentType<EggFinder.EggType
 
 	@Override
 	public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-		return context.getSource() instanceof SharedSuggestionProvider
-			? SharedSuggestionProvider.suggest(EggFinder.EggType.entries.stream().map(EggFinder.EggType::name).map(String::toLowerCase), builder)
+		return context.getSource() instanceof SuggestionContext
+			? SuggestionContext.suggest(EggFinder.EggType.entries.stream().map(EggFinder.EggType::name).map(String::toLowerCase), builder)
 			: Suggestions.empty();
 	}
 

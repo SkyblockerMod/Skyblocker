@@ -1,7 +1,7 @@
 package de.hysky.skyblocker.utils.render;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 
 public class SkyblockerVertexFormats {
 	public static final VertexFormat POSITION_NORMAL = VertexFormat.builder(0)

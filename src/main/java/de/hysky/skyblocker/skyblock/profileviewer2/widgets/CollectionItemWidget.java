@@ -10,10 +10,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.render.GuiRenderer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -106,17 +106,17 @@ public sealed class CollectionItemWidget extends AbstractWidget permits MinionWi
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		Font font = Minecraft.getInstance().font;
 
 		int itemBoxHeight = this.getHeight() - TEXT_Y_OFFSET - font.lineHeight;
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, this.getX(), this.getY(), this.getWidth(), itemBoxHeight);
+		graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, this.getX(), this.getY(), this.getWidth(), itemBoxHeight);
 		graphics.item(this.icon, this.getX() + (this.getWidth() - GuiRenderer.DEFAULT_ITEM_SIZE) / 2, this.getY() + (itemBoxHeight - GuiRenderer.DEFAULT_ITEM_SIZE) / 2);
 
 		graphics.text(font, this.tierText, this.getX() + (this.getWidth() - font.width(this.tierText)) / 2, this.getY() + (this.getHeight() - font.lineHeight), CommonColors.WHITE, false);
 
 		if (this.isHovered()) {
-			graphics.setComponentTooltipForNextFrame(font, this.tooltip, mouseX, mouseY, this.tooltipStyle);
+			graphics.setComponentTooltipForNextFrame(font, this.tooltip, graphics.mouseX(), graphics.mouseY(), this.tooltipStyle);
 		}
 	}
 

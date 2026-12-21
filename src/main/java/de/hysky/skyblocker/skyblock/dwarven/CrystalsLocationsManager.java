@@ -26,6 +26,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -41,7 +42,7 @@ import de.hysky.skyblocker.utils.Constants;
 import de.hysky.skyblocker.utils.Location;
 import de.hysky.skyblocker.utils.Utils;
 import de.hysky.skyblocker.utils.command.argumenttypes.blockpos.ClientBlockPosArgumentType;
-import de.hysky.skyblocker.utils.command.argumenttypes.blockpos.ClientPosArgument;
+import de.hysky.skyblocker.utils.command.argumenttypes.blockpos.ClientCoordinates;
 import de.hysky.skyblocker.utils.render.LevelRenderExtractionCallback;
 import de.hysky.skyblocker.utils.render.primitive.PrimitiveCollector;
 import de.hysky.skyblocker.utils.scheduler.MessageScheduler;
@@ -55,7 +56,6 @@ import de.hysky.skyblocker.utils.ws.message.CrystalsWaypointSubscribeMessage;
 import static com.mojang.brigadier.arguments.StringArgumentType.getString;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
-import static net.minecraft.commands.SharedSuggestionProvider.suggest;
 
 /**
  * Manager for Crystal Hollows waypoints that handles {@link #update() location detection},
@@ -177,8 +177,8 @@ public class CrystalsLocationsManager {
 								})
 								.then(argument("pos", ClientBlockPosArgumentType.blockPos())
 										.then(argument("place", StringArgumentType.greedyString())
-												.suggests((_, builder) -> suggest(WAYPOINT_LOCATIONS.keySet(), builder))
-												.executes(context -> addWaypointFromCommand(context.getSource(), getString(context, "place"), context.getArgument("pos", ClientPosArgument.class)))
+												.suggests((_, builder) -> SuggestionContext.suggest(WAYPOINT_LOCATIONS.keySet(), builder))
+												.executes(context -> addWaypointFromCommand(context.getSource(), getString(context, "place"), context.getArgument("pos", ClientCoordinates.class)))
 										)
 								))
 						.then(literal("share")
@@ -190,7 +190,7 @@ public class CrystalsLocationsManager {
 									return Command.SINGLE_SUCCESS;
 								})
 								.then(argument("place", StringArgumentType.greedyString())
-										.suggests((_, builder) -> suggest(WAYPOINT_LOCATIONS.keySet(), builder))
+										.suggests((_, builder) -> SuggestionContext.suggest(WAYPOINT_LOCATIONS.keySet(), builder))
 										.executes(context -> shareWaypoint(getString(context, "place")))
 								)
 						)
@@ -203,7 +203,7 @@ public class CrystalsLocationsManager {
 									return Command.SINGLE_SUCCESS;
 								})
 								.then(argument("place", StringArgumentType.greedyString())
-										.suggests((_, builder) -> suggest(WAYPOINT_LOCATIONS.keySet(), builder))
+										.suggests((_, builder) -> SuggestionContext.suggest(WAYPOINT_LOCATIONS.keySet(), builder))
 										.executes(context -> removeWaypoint(getString(context, "place")))
 								)
 						)
@@ -288,7 +288,7 @@ public class CrystalsLocationsManager {
 		return text;
 	}
 
-	public static int addWaypointFromCommand(FabricClientCommandSource source, String place, ClientPosArgument location) {
+	public static int addWaypointFromCommand(FabricClientCommandSource source, String place, ClientCoordinates location) {
 		BlockPos blockPos = location.toAbsoluteBlockPos(source);
 
 		if (WAYPOINT_LOCATIONS.containsKey(place)) {

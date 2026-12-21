@@ -147,9 +147,9 @@ public abstract class SearchableGridWidget extends AbstractContainerWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-		searchField.extractRenderState(context, mouseX, mouseY, deltaTicks);
-		widgetsContainer.extractRenderState(context, mouseX, mouseY, deltaTicks);
+	protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+		searchField.extractRenderState(context);
+		widgetsContainer.extractRenderState(context);
 	}
 
 	private class WidgetsContainer extends AbstractContainerWidget {
@@ -209,12 +209,12 @@ public abstract class SearchableGridWidget extends AbstractContainerWidget {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
 			context.enableScissor(getX(), getY(), getRight(), getBottom());
 			for (AbstractWidget widget : filteredWidgets) {
-				if (isVisible(widget)) widget.extractRenderState(context, mouseX, mouseY, deltaTicks);
+				if (isVisible(widget)) widget.extractRenderState(context);
 			}
-			extractScrollbar(context, mouseX, mouseY);
+			extractScrollbar(context);
 			context.disableScissor();
 		}
 

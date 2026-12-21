@@ -90,7 +90,7 @@ public class SkyblockRecipeResults implements RecipeAreaDisplay {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y) {
 		Font textRenderer = this.client.font;
 
 		//Reset the hovered text
@@ -98,7 +98,7 @@ public class SkyblockRecipeResults implements RecipeAreaDisplay {
 
 		//If we have selected an item to view recipes for then show the recipe view specific stuff (e.g. name, requirement)
 		if (this.recipeView) {
-			extractRecipeDisplay(graphics, textRenderer, x, y, mouseX, mouseY);
+			extractRecipeDisplay(graphics, textRenderer, x, y);
 		}
 
 		//Render the page count
@@ -113,23 +113,25 @@ public class SkyblockRecipeResults implements RecipeAreaDisplay {
 		this.hoveredResultButton = null;
 
 		for (SkyblockRecipeResultButton resultButton : recipeView ? recipeSlotButtons : resultButtons) {
-			resultButton.extractRenderState(graphics, mouseX, mouseY, delta);
+			resultButton.extractRenderState(graphics);
 
-			if (resultButton.visible && resultButton.isHoveredOrFocused()) this.hoveredResultButton = resultButton;
+			if (resultButton.isVisible() && resultButton.isHighlighted()) this.hoveredResultButton = resultButton;
 		}
 
 		//Render the page flip buttons
 		if (this.prevPageButton != null) {
-			this.prevPageButton.extractRenderState(graphics, mouseX, mouseY, delta);
+			this.prevPageButton.extractRenderState(graphics);
 		}
 
 		if (this.nextPageButton != null) {
-			this.nextPageButton.extractRenderState(graphics, mouseX, mouseY, delta);
+			this.nextPageButton.extractRenderState(graphics);
 		}
 	}
 
 	//TODO enable scissor?
-	private void extractRecipeDisplay(GuiGraphicsExtractor graphics, Font textRenderer, int x, int y, int mouseX, int mouseY) {
+	private void extractRecipeDisplay(GuiGraphicsExtractor graphics, Font textRenderer, int x, int y) {
+		final int mouseX = graphics.mouseX();
+		final int mouseY = graphics.mouseY();
 		SkyblockRecipe recipe = this.recipeResults.get(this.currentPage);
 		//Render the "Craft Text" which is usually a requirement (e.g. Wolf Slayer 7)
 		String craftText = recipe.getExtraText().getString();
@@ -381,13 +383,13 @@ public class SkyblockRecipeResults implements RecipeAreaDisplay {
 		return false;
 	}
 
-	private @Nullable ItemStack getHoveredItemStack(double mouseX, double mouseY) {
-		return resultButtons.stream().filter(btn -> btn.isMouseOver(mouseX, mouseY)).findFirst().map(SkyblockRecipeResultButton::getDisplayStack).orElse(null);
+	private @Nullable ItemStack getHoveredItemStack() {
+		return resultButtons.stream().filter(SkyblockRecipeResultButton::isHovered).findFirst().map(SkyblockRecipeResultButton::getDisplayStack).orElse(null);
 	}
 
 	@Override
-	public boolean keyPressed(double mouseX, double mouseY, KeyEvent input) {
-		ItemStack hovered = getHoveredItemStack(mouseX, mouseY);
+	public boolean keyPressed(KeyEvent input) {
+		ItemStack hovered = getHoveredItemStack();
 		if (hovered == null) return false;
 
 		if (WikiLookupManager.handleWikiLookup(Either.right(hovered), client.player, input)) {

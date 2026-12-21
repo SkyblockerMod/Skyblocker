@@ -65,8 +65,8 @@ public final class AccessoryPowerWidget extends BasicInfoBoxWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		super.extractWidgetRenderState(graphics);
 
 		Font font = Minecraft.getInstance().font;
 		int x = this.getX() + OFFSET;

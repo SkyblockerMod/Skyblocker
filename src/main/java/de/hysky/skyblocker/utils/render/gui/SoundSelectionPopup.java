@@ -10,6 +10,7 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -24,8 +25,8 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -87,8 +88,8 @@ public class SoundSelectionPopup extends AbstractPopupScreen {
 		filterSounds("");
 	}
 
-	private @Nullable Component getSoundName(SoundEvent sound) {
-		String key = BuiltInRegistries.SOUND_EVENT.getKey(sound).toShortLanguageKey();
+	private @Nullable Component getSoundName(Holder<SoundEvent> sound) {
+		String key = BuiltInRegistries.SOUND_EVENT.getKey(sound.value()).toShortLanguageKey();
 		//first check for translation
 		Component translation = Component.translatableWithFallback("subtitles." + key, "null");
 		if (!translation.getString().equals("null")) {
@@ -110,7 +111,7 @@ public class SoundSelectionPopup extends AbstractPopupScreen {
 
 	private void filterSounds(String input) {
 		filteredWidgets.clear();
-		for (SoundEvent soundEvent : BuiltInRegistries.SOUND_EVENT) {
+		for (Holder<SoundEvent> soundEvent : BuiltInRegistries.SOUND_EVENT.holders()) {
 			Component translation = getSoundName(soundEvent);
 			//filter sounds
 			if (translation != null && translation.getString().toLowerCase(Locale.ENGLISH).contains(input.toLowerCase(Locale.ENGLISH))) {
@@ -139,8 +140,8 @@ public class SoundSelectionPopup extends AbstractPopupScreen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		extractPopupBackground(graphics, gridWidget.getX(), gridWidget.getY(), gridWidget.getWidth(), gridWidget.getHeight());
 	}
 
@@ -171,12 +172,12 @@ public class SoundSelectionPopup extends AbstractPopupScreen {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 			graphics.enableScissor(getX(), getY(), getRight(), getBottom());
 			for (AbstractWidget widget : filteredWidgets) {
-				if (isVisible(widget)) widget.extractRenderState(graphics, mouseX, mouseY, a);
+				if (isVisible(widget)) widget.extractRenderState(graphics);
 			}
-			extractScrollbar(graphics, mouseX, mouseY);
+			extractScrollbar(graphics);
 			graphics.disableScissor();
 		}
 
@@ -204,11 +205,11 @@ public class SoundSelectionPopup extends AbstractPopupScreen {
 	}
 
 	private class SoundWidget extends StringWidget {
-		SoundEvent sound;
+		Holder<SoundEvent> sound;
 		@SuppressWarnings("unused")
 		Component name;
 
-		SoundWidget(Component name, SoundEvent sound) {
+		SoundWidget(Component name, Holder<SoundEvent> sound) {
 			super(name, font);
 			this.name = name;
 			this.sound = sound;
@@ -221,21 +222,21 @@ public class SoundSelectionPopup extends AbstractPopupScreen {
 		}
 
 		@Override
-		public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-			super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
-			if (selectedSound == sound) {
-				graphics.fill(RenderPipelines.GUI, this.getX(), this.getY(), this.getRight(), this.getBottom(), 0x3000FF00);
+		public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+			super.extractWidgetRenderState(graphics);
+			if (selectedSound == sound.value()) {
+				graphics.fill(GuiPipeline.DEFAULT, this.getX(), this.getY(), this.getRight(), this.getBottom(), 0x3000FF00);
 			} else if (this.isHovered) {
-				graphics.fill(RenderPipelines.GUI, this.getX(), this.getY(), this.getRight(), this.getBottom(), 0x20FFFFFF);
+				graphics.fill(GuiPipeline.DEFAULT, this.getX(), this.getY(), this.getRight(), this.getBottom(), 0x20FFFFFF);
 			}
 		}
 
 		@Override
 		public void onClick(MouseButtonEvent click, boolean doubled) {
-			selectedSound = sound;
+			selectedSound = sound.value();
 			if (doneButton != null) doneButton.active = true;
 			minecraft.getSoundManager().stop();
-			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(sound, 1.0f));
+			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(sound));
 			super.onClick(click, doubled);
 		}
 	}

@@ -124,7 +124,7 @@ public abstract class ElementBasedWidget extends HudWidget implements ElementCol
 	}
 
 	@Override
-	protected final void extractWidgetRenderState(GuiGraphicsExtractor context, float delta) {
+	protected final void extractWidgetRenderState(GuiGraphicsExtractor context) {
 		if (shouldUpdateBeforeRendering()) update();
 		if (lastRenderedConfig) {
 			lastRenderedConfig = false;
@@ -134,7 +134,7 @@ public abstract class ElementBasedWidget extends HudWidget implements ElementCol
 	}
 
 	@Override
-	protected void extractWidgetRenderStateForConfig(GuiGraphicsExtractor graphics, float delta) {
+	protected void extractWidgetRenderStateForConfig(GuiGraphicsExtractor graphics) {
 		if (!lastRenderedConfig) {
 			lastRenderedConfig = true;
 			pack(configElements);

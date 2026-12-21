@@ -19,12 +19,12 @@ import org.slf4j.LoggerFactory;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
@@ -38,9 +38,9 @@ import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
 import de.hysky.skyblocker.events.SkyblockEvents;
-import de.hysky.skyblocker.mixins.accessors.AbstractContainerScreenAccessor;
 import de.hysky.skyblocker.mixins.accessors.SlotAccessor;
 import de.hysky.skyblocker.skyblock.item.wikilookup.WikiLookupManager;
+import de.hysky.skyblocker.utils.ContainerUtils;
 import de.hysky.skyblocker.utils.ItemUtils;
 import de.hysky.skyblocker.utils.Utils;
 import de.hysky.skyblocker.utils.hoveredItem.HoveredItemStackProvider;
@@ -72,8 +72,7 @@ public class SkyblockInventoryScreen extends InventoryScreen implements HoveredI
 			SkyblockerMod.id("textures/gui/container/skyblock_inventory.png"),
 			INVENTORY_LOCATION);
 
-	private final Slot[] equipmentSlots = new Slot[4];
-	private @Nullable ItemStack hoveredItem;
+	private final SlotWidget[] equipmentSlotWidgets = new SlotWidget[4];
 
 	private static void save(String profileId) {
 		try {
@@ -140,9 +139,11 @@ public class SkyblockInventoryScreen extends InventoryScreen implements HoveredI
 	public SkyblockInventoryScreen(Player player) {
 		super(player);
 		SimpleContainer inventory = new SimpleContainer(getCurrentEquipmentSet());
-		Identifier[] textures = new Identifier[]{EMPTY_NECKLACE, EMPTY_CLOAK, EMPTY_BELT, EMPTY_HAND};
+		Identifier[] textures = new Identifier[]{ EMPTY_NECKLACE, EMPTY_CLOAK, EMPTY_BELT, EMPTY_HAND };
+
 		for (int i = 0; i < 4; i++) {
-			equipmentSlots[i] = new EquipmentSlot(inventory, i, 77, 8 + i * 18, textures[i]);
+			Slot equipmentSlot = new EquipmentSlot(inventory, i, 77, 8 + i * 18, textures[i], Slot.Section.EQUIPMENT);
+			this.equipmentSlotWidgets[i] = new EquipmentSlotWidget(equipmentSlot, this.minecraft, this.imageWidth, this.leftPos, this.topPos, SlotWidget.defaultTooltip(this.minecraft));
 		}
 	}
 
@@ -158,45 +159,21 @@ public class SkyblockInventoryScreen extends InventoryScreen implements HoveredI
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-		for (Slot equipmentSlot : equipmentSlots) {
-			if (isHovering(equipmentSlot.x, equipmentSlot.y, 16, 16, click.x(), click.y())) {
-				// The Equipment Wardrobe is not available in the Rift or Safari.
-				String command = SkyblockerConfigManager.get().uiAndVisuals.skyblockInventoryScreen.openEquipmentToStatsPage || Utils.isInTheRift() || Utils.isInSafari() ? "/stats" : "/equipment";
-				MessageScheduler.INSTANCE.sendMessageAfterCooldown(command, true);
+		for (SlotWidget equipmentSlot : this.equipmentSlotWidgets) {
+			if (equipmentSlot.mouseClicked(click, doubled)) {
 				return true;
 			}
 		}
+
 		return super.mouseClicked(click, doubled);
 	}
 
 	@Override
-	protected void extractSlots(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		super.extractSlots(graphics, mouseX, mouseY);
+	protected void extractSlots(GuiGraphicsExtractor graphics) {
+		super.extractSlots(graphics);
 
-		for (Slot equipmentSlot : equipmentSlots) {
-			boolean hovered = hoveredSlot == null && isHovering(equipmentSlot.x, equipmentSlot.y, 16, 16, mouseX, mouseY);
-
-			if (hovered) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, AbstractContainerScreenAccessor.getSLOT_HIGHLIGHT_BACK_SPRITE(), equipmentSlot.x - 4, equipmentSlot.y - 4, 24, 24);
-
-			extractSlot(graphics, equipmentSlot, mouseX, mouseY);
-
-			if (hovered) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, AbstractContainerScreenAccessor.getSLOT_HIGHLIGHT_FRONT_SPRITE(), equipmentSlot.x - 4, equipmentSlot.y - 4, 24, 24);
-		}
-	}
-
-	@Override
-	protected void extractTooltip(GuiGraphicsExtractor graphics, int x, int y) {
-		super.extractTooltip(graphics, x, y);
-
-		hoveredItem = null;
-		if (!menu.getCarried().isEmpty()) return;
-
-		for (Slot equipmentSlot : equipmentSlots) {
-			if (isHovering(equipmentSlot.x, equipmentSlot.y, 16, 16, x, y) && equipmentSlot.hasItem()) {
-				ItemStack itemStack = equipmentSlot.getItem();
-				graphics.setTooltipForNextFrame(this.font, itemStack, x, y);
-				hoveredItem = itemStack;
-			}
+		for (SlotWidget equipmentSlot : this.equipmentSlotWidgets) {
+			equipmentSlot.extractRenderState(graphics);
 		}
 	}
 
@@ -209,46 +186,40 @@ public class SkyblockInventoryScreen extends InventoryScreen implements HoveredI
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		if (!BACKGROUND.isUsingFallback()) return;
-		for (int i = 0; i < 3; i++) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_TEXTURE, leftPos + 76, topPos + 7 + i * 18, 18, 18);
-		}
 		Slot slot = menu.slots.get(45);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_TEXTURE, leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18);
+		graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_TEXTURE, leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18);
 	}
 
 	@Override
 	public @Nullable ItemStack getFocusedItem() {
-		return hoveredItem;
+		SlotWidget highlightedSlot = ContainerUtils.getHighlightedSlot(this);
+		return highlightedSlot != null ? highlightedSlot.slot().getItem() : null;
 	}
 
 	@Override
 	public boolean keyPressed(KeyEvent input) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.isWindowActive() && client.player != null) {
-			var mouse = client.mouseHandler;
-			var window = client.getWindow();
-			var mouseX = MouseHandler.getScaledXPos(window, mouse.xpos());
-			var mouseY = MouseHandler.getScaledYPos(window, mouse.ypos());
-
-			for (Slot equipmentSlot : equipmentSlots) {
-				if (isHovering(equipmentSlot.x, equipmentSlot.y, 16, 16, mouseX, mouseY)) {
-					if (WikiLookupManager.handleWikiLookup(Either.left(equipmentSlot), client.player, input)) {
+			for (SlotWidget equipmentSlot : this.equipmentSlotWidgets) {
+				if (equipmentSlot.isHovered()) {
+					if (WikiLookupManager.handleWikiLookup(Either.left(equipmentSlot.slot()), client.player, input)) {
 						return true;
 					}
 				}
 			}
 		}
+
 		return super.keyPressed(input);
 	}
 
 	private static class EquipmentSlot extends Slot {
 		private final Identifier noItemIcon;
 
-		private EquipmentSlot(Container inventory, int index, int x, int y, Identifier noItemIcon) {
-			super(inventory, index, x, y);
+		private EquipmentSlot(Container inventory, int index, int x, int y, Identifier noItemIcon, Slot.Section section) {
+			super(inventory, index, x, y, section);
 			this.noItemIcon = noItemIcon;
 		}
 
@@ -265,6 +236,41 @@ public class SkyblockInventoryScreen extends InventoryScreen implements HoveredI
 		@Override
 		public Identifier getNoItemIcon() {
 			return noItemIcon;
+		}
+	}
+
+	private static class EquipmentSlotWidget extends SlotWidget {
+		private EquipmentSlotWidget(Slot slot, Minecraft minecraft, int containerWidth, int leftPos, int topPos, TooltipProvider tooltipProvider) {
+			super(slot, minecraft, containerWidth, leftPos, topPos, tooltipProvider);
+		}
+
+		@Override
+		public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+			// FIXME skip this for the default one....
+			graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_TEXTURE, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+			super.extractWidgetRenderState(graphics);
+		}
+
+		@Override
+		public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+			this.sendCommand();
+			return true;
+		}
+
+		@Override
+		public boolean keyPressed(KeyEvent event) {
+			if (event.isConfirmation()) {
+				this.sendCommand();
+				return true;
+			} else {
+				return false;
+			}
+		}
+
+		private void sendCommand() {
+			// The Equipment Wardrobe is not available in the Rift or Safari.
+			String command = SkyblockerConfigManager.get().uiAndVisuals.skyblockInventoryScreen.openEquipmentToStatsPage || Utils.isInTheRift() || Utils.isInSafari() ? "/stats" : "/equipment";
+			MessageScheduler.INSTANCE.sendMessageAfterCooldown(command, true);
 		}
 	}
 }

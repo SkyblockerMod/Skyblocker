@@ -84,14 +84,14 @@ public class DropdownWidget<T> extends AbstractContainerWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		dropdownList.visible = open;
-		dropdownList.extractRenderState(graphics, mouseX, mouseY, delta);
-		extractHeader(graphics, mouseX, mouseY, delta);
-		if (isMouseOver(mouseX, mouseY)) graphics.requestCursor(CursorTypes.POINTING_HAND);
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		dropdownList.setVisible(open);
+		dropdownList.extractRenderState(graphics);
+		extractHeader(graphics);
+		if (isMouseOver(graphics.mouseX(), graphics.mouseY())) graphics.requestCursor(CursorTypes.POINTING_HAND);
 	}
 
-	protected void extractHeader(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	protected void extractHeader(GuiGraphicsExtractor graphics) {
 		graphics.fill(getX(), getY(), getRight(), getY() + headerHeight + 1, CommonColors.BLACK);
 		GuiHelper.border(graphics, getX(), getY(), getWidth(), headerHeight + 1, CommonColors.WHITE);
 		graphics.text(client.font, ">", getX() + 4, getY() + 6, CommonColors.LIGHTER_GRAY, true);
@@ -203,7 +203,7 @@ public class DropdownWidget<T> extends AbstractContainerWidget {
 
 
 		@Override
-		protected void extractScrollbar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		protected void extractScrollbar(GuiGraphicsExtractor graphics) {
 			if (this.scrollable()) {
 				int i = this.scrollBarX();
 				int j = this.scrollerHeight();
@@ -279,7 +279,7 @@ public class DropdownWidget<T> extends AbstractContainerWidget {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			// drawScrollableText does some weird stuff with the y value, so we put startY = y and endY = y + 11 which makes the text render on the same line as the tick mark below (y + 2).
 			graphics.textRenderer(GuiGraphicsExtractor.HoveredTextEffects.NONE).acceptScrollingWithDefaultCenter(formatter.apply(entry).copy().withStyle(Style.EMPTY.withUnderlined(hovered)), this.getX() + 10, this.getX() + this.getWidth(), this.getY(), this.getY() + 11);
 			if (selected == this.entry) {

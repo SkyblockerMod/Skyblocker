@@ -7,10 +7,18 @@ import java.util.List;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -18,8 +26,8 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonColors;
@@ -35,7 +43,7 @@ public class AnimatedDyeTimelineWidget extends AbstractContainerWidget implement
 	private static final int HORIZONTAL_MARGIN = 3;
 	private static final int VERTICAL_MARGIN = 1;
 
-	private DynamicTexture gradientTexture;
+	private TextureResources gradientTextureResources;
 	private int textureWidth;
 	private int textureHeight;
 	private final FrameCallback frameCallback;
@@ -52,11 +60,13 @@ public class AnimatedDyeTimelineWidget extends AbstractContainerWidget implement
 	}
 
 	private void createImage(int width, int height) {
-		gradientTexture = new DynamicTexture("TimelineGradient", width - HORIZONTAL_MARGIN * 2, height - VERTICAL_MARGIN * 2, true);
-		assert gradientTexture.getPixels() != null;
-		textureWidth = gradientTexture.getPixels().getWidth();
-		textureHeight = gradientTexture.getPixels().getHeight();
-		Minecraft.getInstance().getTextureManager().register(GRADIENT_TEXTURE, gradientTexture);
+		GpuDevice device = RenderSystem.getDevice();
+		GpuTexture texture = device.createTexture(() -> "SkyblockerTimelineGradient", GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, GpuFormat.RGBA8_UNORM, width - HORIZONTAL_MARGIN * 2, height - VERTICAL_MARGIN * 2, 1, 1);
+		GpuTextureView textureView = device.createTextureView(texture);
+		GpuSampler sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST);
+
+		this.gradientTextureResources = new TextureResources(texture, textureView, sampler);
+		Minecraft.getInstance().getTextureManager().registerProvider(GRADIENT_TEXTURE, new ExternalTextureProvider(this.gradientTextureResources));
 	}
 
 	/**
@@ -80,8 +90,8 @@ public class AnimatedDyeTimelineWidget extends AbstractContainerWidget implement
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED,
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		graphics.blit(GuiPipeline.TEXTURED,
 				GRADIENT_TEXTURE,
 				getX() + HORIZONTAL_MARGIN,
 				getY() + VERTICAL_MARGIN,
@@ -92,7 +102,7 @@ public class AnimatedDyeTimelineWidget extends AbstractContainerWidget implement
 				textureWidth, textureHeight
 		);
 		for (KeyframeWidget frame : keyframes) {
-			frame.extractRenderState(graphics, mouseX, mouseY, a);
+			frame.extractRenderState(graphics);
 		}
 	}
 
@@ -118,26 +128,29 @@ public class AnimatedDyeTimelineWidget extends AbstractContainerWidget implement
 		createGradientTexture();
 	}
 
-	private void createGradientTexture() {
-		NativeImage image = gradientTexture.getPixels();
-		assert image != null;
-		long l = System.currentTimeMillis();
-		for (int i = 0; i < keyframes.size() - 1; i++) {
-			KeyframeWidget frame = keyframes.get(i);
-			KeyframeWidget nextFrame = keyframes.get(i + 1);
-			int startX = (int) ((image.getWidth() - 1) * frame.time);
-			int endX = (int) ((image.getWidth() - 1) * nextFrame.time);
-			int size = endX - startX;
-			for (int x = 0; x <= size; x++) {
-				int color = OkLabColor.interpolate(frame.color, nextFrame.color, (float) x / size);
-				for (int y = 0; y < image.getHeight(); y++) {
-					image.setPixel(x + startX, y, color | 0xFF_00_00_00);
+	private void createGradientTexture() {		
+		try (NativeImage image = new NativeImage(this.gradientTextureResources.textureView().getWidth(0), this.gradientTextureResources.textureView().getHeight(0), false)) {
+			long l = System.currentTimeMillis();
+
+			for (int i = 0; i < keyframes.size() - 1; i++) {
+				KeyframeWidget frame = keyframes.get(i);
+				KeyframeWidget nextFrame = keyframes.get(i + 1);
+				int startX = (int) ((image.getWidth() - 1) * frame.time);
+				int endX = (int) ((image.getWidth() - 1) * nextFrame.time);
+				int size = endX - startX;
+				for (int x = 0; x <= size; x++) {
+					int color = OkLabColor.interpolate(frame.color, nextFrame.color, (float) x / size);
+					for (int y = 0; y < image.getHeight(); y++) {
+						image.setPixel(x + startX, y, color | 0xFF_00_00_00);
+					}
 				}
 			}
+
+			double v = (System.currentTimeMillis() - l) / 1000.d;
+			CustomizeScreen.LOGGER.debug("Time taken to generate gradient texture: {}s", v);
+
+			image.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), this.gradientTextureResources.texture());
 		}
-		double v = (System.currentTimeMillis() - l) / 1000.d;
-		CustomizeScreen.LOGGER.debug("Time taken to generate gradient texture: {}s", v);
-		gradientTexture.upload();
 	}
 
 	private int deletedIndex = -1;
@@ -200,7 +213,7 @@ public class AnimatedDyeTimelineWidget extends AbstractContainerWidget implement
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 			graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), color);
 			GuiHelper.border(graphics, getX(), getY(), getWidth(), getHeight(), isFocused() ? -1 : CommonColors.GRAY);
 		}
@@ -282,6 +295,7 @@ public class AnimatedDyeTimelineWidget extends AbstractContainerWidget implement
 	@Override
 	public void close() {
 		Minecraft.getInstance().getTextureManager().release(GRADIENT_TEXTURE);
+		this.gradientTextureResources.close();
 	}
 
 	public interface FrameCallback {

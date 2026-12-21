@@ -20,6 +20,7 @@ import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -27,7 +28,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
@@ -265,14 +265,14 @@ public class PartyFinderScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		if (!settingsContainer.canInteract(null)) {
 			graphics.fill(0, 0, width, height, 0x40000000);
 		}
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 
-		if (searchField.visible) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SEARCH_ICON_TEXTURE, partyEntryListWidget.getRowLeft() + 1, searchField.getY() + 1, 10, 10);
+		if (searchField.isVisible()) {
+			graphics.blitSprite(GuiPipeline.TEXTURED, SEARCH_ICON_TEXTURE, partyEntryListWidget.getRowLeft() + 1, searchField.getY() + 1, 10, 10);
 		}
 		if (DEBUG) {
 			graphics.text(font, currentPage.toString(), 0, 0, CommonColors.WHITE, true);
@@ -296,10 +296,10 @@ public class PartyFinderScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractBackground(GuiGraphicsExtractor graphics) {
 		this.extractTransparentBackground(graphics);
 		int i = partyEntryListWidget.getRowWidth() + 16 + 6;
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE.get(), partyEntryListWidget.getRowLeft() - 8, partyEntryListWidget.getY() - 12 - 8, i, partyEntryListWidget.getBottom() - partyEntryListWidget.getY() + 16 + 12);
+		graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND_TEXTURE.get(), partyEntryListWidget.getRowLeft() - 8, partyEntryListWidget.getY() - 12 - 8, i, partyEntryListWidget.getBottom() - partyEntryListWidget.getY() + 16 + 12);
 	}
 
 	@Override
@@ -320,7 +320,7 @@ public class PartyFinderScreen extends Screen {
 	public void setCurrentPage(Page page) {
 		this.currentPage = page;
 		if (page == Page.FINDER) {
-			partyEntryListWidget.visible = true;
+			partyEntryListWidget.setVisible(true);
 
 			partyFinderButton.active = false;
 			partyFinderButton.setMessage(partyFinderButton.getMessage().copy().setStyle(Style.EMPTY.withUnderlined(true)));
@@ -329,13 +329,13 @@ public class PartyFinderScreen extends Screen {
 			createPartyButton.active = true;
 
 			searchField.active = true;
-			searchField.visible = true;
+			searchField.setVisible(true);
 			settingsContainer.setVisible(false);
-			refreshButton.visible = true;
-			previousPageButton.visible = true;
-			nextPageButton.visible = true;
+			refreshButton.setVisible(true);
+			previousPageButton.setVisible(true);
+			nextPageButton.setVisible(true);
 		} else if (page == Page.SETTINGS || page == Page.SIGN) {
-			partyEntryListWidget.visible = false;
+			partyEntryListWidget.setVisible(false);
 
 			partyFinderButton.active = page != Page.SIGN;
 			partyFinderButton.setMessage(partyFinderButton.getMessage().copy().setStyle(Style.EMPTY.withUnderlined(false)));
@@ -344,11 +344,11 @@ public class PartyFinderScreen extends Screen {
 			createPartyButton.active = false;
 
 			searchField.active = false;
-			searchField.visible = false;
+			searchField.setVisible(false);
 			settingsContainer.setVisible(true);
-			refreshButton.visible = false;
-			previousPageButton.visible = false;
-			nextPageButton.visible = false;
+			refreshButton.setVisible(false);
+			previousPageButton.setVisible(false);
+			nextPageButton.setVisible(false);
 		}
 	}
 

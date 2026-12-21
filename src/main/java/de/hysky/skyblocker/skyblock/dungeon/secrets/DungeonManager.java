@@ -61,8 +61,8 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ComponentArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
@@ -102,7 +102,7 @@ import de.hysky.skyblocker.utils.Constants;
 import de.hysky.skyblocker.utils.Tickable;
 import de.hysky.skyblocker.utils.Utils;
 import de.hysky.skyblocker.utils.command.argumenttypes.blockpos.ClientBlockPosArgumentType;
-import de.hysky.skyblocker.utils.command.argumenttypes.blockpos.ClientPosArgument;
+import de.hysky.skyblocker.utils.command.argumenttypes.blockpos.ClientCoordinates;
 import de.hysky.skyblocker.utils.data.JsonData;
 import de.hysky.skyblocker.utils.render.LevelRenderExtractionCallback;
 import de.hysky.skyblocker.utils.render.primitive.PrimitiveCollector;
@@ -494,12 +494,12 @@ public class DungeonManager {
 		return Command.SINGLE_SUCCESS;
 	}
 
-	private static RequiredArgumentBuilder<FabricClientCommandSource, ClientPosArgument> addCustomWaypointCommand(boolean relative, CommandBuildContext registryAccess) {
+	private static RequiredArgumentBuilder<FabricClientCommandSource, ClientCoordinates> addCustomWaypointCommand(boolean relative, CommandBuildContext registryAccess) {
 		return argument("pos", ClientBlockPosArgumentType.blockPos())
 				.then(argument("secretIndex", IntegerArgumentType.integer())
 						.then(argument("category", SecretWaypoint.Category.CategoryArgumentType.category())
-								.then(argument("name", ComponentArgument.textComponent(registryAccess)).executes(context -> {
-									BlockPos pos = context.getArgument("pos", ClientPosArgument.class).toAbsoluteBlockPos(context.getSource());
+								.then(argument("name", ComponentArgument.textComponent()).executes(context -> {
+									BlockPos pos = context.getArgument("pos", ClientCoordinates.class).toAbsoluteBlockPos(context.getSource());
 									return relative ? addCustomWaypointRelative(context, pos) : addCustomWaypoint(context, pos);
 								}))
 						)
@@ -526,10 +526,10 @@ public class DungeonManager {
 		return Command.SINGLE_SUCCESS;
 	}
 
-	private static RequiredArgumentBuilder<FabricClientCommandSource, ClientPosArgument> removeCustomWaypointCommand(boolean relative) {
+	private static RequiredArgumentBuilder<FabricClientCommandSource, ClientCoordinates> removeCustomWaypointCommand(boolean relative) {
 		return argument("pos", ClientBlockPosArgumentType.blockPos())
 				.executes(context -> {
-					BlockPos pos = context.getArgument("pos", ClientPosArgument.class).toAbsoluteBlockPos(context.getSource());
+					BlockPos pos = context.getArgument("pos", ClientCoordinates.class).toAbsoluteBlockPos(context.getSource());
 					return relative ? removeCustomWaypointRelative(context, pos) : removeCustomWaypoint(context, pos);
 				});
 	}
@@ -555,7 +555,7 @@ public class DungeonManager {
 	}
 
 	private static RequiredArgumentBuilder<FabricClientCommandSource, String> matchAgainstCommand() {
-		return argument("room", StringArgumentType.string()).suggests((_, builder) -> SharedSuggestionProvider.suggest(ROOMS_DATA.values().stream().map(Map::values).flatMap(Collection::stream).map(Map::keySet).flatMap(Collection::stream), builder)).then(argument("direction", Room.Direction.DirectionArgumentType.direction()).executes(context -> {
+		return argument("room", StringArgumentType.string()).suggests((_, builder) -> SuggestionContext.suggest(ROOMS_DATA.values().stream().map(Map::values).flatMap(Collection::stream).map(Map::keySet).flatMap(Collection::stream), builder)).then(argument("direction", Room.Direction.DirectionArgumentType.direction()).executes(context -> {
 			if (!isClearingDungeon()) {
 				context.getSource().sendError(error("You are not in a dungeon."));
 				return Command.SINGLE_SUCCESS;
@@ -1098,12 +1098,12 @@ public class DungeonManager {
 	}
 
 	public static CompletableFuture<Suggestions> suggestRoomTypes(CommandContext<FabricClientCommandSource> ctx, SuggestionsBuilder suggestionsBuilder) {
-		return SharedSuggestionProvider.suggest(ROOMS_DATA.get("catacombs").keySet(), suggestionsBuilder);
+		return SuggestionContext.suggest(ROOMS_DATA.get("catacombs").keySet(), suggestionsBuilder);
 	}
 
 	public static CompletableFuture<Suggestions> suggestRooms(String roomType, SuggestionsBuilder suggestionsBuilder) {
 		if (ROOMS_DATA.get("catacombs").get(roomType) == null) return Suggestions.empty();
-		return SharedSuggestionProvider.suggest(ROOMS_DATA.get("catacombs").get(roomType).keySet(), suggestionsBuilder);
+		return SuggestionContext.suggest(ROOMS_DATA.get("catacombs").get(roomType).keySet(), suggestionsBuilder);
 	}
 
 	@VisibleForTesting

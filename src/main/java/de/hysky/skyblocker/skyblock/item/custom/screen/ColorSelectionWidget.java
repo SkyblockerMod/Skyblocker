@@ -10,6 +10,7 @@ import it.unimi.dsi.fastutil.floats.FloatConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -25,7 +26,6 @@ import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -294,18 +294,18 @@ public class ColorSelectionWidget extends AbstractContainerWidget implements Clo
 	}
 
 	private void changeVisibilities() {
-		colorPicker.visible = customizable;
-		argbTextInput.visible = customizable;
+		colorPicker.setVisible(customizable);
+		argbTextInput.setVisible(customizable);
 
-		timelineWidget.visible = customizable && animated;
-		cycleBackCheckbox.visible = customizable && animated;
-		delaySlider.visible = customizable && animated;
-		durationSlider.visible = customizable && animated;
+		timelineWidget.setVisible(customizable && animated);
+		cycleBackCheckbox.setVisible(customizable && animated);
+		delaySlider.setVisible(customizable && animated);
+		durationSlider.setVisible(customizable && animated);
 
-		resetColorButton.visible = customizable;
-		pickDyeButton.visible = customizable;
-		animatedCheckbox.visible = customizable;
-		notCustomizableText.visible = !customizable;
+		resetColorButton.setVisible(customizable);
+		pickDyeButton.setVisible(customizable);
+		animatedCheckbox.setVisible(customizable);
+		notCustomizableText.setVisible(!customizable);
 	}
 
 	@Override
@@ -324,10 +324,10 @@ public class ColorSelectionWidget extends AbstractContainerWidget implements Clo
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, INNER_SPACE_TEXTURE, getX(), getY(), getWidth(), getHeight());
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		graphics.blitSprite(GuiPipeline.TEXTURED, INNER_SPACE_TEXTURE, getX(), getY(), getWidth(), getHeight());
 		for (AbstractWidget child : children) {
-			child.extractRenderState(graphics, mouseX, mouseY, a);
+			child.extractRenderState(graphics);
 		}
 	}
 

@@ -132,14 +132,14 @@ public class InventorySearch {
 		}
 
 		@Override
-		public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 			if (isHovered() != hoveredState) {
 				hoveredState = active = isHovered();
 				if (hoveredState) setMessage(underlinedText);
 				else setMessage(normalText);
 			}
 
-			super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+			super.extractWidgetRenderState(graphics);
 		}
 	}
 
@@ -154,8 +154,8 @@ public class InventorySearch {
 		}
 
 		@Override
-		public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-			super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+		public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+			super.extractWidgetRenderState(graphics);
 			graphics.centeredText(textRenderer, message, getX() + width / 2, getY() - 1 - textRenderer.lineHeight, CommonColors.WHITE);
 		}
 

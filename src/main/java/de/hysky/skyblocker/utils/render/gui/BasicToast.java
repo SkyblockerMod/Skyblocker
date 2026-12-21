@@ -7,9 +7,9 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -53,7 +53,7 @@ public class BasicToast implements Toast {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, Font textRenderer, long startTime) {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, width(), height());
+		graphics.blitSprite(GuiPipeline.TEXTURED, TEXTURE, 0, 0, width(), height());
 		int offset;
 		if (icon != null) {
 			graphics.fakeItem(icon, 4, 4);

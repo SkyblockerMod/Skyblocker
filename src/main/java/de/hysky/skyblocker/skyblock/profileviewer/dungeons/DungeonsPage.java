@@ -30,12 +30,12 @@ public class DungeonsPage implements ProfileViewerPage {
 		}
 	}
 
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, int rootX, int rootY) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int rootX, int rootY) {
 		dungeonHeaderWidget.extractRenderState(graphics, rootX, rootY);
-		dungeonFloorRunsWidget.extractRenderState(graphics, mouseX, mouseY, rootX + 113, rootY + 56);
+		dungeonFloorRunsWidget.extractRenderState(graphics, rootX + 113, rootY + 56);
 		dungeonMiscStatsWidgets.extractRenderState(graphics, rootX + 113, rootY);
 		for (int i = 0; i < dungeonClassWidgetsList.size(); i++) {
-			dungeonClassWidgetsList.get(i).extractRenderState(graphics, mouseX, mouseY, rootX, rootY + 28 + i * 28);
+			dungeonClassWidgetsList.get(i).extractRenderState(graphics, rootX, rootY + 28 + i * 28);
 		}
 	}
 }

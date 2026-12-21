@@ -27,7 +27,7 @@ public class JsonValueOutput {
 				this.output.add(name, success.value());
 				break;
 			case DataResult.Error<JsonElement> error:
-				this.reporter.report(() -> "Failed to encode '" + value + "' into field '" + name + "': " + error);
+				this.reporter.reportError(() -> "Failed to encode '" + value + "' into field '" + name + "': " + error);
 				error.partialValue().ifPresent(/* lambda$store$0 */ partial -> this.output.add(name, partial));
 				break;
 			default:

@@ -6,7 +6,7 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import de.hysky.skyblocker.skyblock.AuctionBazaarAutocomplete;
 import de.hysky.skyblocker.skyblock.CallAutocomplete;
@@ -22,7 +22,7 @@ import de.hysky.skyblocker.utils.Utils;
 @Mixin(targets = "net.minecraft.network.protocol.game.ClientboundCommandsPacket$NodeResolver")
 public class ClientboundCommandsPacketMixin {
 	@ModifyExpressionValue(method = "resolve", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/game/ClientboundCommandsPacket$NodeResolver;resolve(I)Lcom/mojang/brigadier/tree/CommandNode;", ordinal = 1))
-	public CommandNode<? extends SharedSuggestionProvider> modifyCommandSuggestions(CommandNode<SharedSuggestionProvider> original) {
+	public CommandNode<? extends SuggestionContext> modifyCommandSuggestions(CommandNode<SuggestionContext> original) {
 		if (Utils.isOnHypixel() && original instanceof LiteralCommandNode<?> literalCommandNode) {
 			return switch (literalCommandNode.getLiteral()) {
 				case String s when s.equals("setmaxspeed") -> SpeedPresets.getCommandNode();

@@ -32,7 +32,7 @@ public class TabHud {
 
 		HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, hudElement -> {
 			if (!Utils.isOnSkyblock() || TabHud.shouldRenderVanilla() || !WidgetManager.hasFancyTab()) return hudElement;
-			return (_, _) -> {};
+			return _ -> {};
 		});
 	}
 

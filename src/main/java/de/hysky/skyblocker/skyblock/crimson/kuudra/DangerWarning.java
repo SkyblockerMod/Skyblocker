@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.item.DyeColor;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -52,12 +52,12 @@ public class DangerWarning {
 		Block block = state.getBlock();
 
 		int argb = switch (block) {
-			case Block b when b == Blocks.DYED_TERRACOTTA.green() -> DyeColor.GREEN.getTextureDiffuseColor();
-			case Block b when b == Blocks.DYED_TERRACOTTA.lime() -> DyeColor.LIME.getTextureDiffuseColor();
-			case Block b when b == Blocks.DYED_TERRACOTTA.yellow() -> DyeColor.YELLOW.getTextureDiffuseColor();
-			case Block b when b == Blocks.DYED_TERRACOTTA.orange() -> DyeColor.ORANGE.getTextureDiffuseColor();
-			case Block b when b == Blocks.DYED_TERRACOTTA.pink() -> DyeColor.PINK.getTextureDiffuseColor();
-			case Block b when b == Blocks.DYED_TERRACOTTA.red() -> DyeColor.RED.getTextureDiffuseColor();
+			case Block b when b == Blocks.DYED_TERRACOTTA.green() -> CommonColors.TEXTURE_TINT_COLORS.green();
+			case Block b when b == Blocks.DYED_TERRACOTTA.lime() -> CommonColors.TEXTURE_TINT_COLORS.lime();
+			case Block b when b == Blocks.DYED_TERRACOTTA.yellow() -> CommonColors.TEXTURE_TINT_COLORS.yellow();
+			case Block b when b == Blocks.DYED_TERRACOTTA.orange() -> CommonColors.TEXTURE_TINT_COLORS.orange();
+			case Block b when b == Blocks.DYED_TERRACOTTA.pink() -> CommonColors.TEXTURE_TINT_COLORS.pink();
+			case Block b when b == Blocks.DYED_TERRACOTTA.red() -> CommonColors.TEXTURE_TINT_COLORS.red();
 
 			default -> 0;
 		};

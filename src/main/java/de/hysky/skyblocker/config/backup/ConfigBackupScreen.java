@@ -156,9 +156,9 @@ public class ConfigBackupScreen extends Screen {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
-			context.centeredText(font, path.getFileName().toString(), this.getContentXMiddle(), this.getY() + 7, 0xFFFFFFFF);
-			if (isMouseOver(mouseX, mouseY)) context.requestCursor(CursorTypes.POINTING_HAND);
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+			graphics.centeredText(font, path.getFileName().toString(), this.getContentXMiddle(), this.getY() + 7, 0xFFFFFFFF);
+			if (isMouseOver(graphics.mouseX(), graphics.mouseY())) graphics.requestCursor(CursorTypes.POINTING_HAND);
 		}
 
 		@Override
@@ -250,8 +250,8 @@ public class ConfigBackupScreen extends Screen {
 		}
 
 		@Override
-		protected void extractScrollbar(GuiGraphicsExtractor context, int mouseX, int mouseY) {
-			super.extractScrollbar(context, mouseX, mouseY);
+		protected void extractScrollbar(GuiGraphicsExtractor graphics) {
+			super.extractScrollbar(graphics);
 			if (this.scrollable()) {
 				int scrollBarX = scrollBarX();
 				int listWidgetY = getY();
@@ -265,7 +265,7 @@ public class ConfigBackupScreen extends Screen {
 						// height - scrollbarThumbHeight - 2 because we draw a two pixel high indicator.
 						// scrollbarThumbHeight thumb height calculations so the changed line is in view when the indicator is in the middle of the scrollbar thumb.
 						int barY = entryY * (height - scrollbarThumbHeight - 2) / (totalHeight - defaultEntryHeight) + listWidgetY + scrollbarThumbHeight / 2;
-						context.fill(scrollBarX, barY, scrollBarX + 6, barY + 2, 0xFFFFFF55);
+						graphics.fill(scrollBarX, barY, scrollBarX + 6, barY + 2, 0xFFFFFF55);
 					}
 				}
 			}
@@ -292,7 +292,7 @@ public class ConfigBackupScreen extends Screen {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			int color = 0xFFFFFFFF;
 			if (path != null && changedPaths.contains(path)) {
 				color = 0xFFFFFF55;

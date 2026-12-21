@@ -140,8 +140,8 @@ class CopyToPopup extends AbstractPopupScreen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		extractPopupBackground(graphics, layout.getX(), layout.getY(), layout.getWidth(), layout.getHeight());
 		graphics.fill(scrollable.getX(), scrollable.getY(), scrollable.getX() + scrollable.getWidth(), scrollable.getY() + scrollable.getHeight(), ARGB.black(0.1f));
 	}

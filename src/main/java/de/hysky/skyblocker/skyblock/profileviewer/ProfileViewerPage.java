@@ -10,7 +10,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import de.hysky.skyblocker.skyblock.profileviewer.utils.SubPageSelectButton;
 
 public interface ProfileViewerPage {
-	void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, int rootX, int rootY);
+	void extractRenderState(GuiGraphicsExtractor graphics, int rootX, int rootY);
 	default @Nullable List<AbstractWidget> getButtons() {
 		return null;
 	}

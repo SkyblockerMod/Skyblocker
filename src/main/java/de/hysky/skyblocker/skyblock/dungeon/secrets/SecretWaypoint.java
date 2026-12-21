@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 
 import com.google.gson.JsonObject;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
@@ -16,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.commands.arguments.StringRepresentableArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -200,16 +202,24 @@ public class SecretWaypoint extends DistancedNamedWaypoint {
 		}
 
 		static class CategoryArgumentType extends StringRepresentableArgument<Category> {
-			CategoryArgumentType() {
+			private static final CategoryArgumentType INSTANCE = new CategoryArgumentType();
+			private static final SerializableArgument.Type<CategoryArgumentType> TYPE = SerializableArgument.singletonType(INSTANCE);
+
+			private CategoryArgumentType() {
 				super(Category.CODEC, Category::values);
 			}
 
-			static CategoryArgumentType category() {
-				return new CategoryArgumentType();
+			static ArgumentType<Category> category() {
+				return INSTANCE.toBrigadier();
 			}
 
 			static <S> Category getCategory(CommandContext<S> context, String name) {
 				return context.getArgument(name, Category.class);
+			}
+
+			@Override
+			public Type<? extends StringRepresentableArgument<Category>> type() {
+				return TYPE;
 			}
 		}
 	}

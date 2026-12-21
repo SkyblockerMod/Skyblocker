@@ -1,7 +1,12 @@
 package de.hysky.skyblocker.utils;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import org.jspecify.annotations.Nullable;
 
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonInfo;
 
 /// Contains utilities for working with containers.
@@ -23,5 +28,27 @@ public class ContainerUtils {
 			case 1 -> InputConstants.MOUSE_BUTTON_RIGHT;
 			default -> containerButton;
 		};
+	}
+
+	public static @Nullable SlotWidget getHighlightedSlot(AbstractContainerScreen<?> screen) {
+		for (GuiEventListener child : screen.children()) {
+			switch (child) {
+				case SlotGroup group -> {
+					for (SlotWidget slot : group.children()) {
+						if (slot.isHighlighted()) {
+							return slot;
+						}
+					}
+				}
+
+				case SlotWidget slot when slot.isHighlighted() -> {
+					return slot;
+				}
+
+				default -> {}
+			}
+		}
+
+		return null;
 	}
 }

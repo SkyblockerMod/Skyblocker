@@ -67,18 +67,18 @@ public class WidgetSlotEntry extends WidgetsListSlotEntry {
 	}
 
 	@Override
-	public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+	public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 		int textY = this.getY() + (this.getHeight() - 9) / 2;
 		Font textRenderer = Minecraft.getInstance().font;
 		extractIconAndText(graphics, this.getY(), this.getX(), this.getHeight());
 		if (state != State.LOCKED) {
 
 			editButton.setPosition(this.getX() + this.getWidth() - 40, this.getY() + (this.getHeight() - 12) / 2);
-			editButton.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
+			editButton.extractRenderState(graphics);
 
 			if (!alwaysEnabled) {
 				enableButton.setPosition(this.getX() + this.getWidth() - 110, this.getY() + (this.getHeight() - 12) / 2);
-				enableButton.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
+				enableButton.extractRenderState(graphics);
 			}
 		} else {
 			graphics.text(textRenderer, "LOCKED", this.getX() + this.getWidth() - 50, textY, CommonColors.RED, true);

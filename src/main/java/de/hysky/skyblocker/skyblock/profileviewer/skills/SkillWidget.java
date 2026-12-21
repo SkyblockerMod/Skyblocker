@@ -12,7 +12,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -83,7 +83,7 @@ public class SkillWidget {
 
 	}
 
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, int x, int y) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y) {
 		graphics.item(this.stack.getStackOrThrow(), x + 3, y + 2);
 		graphics.text(textRenderer, SKILL_NAME + " " + SKILL_LEVEL.level, x + 31, y + 2, Color.white.hashCode(), false);
 
@@ -97,14 +97,14 @@ public class SkillWidget {
 			fillColor = Color.YELLOW;
 		}
 
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BAR_BACK, x + 30, y + 12, 75, 6);
+		graphics.blitSprite(GuiPipeline.TEXTURED, BAR_BACK, x + 30, y + 12, 75, 6);
 		GuiHelper.nineSliceColored(graphics, BAR_FILL, x + 30, y + 12, (int) (75 * SKILL_LEVEL.fill), 6, fillColor);
 
-		if (mouseX > x + 30 && mouseX < x + 105 && mouseY > y + 10 && mouseY < y + 19) {
+		if (graphics.mouseX() > x + 30 && graphics.mouseX() < x + 105 && graphics.mouseY() > y + 10 && graphics.mouseY() < y + 19) {
 			List<Component> tooltipText = new ArrayList<>();
 			tooltipText.add(Component.literal(this.SKILL_NAME).withStyle(ChatFormatting.GREEN));
 			tooltipText.add(Component.literal("XP: " + Formatters.INTEGER_NUMBERS.format(this.SKILL_LEVEL.xp)).withStyle(ChatFormatting.GOLD));
-			graphics.setComponentTooltipForNextFrame(textRenderer, tooltipText, mouseX, mouseY);
+			graphics.setComponentTooltipForNextFrame(textRenderer, tooltipText, graphics.mouseX(), graphics.mouseY());
 		}
 	}
 }

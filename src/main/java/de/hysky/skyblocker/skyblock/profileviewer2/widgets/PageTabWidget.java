@@ -3,8 +3,8 @@ package de.hysky.skyblocker.skyblock.profileviewer2.widgets;
 import java.util.function.IntConsumer;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -42,14 +42,14 @@ public final class PageTabWidget extends ProfileViewerWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		Identifier textureUnselected = this.index == 0 ? TEXTURE_1_UNSELECTED : TEXTURE_2_UNSELECTED;
 		Identifier textureSelected = this.index == 0 ? TEXTURE_1_SELECTED : TEXTURE_2_SELECTED;
 		Identifier texture = this.selected ? textureSelected : textureUnselected;
 		// Offset the y of the icon when selected by two to match the visual (only) height difference between unselected and selected;
 		int iconYOffset = this.selected ? -2 : 0;
 
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+		graphics.blitSprite(GuiPipeline.TEXTURED, texture, this.getX(), this.getY(), this.getWidth(), this.getHeight());
 		graphics.fakeItem(this.icon.getStackOrThrow(), this.getX() + (this.getWidth() - ITEM_SIZE) / 2, this.getY() + iconYOffset + (this.getHeight() - ITEM_SIZE) / 2);
 
 		super.handleCursor(graphics);

@@ -18,6 +18,7 @@ import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -65,7 +66,7 @@ public class RadialButton implements Renderable, GuiEventListener, LayoutElement
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		//change color  and radius when hovered
 		boolean hovered = getHovered.getAsBoolean();
 		int color = hovered ? 0xFE000000 : 0x77000000; //darker when hovered
@@ -101,10 +102,10 @@ public class RadialButton implements Renderable, GuiEventListener, LayoutElement
 		if (hovered && (GuiHelper.hasShiftDown() || SkyblockerConfigManager.get().uiAndVisuals.radialMenu.tooltipsWithoutShift)) {
 			// Backpack Preview
 			if (CLIENT.gui.screen() != null && CLIENT.gui.screen().getTitle().getString().equals("Storage")) {
-				BackpackPreview.extractPreview(graphics, CLIENT.gui.screen(), linkedSlot, mouseX, mouseY);
+				BackpackPreview.extractPreview(graphics, CLIENT.gui.screen(), linkedSlot, graphics.mouseX(), graphics.mouseY());
 			} else {
 				//normal tooltips
-				graphics.setTooltipForNextFrame(CLIENT.font, icon, mouseX, mouseY);
+				graphics.setTooltipForNextFrame(CLIENT.font, icon, graphics.mouseX(), graphics.mouseY());
 			}
 		}
 	}
@@ -122,7 +123,7 @@ public class RadialButton implements Renderable, GuiEventListener, LayoutElement
 	}
 
 	@Override
-	public NarrationPriority narrationPriority() {
+	public NarrationPriority narrationPriority(NarrationTrigger trigger) {
 		if (this.isFocused()) {
 			return NarratableEntry.NarrationPriority.FOCUSED;
 		} else {

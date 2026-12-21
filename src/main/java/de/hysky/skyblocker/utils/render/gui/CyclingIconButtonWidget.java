@@ -7,11 +7,11 @@ import org.apache.commons.lang3.ArrayUtils;
 
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -56,11 +56,11 @@ public class CyclingIconButtonWidget<T> extends AbstractButton {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractContents(GuiGraphicsExtractor context) {
 		this.extractDefaultSprite(context);
 		int x = this.showText ? (this.getX() + this.getWidth() - this.currentIcon.width() - 2) : (this.getX() + this.getWidth() / 2 - this.currentIcon.width() / 2);
 		int y = this.getY() + this.getHeight() / 2 - this.currentIcon.height() / 2;
-		context.blitSprite(RenderPipelines.GUI_TEXTURED, this.currentIcon.id(), x, y, this.currentIcon.width(), this.currentIcon.height(), this.alpha);
+		context.blitSprite(GuiPipeline.TEXTURED, this.currentIcon.id(), x, y, this.currentIcon.width(), this.currentIcon.height(), this.alpha);
 		this.extractDefaultLabel(context.textRenderer(GuiGraphicsExtractor.HoveredTextEffects.NONE));
 	}
 

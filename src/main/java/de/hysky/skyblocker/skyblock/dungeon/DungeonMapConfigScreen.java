@@ -6,9 +6,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonColors;
@@ -36,8 +36,8 @@ public class DungeonMapConfigScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		extractHUDMap(graphics, mapX, mapY);
 		extractHUDScore(graphics, scoreX, scoreY);
 		graphics.centeredText(font, "Right Click To Reset Position", width >> 1, height >> 1, Color.GRAY.getRGB());
@@ -86,7 +86,7 @@ public class DungeonMapConfigScreen extends Screen {
 	public void extractHUDMap(GuiGraphicsExtractor graphics, int x, int y) {
 		float scaling = SkyblockerConfigManager.get().dungeons.dungeonMap.mapScaling;
 		int size = (int) (128 * scaling);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, EXAMPLE_MAP, x, y, 0, 0, size, size, size, size);
+		graphics.blit(GuiPipeline.TEXTURED, EXAMPLE_MAP, x, y, 0, 0, size, size, size, size);
 
 		if (SkyblockerConfigManager.get().dungeons.dungeonMap.showOutline) GuiHelper.border(graphics, x, y, size, size, CommonColors.LIGHT_GRAY);
 	}

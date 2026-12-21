@@ -89,6 +89,6 @@ public class ShortcutsTest {
 	}
 
 	private static InputConstants.Key fromKeyCode(int key, int scancode) {
-		return InputConstants.getKey(new KeyEvent(key, scancode, 0));
+		return InputConstants.getKey(new KeyEvent(key, scancode, 0, false));
 	}
 }

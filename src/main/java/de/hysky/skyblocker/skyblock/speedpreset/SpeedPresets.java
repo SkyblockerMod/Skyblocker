@@ -16,7 +16,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
@@ -48,7 +48,7 @@ public class SpeedPresets {
 				.then(ClientCommands.argument("preset", StringArgumentType.string())
 						.suggests((_, builder) -> {
 							if (SkyblockerConfigManager.get().general.speedPresets.enableSpeedPresets && getInstance().presets.isLoaded()) {
-								return SharedSuggestionProvider.suggest(instance.getPresets().keySet(), builder);
+								return SuggestionContext.suggest(instance.getPresets().keySet(), builder);
 							}
 							return builder.buildFuture();
 						}).executes(CommandUtils.noOp)).build();

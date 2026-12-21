@@ -15,6 +15,7 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -34,7 +35,6 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -116,18 +116,18 @@ public class WaypointsListWidget extends ContainerObjectSelectionList<WaypointsL
 	}
 
 	@Override
-	protected void extractListItems(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-		super.extractListItems(context, mouseX, mouseY, deltaTicks);
+	protected void extractListItems(GuiGraphicsExtractor graphics) {
+		super.extractListItems(graphics);
 		insertPosition = null;
 		int insertButtonY;
 		int position;
 		WaypointGroupEntry groupEntry;
-		AbstractWaypointEntry hoveredEntry = getEntryAtPosition(getRowLeft() + getRowWidth() / 2d, mouseY);
+		AbstractWaypointEntry hoveredEntry = getEntryAtPosition(getRowLeft() + getRowWidth() / 2d, graphics.mouseY());
 		switch (hoveredEntry) {
 			case null -> {
 				if (children().isEmpty()) return;
 				int rowBottom = getRowBottom(children().size() - 1);
-				if (mouseY >= getBottom() || mouseY < rowBottom) return;
+				if (graphics.mouseY() >= getBottom() || graphics.mouseY() < rowBottom) return;
 				insertButtonY = rowBottom;
 				switch (children().getLast()) {
 					case WaypointEntry entry -> {
@@ -147,7 +147,7 @@ public class WaypointsListWidget extends ContainerObjectSelectionList<WaypointsL
 				int i = children().indexOf(waypointEntry);
 				int rowTop = getRowTop(i);
 				int rowBottom = getRowBottom(i);
-				boolean top = Math.abs(mouseY - rowTop) < Math.abs(mouseY - rowBottom);
+				boolean top = Math.abs(graphics.mouseY() - rowTop) < Math.abs(graphics.mouseY() - rowBottom);
 				groupEntry = waypointEntry.groupEntry;
 				if (top) {
 					position = i - children().indexOf(groupEntry) - 1;
@@ -161,7 +161,7 @@ public class WaypointsListWidget extends ContainerObjectSelectionList<WaypointsL
 				int i = children().indexOf(waypointGroupEntry);
 				int rowTop = getRowTop(i);
 				int rowBottom = getRowBottom(i);
-				boolean top = Math.abs(mouseY - rowTop) < Math.abs(mouseY - rowBottom);
+				boolean top = Math.abs(graphics.mouseY() - rowTop) < Math.abs(graphics.mouseY() - rowBottom);
 				if (top) {
 					insertButtonY = rowTop;
 					AbstractWaypointEntry above = nextEntry(ScreenDirection.UP, _ -> true, hoveredEntry);
@@ -190,14 +190,14 @@ public class WaypointsListWidget extends ContainerObjectSelectionList<WaypointsL
 		}
 
 
-		int mX = mouseX - getRowLeft();
+		int mX = graphics.mouseX() - getRowLeft();
 		if (insertButtonY <= getY() || insertButtonY >= getBottom() || mX > 32) return;
-		boolean hovering = isMouseOver(mouseX, mouseY) && Math.abs(mouseY - insertButtonY) <= 6 && mX < 16 && mX >= -8;
-		context.blitSprite(RenderPipelines.GUI_TEXTURED, hovering ? INSERT_HIGHLIGHTED_TEXTURE : INSERT_TEXTURE, getRowLeft(), insertButtonY - 5, 48, 11);
-		if (Debug.debugEnabled()) context.text(minecraft.font, String.valueOf(position), getX(), getY(), -1, true);
+		boolean hovering = isMouseOver(graphics.mouseX(), graphics.mouseY()) && Math.abs(graphics.mouseY() - insertButtonY) <= 6 && mX < 16 && mX >= -8;
+		graphics.blitSprite(GuiPipeline.TEXTURED, hovering ? INSERT_HIGHLIGHTED_TEXTURE : INSERT_TEXTURE, getRowLeft(), insertButtonY - 5, 48, 11);
+		if (Debug.debugEnabled()) graphics.text(minecraft.font, String.valueOf(position), getX(), getY(), -1, true);
 		if (hovering) {
 			insertPosition = new InsertPosition(groupEntry, position);
-			context.requestCursor(CursorTypes.POINTING_HAND);
+			graphics.requestCursor(CursorTypes.POINTING_HAND);
 		}
 	}
 
@@ -255,9 +255,9 @@ public class WaypointsListWidget extends ContainerObjectSelectionList<WaypointsL
 		List<AbstractWidget> children = List.of(textWidget);
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			textWidget.setPosition(getX() + (getRowWidth() - textSize) / 2, getY() + (getHeight() - minecraft.font.lineHeight) / 2);
-			textWidget.extractRenderState(graphics, mouseX, mouseY, a);
+			textWidget.extractRenderState(graphics);
 		}
 
 		@Override
@@ -408,10 +408,10 @@ public class WaypointsListWidget extends ContainerObjectSelectionList<WaypointsL
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			layout.setPosition(this.getX(), this.getY());
 			for (AbstractWidget child : children) {
-				child.extractRenderState(context, mouseX, mouseY, deltaTicks);
+				child.extractRenderState(graphics);
 			}
 		}
 	}
@@ -583,13 +583,13 @@ public class WaypointsListWidget extends ContainerObjectSelectionList<WaypointsL
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			layout.setPosition(this.getX(), this.getY());
-			boolean showButtons = hovered && mouseY >= buttonUp.getY() - 1 && mouseY <= buttonUp.getBottom();
-			buttonUp.visible = showButtons;
-			buttonDown.visible = showButtons;
+			boolean showButtons = hovered && graphics.mouseY() >= buttonUp.getY() - 1 && graphics.mouseY() <= buttonUp.getBottom();
+			buttonUp.setVisible(showButtons);
+			buttonDown.setVisible(showButtons);
 			for (AbstractWidget child : children) {
-				child.extractRenderState(context, mouseX, mouseY, deltaTicks);
+				child.extractRenderState(graphics);
 			}
 		}
 	}
@@ -618,13 +618,13 @@ public class WaypointsListWidget extends ContainerObjectSelectionList<WaypointsL
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+		protected void extractContents(GuiGraphicsExtractor graphics) {
 			int padding = 1;
-			context.fill(getX() + padding, getY() + padding, getRight() - padding, getBottom() - padding, isHovered() ? CommonColors.WHITE : CommonColors.BLACK);
-			context.fill(getX() + padding + 1, getY() + padding + 1, getRight() - padding - 1, getBottom() - padding - 1, this.color);
+			graphics.fill(getX() + padding, getY() + padding, getRight() - padding, getBottom() - padding, isHovered() ? CommonColors.WHITE : CommonColors.BLACK);
+			graphics.fill(getX() + padding + 1, getY() + padding + 1, getRight() - padding - 1, getBottom() - padding - 1, this.color);
 
 			if (this.isHovered()) {
-				context.requestCursor(CursorTypes.POINTING_HAND);
+				graphics.requestCursor(CursorTypes.POINTING_HAND);
 			}
 		}
 

@@ -104,7 +104,7 @@ public class ChocolateFactorySolver extends SimpleContainerSolver implements Too
 		if (ding != StraySound.NONE) {
 			dingTick = (++dingTick) % (ding == StraySound.NORMAL ? 5 : 3);
 			if (dingTick == 0) {
-				client.getSoundManager().play(SimpleSoundInstance.forUI(ding == StraySound.NORMAL ? SoundEvents.NOTE_BLOCK_PLING.value() : SoundEvents.NOTE_BLOCK_HARP.value(), 1.f, 1.f));
+				client.getSoundManager().play(SimpleSoundInstance.forUI(ding == StraySound.NORMAL ? SoundEvents.NOTE_BLOCK_PLING : SoundEvents.NOTE_BLOCK_HARP, 1f, 1f));
 			}
 		}
 	}

@@ -15,8 +15,8 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
@@ -87,7 +87,7 @@ public class CustomArmorTrims {
 	}
 
 	private static <T> SuggestionProvider<FabricClientCommandSource> getIdSuggestionProvider(ResourceKey<? extends Registry<T>> registryKey) {
-		return (context, builder) -> context.getSource().suggestRegistryElements(registryKey, SharedSuggestionProvider.ElementSuggestionType.ELEMENTS, builder, context, _ -> true);
+		return (context, builder) -> context.getSource().suggestRegistryElements(context, registryKey, SuggestionContext.ElementSuggestionType.ELEMENTS, builder);
 	}
 
 	@SuppressWarnings("SameReturnValue")

@@ -12,7 +12,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 import de.hysky.skyblocker.SkyblockerMod;
@@ -50,14 +50,14 @@ public class DungeonMiscStatsWidgets {
 	}
 
 	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, 109, 26, 109, 26);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, 109, 26, 109, 26);
 		graphics.item(Ico.FEATHER.getStackOrThrow(), x + 2, y + 4);
 
 		graphics.text(textRenderer, "Secrets " + secrets, x + 30, y + 4, Color.WHITE.getRGB(), true);
 		graphics.text(textRenderer, "Avg " + (totalRuns > 0 ? DF.format(secrets / (float) totalRuns) : 0) + "/Run", x + 30, y + 14, Color.WHITE.getRGB(), true);
 
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y + 28, 0, 0, 109, 26, 109, 26);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, RUN_ICON, x + 4, y + 33, 0, 0, 14, 16, 14, 16);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y + 28, 0, 0, 109, 26, 109, 26);
+		graphics.blit(GuiPipeline.TEXTURED, RUN_ICON, x + 4, y + 33, 0, 0, 14, 16, 14, 16);
 
 		graphics.text(textRenderer, "§aNormal §r" + dungeonRuns.getOrDefault("catacombs", 0), x + 30, y + 32, Color.WHITE.getRGB(), true);
 		graphics.text(textRenderer, "§cMaster §r" + dungeonRuns.getOrDefault("master_catacombs", 0), x + 30, y + 42, Color.WHITE.getRGB(), true);

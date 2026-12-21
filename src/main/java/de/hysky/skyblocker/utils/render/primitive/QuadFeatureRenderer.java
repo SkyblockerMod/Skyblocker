@@ -5,7 +5,6 @@ import java.util.List;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix4f;
 
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
 import net.minecraft.client.renderer.feature.FeatureRendererType;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
@@ -24,7 +23,7 @@ public class QuadFeatureRenderer extends PrimitiveFeatureRenderer<QuadFeatureRen
 					.translate((float) -submit.camera().pos.x, (float) -submit.camera().pos.y, (float) -submit.camera().pos.z);
 
 			for (QuadRenderState state : submit.states()) {
-				VertexConsumer builder = this.getVertexBuilder(submit.throughWalls() ? SkyblockerRenderPipelines.QUADS_THROUGH_WALLS : RenderPipelines.DEBUG_QUADS, RenderPipelines.OIT_DEBUG_QUADS);
+				VertexConsumer builder = this.getVertexBuilder(SkyblockerRenderPipelines.QUADS);
 
 				for (int i = 0; i < 4; i++) {
 					builder.addVertex(positionMatrix, (float) state.points()[i].x(), (float) state.points()[i].y(), (float) state.points()[i].z())
@@ -34,7 +33,7 @@ public class QuadFeatureRenderer extends PrimitiveFeatureRenderer<QuadFeatureRen
 		}
 	}
 
-	public record Submit(List<QuadRenderState> states, CameraRenderState camera, boolean throughWalls) implements SubmitNode {
+	public record Submit(List<QuadRenderState> states, CameraRenderState camera) implements SubmitNode {
 		@Override
 		public FeatureRendererType<? extends SubmitNode> featureType() {
 			return TYPE;

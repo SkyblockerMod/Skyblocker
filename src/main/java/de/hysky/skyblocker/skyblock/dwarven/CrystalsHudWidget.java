@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -80,7 +80,7 @@ public class CrystalsHudWidget extends HudWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, float delta) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		float scale = SkyblockerConfigManager.get().mining.crystalsHud.mapScaling;
 
 		//make sure the map renders infront of some stuff - improve this in the future with better layering (1.20.5?)
@@ -91,7 +91,7 @@ public class CrystalsHudWidget extends HudWidget {
 		w = h = (int) (62 * scale);
 
 		//draw map texture
-		graphics.blit(RenderPipelines.GUI_TEXTURED, MAP_TEXTURE, 0, 0, 0, 0, 62, 62, 62, 62);
+		graphics.blit(GuiPipeline.TEXTURED, MAP_TEXTURE, 0, 0, 0, 0, 62, 62, 62, 62);
 
 		//if enabled add waypoint locations to map
 		if (SkyblockerConfigManager.get().mining.crystalsHud.showLocations) {
@@ -130,12 +130,12 @@ public class CrystalsHudWidget extends HudWidget {
 		matrices.rotateAbout(Mth.DEG_TO_RAD * yaw2Cardinal(playerRotation), 2.5f, 3.5f);
 
 		//draw marker on map
-		graphics.blit(RenderPipelines.GUI_TEXTURED, MAP_ICON, 0, 0, 2, 0, 5, 7, 8, 8);
+		graphics.blit(GuiPipeline.TEXTURED, MAP_ICON, 0, 0, 2, 0, 5, 7, 8, 8);
 		matrices.popMatrix();
 	}
 
 	@Override
-	protected void extractWidgetRenderStateForConfig(GuiGraphicsExtractor graphics, float delta) {
-		extractWidgetRenderState(graphics, delta);
+	protected void extractWidgetRenderStateForConfig(GuiGraphicsExtractor graphics) {
+		extractWidgetRenderState(graphics);
 	}
 }

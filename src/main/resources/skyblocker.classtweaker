@@ -9,7 +9,7 @@ accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookPage	PAGE
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookPage	TURN_PAGE_SPRITE_WIDTH	I
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookPage	TURN_PAGE_SPRITE_HEIGHT	I
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeButton	SLOT_CRAFTABLE_SPRITE	Lnet/minecraft/resources/Identifier;
-accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookTabButton	SPRITES	Lnet/minecraft/client/gui/components/WidgetSprites;
+accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	TAB_SPRITES	Lnet/minecraft/client/gui/components/WidgetSprites;
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	SEARCH_HINT	Lnet/minecraft/network/chat/Component;
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	searchBox	Lnet/minecraft/client/gui/components/EditBox;
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	magnifierIconPlacement	Lnet/minecraft/client/gui/navigation/ScreenRectangle;
@@ -18,6 +18,7 @@ accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	xOffset	I
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	widthTooNarrow	Z
 extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	initVisuals	()V
+extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	checkSearchStringUpdate	(Ljava/lang/String;)V
 extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	updateCollections	(ZZ)V
 extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	updateTabs	(Z)V
 extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	checkSearchStringUpdate	()V
@@ -60,6 +61,9 @@ extendable  method  net/minecraft/client/gui/screens/inventory/AbstractContainer
 # Quick Nav
 accessible	method	net/minecraft/client/gui/screens/Screen	addWidget	(Lnet/minecraft/client/gui/components/events/GuiEventListener;)Lnet/minecraft/client/gui/components/events/GuiEventListener;
 
+# Sign Editing
+accessible	class	net/minecraft/client/gui/screens/inventory/AbstractSignEditScreen$SignLineEditBox
+
 # Text
 accessible	field	net/minecraft/ChatFormatting	code	C
 
@@ -76,3 +80,4 @@ accessible	class	net/minecraft/core/component/Removed
 transitive-inject-interface	net/minecraft/world/entity/Entity	de/hysky/skyblocker/injected/SkyblockerEntity
 transitive-inject-interface	net/minecraft/world/item/ItemStack	de/hysky/skyblocker/injected/SkyblockerStack
 transitive-inject-interface	net/minecraft/client/gui/screens/inventory/InventoryScreen	de/hysky/skyblocker/injected/RecipeBookHolder
+transitive-inject-interface	net/minecraft/client/gui/screens/Screen	de/hysky/skyblocker/injected/SkyblockerScreenExt

@@ -10,6 +10,7 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -21,7 +22,6 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -45,7 +45,7 @@ public class ItemTab extends GridLayoutTab {
 	private TriState glintState = TriState.DEFAULT;
 
 	public ItemTab(CustomizeScreen parentScreen) {
-		super(Component.translatable("skyblocker.customization.item"));
+		super();
 		layout.spacing(5);
 		this.parentScreen = parentScreen;
 		glintButton = Button.builder(Component.empty(), b -> {
@@ -109,7 +109,7 @@ public class ItemTab extends GridLayoutTab {
 				return;
 			}
 		}
-		visitChildren(clickableWidget -> clickableWidget.visible = false);
+		visitChildren(clickableWidget -> clickableWidget.setVisible(false));
 		layout.addChild(new StringWidget(Component.translatable("skyblocker.customization.nothingCustomizable"), Minecraft.getInstance().font),
 				0, 0, 3, 2, p -> p.alignHorizontallyCenter().alignVerticallyMiddle());
 	}
@@ -118,7 +118,7 @@ public class ItemTab extends GridLayoutTab {
 		this.currentItem = itemStack;
 		String uuid = currentItem.getUuid();
 		boolean empty = uuid.isEmpty();
-		visitChildren(clickableWidget -> clickableWidget.visible = !empty);
+		visitChildren(clickableWidget -> clickableWidget.setVisible(!empty));
 		if (empty) return;
 		parentScreen.backupConfigs(itemStack);
 		nameWidget.setItem(itemStack);
@@ -196,20 +196,20 @@ public class ItemTab extends GridLayoutTab {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, INNER_SPACE_TEXTURE, getX(), getY(), getWidth(), getHeight());
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+			graphics.blitSprite(GuiPipeline.TEXTURED, INNER_SPACE_TEXTURE, getX(), getY(), getWidth(), getHeight());
 			Matrix3x2fStack matrices = graphics.pose();
 			matrices.pushMatrix();
 			float x = layout.getX() + layout.getWidth() / 2f - 16;
 			int y = layout.getY() + ADDED_ITEM_OFFSET;
-			if (mouseX >= x && mouseX < x + 32 && mouseY >= y && mouseY < y + 32) {
-				graphics.setTooltipForNextFrame(currentItem.getHoverName(), mouseX, mouseY);
+			if (graphics.mouseX() >= x && graphics.mouseX() < x + 32 && graphics.mouseY() >= y && graphics.mouseY() < y + 32) {
+				graphics.setTooltipForNextFrame(currentItem.getHoverName(), graphics.mouseX(), graphics.mouseY());
 			}
 			matrices.translate(x, y);
 			matrices.scale(2);
 			graphics.item(currentItem, 0, 0);
 			matrices.popMatrix();
-			selectItemButton.extractRenderState(graphics, mouseX, mouseY, a);
+			selectItemButton.extractRenderState(graphics);
 		}
 
 		@Override
@@ -226,10 +226,10 @@ public class ItemTab extends GridLayoutTab {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 			int x = glintButton.getX() - 3;
 			int y = glintButton.getY() - 3;
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
+			graphics.blitSprite(GuiPipeline.TEXTURED,
 					INNER_SPACE_TEXTURE,
 					x,
 					y,

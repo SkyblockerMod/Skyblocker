@@ -53,7 +53,7 @@ public class DungeonMap {
 
 	@Init
 	public static void init() {
-		HudElementRegistry.attachElementAfter(VanillaHudElements.MOB_EFFECTS, DUNGEON_MAP, (context, _) -> extract(context));
+		HudElementRegistry.attachElementAfter(VanillaHudElements.MOB_EFFECTS, DUNGEON_MAP, DungeonMap::extract);
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, _) -> dispatcher.register(ClientCommands.literal("skyblocker")
 				.then(ClientCommands.literal("hud")
 						.then(ClientCommands.literal("dungeon")
@@ -77,14 +77,14 @@ public class DungeonMap {
 		}
 	}
 
-	public static void extract(GuiGraphicsExtractor context, int x, int y, float scale, boolean fancy) {
-		extractRenderState(context, x, y, scale, fancy, Integer.MIN_VALUE, Integer.MIN_VALUE, null);
+	public static void extract(GuiGraphicsExtractor graphics, int x, int y, float scale, boolean fancy) {
+		extractRenderState(graphics, x, y, scale, fancy, Integer.MIN_VALUE, Integer.MIN_VALUE, null);
 	}
 
 	/**
 	 * @return the {@link UUID} of the hovered player head, or null if no player head is hovered.
 	 */
-	public static @Nullable UUID extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float scale, boolean fancy, int mouseX, int mouseY, @Nullable UUID enlarge) {
+	public static @Nullable UUID extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float scale, boolean fancy, int mouseXOverride, int mouseYOverride, @Nullable UUID enlarge) {
 		Minecraft client = Minecraft.getInstance();
 		DungeonsConfig.DungeonMap dungeonMap = SkyblockerConfigManager.get().dungeons.dungeonMap;
 		if (client.player == null || client.level == null) return null;
@@ -104,7 +104,7 @@ public class DungeonMap {
 		DungeonMapLabels.extractRoomNames(graphics);
 
 		UUID hoveredHead = null;
-		if (fancy) hoveredHead = extractPlayerHeads(graphics, client.level, state, mouseX / scale, mouseY / scale, enlarge);
+		if (fancy) hoveredHead = extractPlayerHeads(graphics, client.level, state, mouseXOverride / scale, mouseYOverride / scale, enlarge);
 		graphics.pose().popMatrix();
 		return hoveredHead;
 	}

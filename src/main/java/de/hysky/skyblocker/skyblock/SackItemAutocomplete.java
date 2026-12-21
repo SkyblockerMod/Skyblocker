@@ -20,7 +20,7 @@ import org.slf4j.Logger;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.utils.NEURepoManager;
@@ -79,7 +79,7 @@ public class SackItemAutocomplete {
 				.requires(_ -> Utils.isOnSkyblock())
 				.executes(CommandUtils.noOp)
 				.then(argument("item", StringArgumentType.greedyString())
-						.suggests((_, builder) -> SharedSuggestionProvider.suggest(sackItems, builder))
+						.suggests((_, builder) -> SuggestionContext.suggest(sackItems, builder))
 						.then(argument("amount", IntegerArgumentType.integer(0))) // Adds a nice <amount> text to the suggestion when any number is entered after the item string
 						.executes(CommandUtils.noOp)
 				)

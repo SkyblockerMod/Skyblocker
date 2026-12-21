@@ -1,14 +1,13 @@
 package de.hysky.skyblocker.skyblock.itemlist.recipebook;
 
-
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.recipebook.RecipeButton;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.world.item.ItemStack;
 
@@ -45,12 +44,17 @@ public class SkyblockRecipeResultButton extends AbstractWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		Minecraft client = Minecraft.getInstance();
 
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, RecipeButton.SLOT_CRAFTABLE_SPRITE, this.getX(), this.getY(), this.width, this.height);
+		graphics.blitSprite(GuiPipeline.TEXTURED, RecipeButton.SLOT_CRAFTABLE_SPRITE, this.getX(), this.getY(), this.width, this.height);
 		graphics.fakeItem(itemStack, this.getX() + ITEM_OFFSET, this.getY() + ITEM_OFFSET);
 		graphics.itemDecorations(client.font, itemStack, this.getX() + ITEM_OFFSET, this.getY() + ITEM_OFFSET);
+	}
+
+	@Override
+	protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor graphics) {
+		super.extractTooltipForNextRenderPass(graphics);
 	}
 
 	@Override

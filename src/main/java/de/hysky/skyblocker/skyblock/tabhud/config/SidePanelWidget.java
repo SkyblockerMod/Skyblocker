@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -18,7 +19,6 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -68,7 +68,7 @@ class SidePanelWidget extends AbstractContainerWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		if (animation >= 0) {
 			if (animation < 1.0f) {
 				setX(animationStart + (int) ((animationEnd - animationStart) * animation));
@@ -78,15 +78,15 @@ class SidePanelWidget extends AbstractContainerWidget {
 				animation = -1f;
 			}
 		}
-		context.blitSprite(RenderPipelines.GUI_TEXTURED, TEXTURE, getX() - 4, getY() - 4 - TOP_MARGIN, getWidth() + 8, getHeight() + 8 + TOP_MARGIN);
-		context.enableScissor(this.getX(), this.getY(), this.getRight(), this.getBottom());
+		graphics.blitSprite(GuiPipeline.TEXTURED, TEXTURE, getX() - 4, getY() - 4 - TOP_MARGIN, getWidth() + 8, getHeight() + 8 + TOP_MARGIN);
+		graphics.enableScissor(this.getX(), this.getY(), this.getRight(), this.getBottom());
 
 		for (AbstractWidget clickableWidget : this.optionWidgets) {
 			if (isNotVisible(clickableWidget.getY(), clickableWidget.getBottom())) continue;
-			clickableWidget.extractRenderState(context, mouseX, mouseY, deltaTicks);
+			clickableWidget.extractRenderState(graphics);
 		}
-		context.disableScissor();
-		this.extractScrollbar(context, mouseX, mouseY);
+		graphics.disableScissor();
+		this.extractScrollbar(graphics);
 	}
 
 	public void open() {

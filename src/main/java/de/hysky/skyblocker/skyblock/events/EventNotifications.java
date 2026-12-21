@@ -22,6 +22,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.Items;
 
@@ -188,7 +189,7 @@ public class EventNotifications {
 							)
 					);
 				}
-				SoundEvent soundEvent = SkyblockerConfigManager.get().eventNotifications.reminderSound.getSoundEvent();
+				Holder<SoundEvent> soundEvent = SkyblockerConfigManager.get().eventNotifications.reminderSound.getSoundEvent();
 				if (soundEvent != null) instance.getSoundManager().play(SimpleSoundInstance.forUI(soundEvent, 1f, 1f));
 				break;
 			}

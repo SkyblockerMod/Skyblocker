@@ -10,8 +10,8 @@ import it.unimi.dsi.fastutil.ints.IntIntPair;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -47,25 +47,25 @@ public class Inventory implements ProfileViewerPage {
 		this.totalPages = (int) Math.ceil((double) containerList.size() / itemsPerPage);
 	}
 
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, int rootX, int rootY) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int rootX, int rootY) {
 		int rootYAdjusted = rootY + (26 - dimensions.leftInt() * 3);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, rootX, rootYAdjusted, 0, 0, dimensions.rightInt() * 18 + 7, dimensions.leftInt() * 18 + 17, 256, 256);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, rootX + dimensions.rightInt() * 18 + 7, rootYAdjusted, 169, 0, 7, dimensions.leftInt() * 18 + 17, 256, 256);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, rootX, rootYAdjusted + dimensions.leftInt() * 18 + 17, 0, 215, dimensions.rightInt() * 18 + 7, 7, 256, 256);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, rootX + dimensions.rightInt() * 18 + 7, rootYAdjusted + dimensions.leftInt() * 18 + 17, 169, 215, 7, 7, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, rootX, rootYAdjusted, 0, 0, dimensions.rightInt() * 18 + 7, dimensions.leftInt() * 18 + 17, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, rootX + dimensions.rightInt() * 18 + 7, rootYAdjusted, 169, 0, 7, dimensions.leftInt() * 18 + 17, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, rootX, rootYAdjusted + dimensions.leftInt() * 18 + 17, 0, 215, dimensions.rightInt() * 18 + 7, 7, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, rootX + dimensions.rightInt() * 18 + 7, rootYAdjusted + dimensions.leftInt() * 18 + 17, 169, 215, 7, 7, 256, 256);
 
 		graphics.text(textRenderer,  I18n.get("skyblocker.profileviewer.inventory." + containerName), rootX + 7, rootYAdjusted + 7, Color.DARK_GRAY.getRGB(), false);
 
 		if (containerList.size() > itemsPerPage) {
 			previousPage.setX(rootX + 44);
 			previousPage.setY(rootY + 136);
-			previousPage.extractRenderState(graphics, mouseX, mouseY, delta);
+			previousPage.extractRenderState(graphics);
 
 			graphics.centeredText(textRenderer, "Page: " + (activePage + 1) + "/" + totalPages, rootX + 88, rootY + 140, Color.WHITE.getRGB());
 
 			nextPage.setX(rootX + 121);
 			nextPage.setY(rootY + 136);
-			nextPage.extractRenderState(graphics, mouseX, mouseY, delta);
+			nextPage.extractRenderState(graphics);
 		}
 
 		int startIndex = activePage * itemsPerPage;
@@ -91,13 +91,13 @@ public class Inventory implements ProfileViewerPage {
 			graphics.itemDecorations(textRenderer, stack, x, y);
 			SlotTextManager.extractSlotText(graphics, textRenderer, null, stack, i, x, y);
 
-			if (mouseX > x - 2 && mouseX < x + 16 + 1 && mouseY > y - 2 && mouseY < y + 16 + 1) {
+			if (graphics.mouseX() > x - 2 && graphics.mouseX() < x + 16 + 1 && graphics.mouseY() > y - 2 && graphics.mouseY() < y + 16 + 1) {
 				hoveredStack = stack;
 			}
 		}
 
 		if (hoveredStack != null) {
-			graphics.setTooltipForNextFrame(textRenderer, hoveredStack, mouseX, mouseY);
+			graphics.setTooltipForNextFrame(textRenderer, hoveredStack, graphics.mouseX(), graphics.mouseY());
 		}
 	}
 
@@ -115,16 +115,16 @@ public class Inventory implements ProfileViewerPage {
 
 	@Override
 	public void markWidgetsAsVisible() {
-		nextPage.visible = true;
-		previousPage.visible = true;
+		nextPage.setVisible(true);
+		previousPage.setVisible(true);
 		nextPage.active = true;
 		previousPage.active = true;
 	}
 
 	@Override
 	public void markWidgetsAsInvisible() {
-		nextPage.visible = false;
-		previousPage.visible = false;
+		nextPage.setVisible(false);
+		previousPage.setVisible(false);
 		nextPage.active = false;
 		previousPage.active = false;
 	}

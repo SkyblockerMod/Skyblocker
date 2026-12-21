@@ -3,7 +3,7 @@ package de.hysky.skyblocker.skyblock.item.background.adders;
 import it.unimi.dsi.fastutil.ints.Int2ReferenceOpenHashMap;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 
@@ -23,10 +23,10 @@ public class ItemRarityBackground extends ColoredItemBackground<SkyblockItemRari
 	}
 
 	@Override
-	protected void extract(GuiGraphicsExtractor context, int x, int y, SkyblockItemRarity rarity) {
+	protected void extract(GuiGraphicsExtractor graphics, int x, int y, SkyblockItemRarity rarity) {
 		if (rarity == SkyblockItemRarity.UNKNOWN) return;
 		boolean useLegacy = SkyblockerConfigManager.get().general.itemInfoDisplay.itemRarityBackgroundsLegacyColors;
-		context.blitSprite(RenderPipelines.GUI_TEXTURED, getSprite(), x, y, 16, 16,
+		graphics.blitSprite(GuiPipeline.TEXTURED, getSprite(), x, y, 16, 16,
 				ARGB.color(
 						SkyblockerConfigManager.get().general.itemInfoDisplay.itemBackgroundOpacity,
 						useLegacy ? rarity.legacyColor : rarity.color

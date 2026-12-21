@@ -14,8 +14,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
@@ -57,7 +57,7 @@ public class ItemProtection {
 	}
 
 	public static void drawSlotIcon(GuiGraphicsExtractor graphics, int slotX, int slotY) {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ItemProtection.ITEM_PROTECTION_TEX, slotX, slotY, 16, 16);
+		graphics.blitSprite(GuiPipeline.TEXTURED, ItemProtection.ITEM_PROTECTION_TEX, slotX, slotY, 16, 16);
 	}
 
 	public static boolean isItemProtected(@Nullable ItemStack stack) {

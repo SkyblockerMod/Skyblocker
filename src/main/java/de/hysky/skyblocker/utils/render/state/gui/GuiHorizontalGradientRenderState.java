@@ -1,10 +1,10 @@
 package de.hysky.skyblocker.utils.render.state.gui;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
 
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
  * Similar to {@link net.minecraft.client.gui.render.state.ColoredRectangleRenderState}
  */
 public record GuiHorizontalGradientRenderState(
-		RenderPipeline pipeline,
+		GuiPipeline pipeline,
 		TextureSetup textureSetup,
 		Matrix3x2f matrix,
 		int startX,
@@ -25,7 +25,7 @@ public record GuiHorizontalGradientRenderState(
 		@Nullable ScreenRectangle scissorArea,
 		@Nullable ScreenRectangle bounds) implements GuiElementRenderState {
 	public GuiHorizontalGradientRenderState(
-			RenderPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose, int startX, int startY, int endX, int endY, int colorStart, int colorEnd, @Nullable ScreenRectangle scissorArea
+			GuiPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose, int startX, int startY, int endX, int endY, int colorStart, int colorEnd, @Nullable ScreenRectangle scissorArea
 		) {
 			this(pipeline, textureSetup, pose, startX, startY, endX, endY, colorStart, colorEnd, scissorArea, createBounds(startX, startY, endX, endY, pose, scissorArea));
 		}

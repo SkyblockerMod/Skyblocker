@@ -2,19 +2,21 @@ package de.hysky.skyblocker.skyblock.auction.widgets;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Updatable;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import de.hysky.skyblocker.skyblock.auction.SlotClickHandler;
 
 // This is kinda excessive, but I thought it was a good idea
-public class SliderWidget<E extends Enum<E> & SliderWidget.OptionInfo> extends AbstractWidget {
+public class SliderWidget<E extends Enum<E> & SliderWidget.OptionInfo> extends AbstractWidget implements Updatable {
 	private final SlotClickHandler clickSlot;
 	private int button = InputConstants.MOUSE_BUTTON_LEFT;
 	private int slotId = -1;
@@ -40,16 +42,18 @@ public class SliderWidget<E extends Enum<E> & SliderWidget.OptionInfo> extends A
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public void update(DeltaTracker deltaTracker) {
 		if (posProgress < current.getOffset()) {
-			posProgress += delta * 5;
+			posProgress += deltaTracker.getGameTimeDeltaTicks() * 5;
 			if (posProgress > current.getOffset()) posProgress = current.getOffset();
 		} else if (posProgress > current.getOffset()) {
-			posProgress -= delta * 5;
+			posProgress -= deltaTracker.getGameTimeDeltaTicks() * 5;
 			if (posProgress < current.getOffset()) posProgress = current.getOffset();
 		}
+	}
 
-
+	@Override
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(getX(), getY());
 
@@ -59,11 +63,11 @@ public class SliderWidget<E extends Enum<E> & SliderWidget.OptionInfo> extends A
 		int optionWidth = current.getOptionSize()[0];
 		int optionHeight = current.getOptionSize()[1];
 
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, current.getBackTexture(), 0, 0, getWidth(), getHeight());
+		graphics.blitSprite(GuiPipeline.TEXTURED, current.getBackTexture(), 0, 0, getWidth(), getHeight());
 		if (isHovered()) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, current.getHoverTexture(), x, y, optionWidth, optionHeight);
+			graphics.blitSprite(GuiPipeline.TEXTURED, current.getHoverTexture(), x, y, optionWidth, optionHeight);
 		} else {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, current.getOptionTexture(), x, y, optionWidth, optionHeight);
+			graphics.blitSprite(GuiPipeline.TEXTURED, current.getOptionTexture(), x, y, optionWidth, optionHeight);
 		}
 		graphics.pose().popMatrix();
 	}

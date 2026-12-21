@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
  * and converted to use FabricClientCommandSource instead of ServerCommandSource.
  * This removes the need for hacky workarounds such as creating new ServerCommandSources with null or 0 on every argument.
  */
-public interface ClientPosArgument {
+public interface ClientCoordinates {
 	Vec3 toAbsolutePos(FabricClientCommandSource source);
 
 	Vec2 toAbsoluteRotation(FabricClientCommandSource source);

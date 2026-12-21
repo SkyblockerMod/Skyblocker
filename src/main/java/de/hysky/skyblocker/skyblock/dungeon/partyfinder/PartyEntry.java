@@ -19,12 +19,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -191,7 +191,7 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 	}
 
 	@Override
-	public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+	public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 		int x = this.getX();
 		int y = this.getY();
 		int entryWidth = this.getWidth();
@@ -202,11 +202,11 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 
 		Font textRenderer = Minecraft.getInstance().font;
 		if (hovered && !isLocked) {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, PARTY_CARD_TEXTURE_HOVER, 0, 0, 0, 0, 336, 64, 336, 64);
+			graphics.blit(GuiPipeline.TEXTURED, PARTY_CARD_TEXTURE_HOVER, 0, 0, 0, 0, 336, 64, 336, 64);
 			if (!(this instanceof YourParty)) graphics.text(textRenderer, JOIN_TEXT, 148, 6, CommonColors.WHITE, false);
-		} else graphics.blit(RenderPipelines.GUI_TEXTURED, PARTY_CARD_TEXTURE, 0, 0, 0, 0, 336, 64, 336, 64);
-		int mouseXLocal = mouseX - x;
-		int mouseYLocal = mouseY - y;
+		} else graphics.blit(GuiPipeline.TEXTURED, PARTY_CARD_TEXTURE, 0, 0, 0, 0, 336, 64, 336, 64);
+		int mouseXLocal = graphics.mouseX() - x;
+		int mouseYLocal = graphics.mouseY() - y;
 
 		graphics.text(textRenderer, this.partyLeader.toText(), 18, 6, CommonColors.WHITE, true);
 
@@ -227,14 +227,14 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 		if (minClassLevel > 0) {
 			graphics.text(textRenderer, Component.nullToEmpty("Class " + minClassLevel), 278, 25, CommonColors.WHITE);
 			if (!isLocked && hovered && mouseXLocal >= 276 && mouseXLocal <= 331 && mouseYLocal >= 22 && mouseYLocal <= 35) {
-				graphics.setTooltipForNextFrame(textRenderer, Component.translatable("skyblocker.partyFinder.partyCard.minClassLevel", minClassLevel), mouseX, mouseY);
+				graphics.setTooltipForNextFrame(textRenderer, Component.translatable("skyblocker.partyFinder.partyCard.minClassLevel", minClassLevel), graphics.mouseX(), graphics.mouseY());
 			}
 		}
 
 		if (minCatacombsLevel > 0) {
 			graphics.text(textRenderer, Component.nullToEmpty("Cata " + minCatacombsLevel), 278, 43, CommonColors.WHITE);
 			if (!isLocked && hovered && mouseXLocal >= 276 && mouseXLocal <= 331 && mouseYLocal >= 40 && mouseYLocal <= 53) {
-				graphics.setTooltipForNextFrame(textRenderer, Component.translatable("skyblocker.partyFinder.partyCard.minDungeonLevel", minCatacombsLevel), mouseX, mouseY);
+				graphics.setTooltipForNextFrame(textRenderer, Component.translatable("skyblocker.partyFinder.partyCard.minDungeonLevel", minCatacombsLevel), graphics.mouseX(), graphics.mouseY());
 			}
 		}
 		ItemStack stack = new ItemStack(Items.PLAYER_HEAD);
@@ -308,7 +308,7 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			Font textRenderer = Minecraft.getInstance().font;
 			graphics.centeredText(textRenderer, Component.translatable("skyblocker.partyFinder.noParties"), this.getX() + this.getWidth() / 2, this.getY() + this.getHeight() / 2 - textRenderer.lineHeight / 2, CommonColors.WHITE);
 		}
@@ -323,8 +323,8 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
-			super.extractContent(graphics, mouseX, mouseY, hovered, a);
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+			super.extractContent(graphics, hovered);
 
 			Matrix3x2fStack matrices = graphics.pose();
 			matrices.pushMatrix();

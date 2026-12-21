@@ -5,7 +5,6 @@ import java.util.List;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix4f;
 
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
 import net.minecraft.client.renderer.feature.FeatureRendererType;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
@@ -24,7 +23,7 @@ public class FilledBoxFeatureRenderer extends PrimitiveFeatureRenderer<FilledBox
 					.translate((float) -submit.camera().pos.x, (float) -submit.camera().pos.y, (float) -submit.camera().pos.z);
 
 			for (FilledBoxRenderState state : submit.states()) {
-				VertexConsumer builder = this.getVertexBuilder(submit.throughWalls() ? SkyblockerRenderPipelines.FILLED_THROUGH_WALLS : RenderPipelines.DEBUG_FILLED_BOX, RenderPipelines.OIT_DEBUG_FILLED_BOX);
+				VertexConsumer builder = this.getVertexBuilder(SkyblockerRenderPipelines.FILLED_BOX_NORMAL);
 				float minX = (float) state.minX();
 				float minY = (float) state.minY();
 				float minZ = (float) state.minZ();
@@ -75,7 +74,7 @@ public class FilledBoxFeatureRenderer extends PrimitiveFeatureRenderer<FilledBox
 		}
 	}
 
-	public record Submit(List<FilledBoxRenderState> states, CameraRenderState camera, boolean throughWalls) implements SubmitNode {
+	public record Submit(List<FilledBoxRenderState> states, CameraRenderState camera) implements SubmitNode {
 		@Override
 		public FeatureRendererType<? extends SubmitNode> featureType() {
 			return TYPE;

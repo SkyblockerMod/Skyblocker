@@ -30,14 +30,14 @@ public final class SkillTreeNodeWidget extends AbstractWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		int x = this.getX() + 1;
 		int y = this.getY() + 1;
 
 		graphics.item(this.icon, x, y);
 
 		if (this.isHovered()) {
-			graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, this.tooltip, mouseX, mouseY, this.tooltipStyle);
+			graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, this.tooltip, graphics.mouseX(), graphics.mouseY(), this.tooltipStyle);
 		}
 	}
 

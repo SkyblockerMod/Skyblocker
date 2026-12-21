@@ -2,10 +2,12 @@ package de.hysky.skyblocker.skyblock.dungeon.puzzle.waterboard;
 
 import java.util.Locale;
 
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.serialization.Codec;
 import org.jspecify.annotations.Nullable;
 
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.commands.arguments.StringRepresentableArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.StringRepresentable;
@@ -98,16 +100,24 @@ public class Waterboard {
 		}
 
 		public static class LeverTypeArgumentType extends StringRepresentableArgument<LeverType> {
+			private static final LeverTypeArgumentType INSTANCE = new LeverTypeArgumentType();
+			private static final SerializableArgument.Type<LeverTypeArgumentType> TYPE = SerializableArgument.singletonType(INSTANCE);
+
 			private LeverTypeArgumentType() {
 				super(CODEC, LeverType::values);
 			}
 
-			public static LeverTypeArgumentType leverType() {
-				return new LeverTypeArgumentType();
+			public static ArgumentType<LeverType> leverType() {
+				return INSTANCE.toBrigadier();
 			}
 
 			public static <S> LeverType getLeverType(CommandContext<S> context, String name) {
 				return context.getArgument(name, LeverType.class);
+			}
+
+			@Override
+			public Type<? extends StringRepresentableArgument<LeverType>> type() {
+				return TYPE;
 			}
 		}
 	}

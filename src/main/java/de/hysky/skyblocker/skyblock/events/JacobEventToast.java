@@ -5,7 +5,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.CommonColors;
@@ -34,7 +34,7 @@ public class JacobEventToast extends EventToast {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, Font textRenderer, long startTime) {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, width(), height());
+		graphics.blitSprite(GuiPipeline.TEXTURED, TEXTURE, 0, 0, width(), height());
 
 		int y = (height() - getInnerContentsHeight()) / 2;
 		if (startTime < 3_000) {

@@ -6,13 +6,13 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.commands.arguments.coordinates.WorldCoordinate;
+import net.minecraft.commands.arguments.coordinates.WorldCoordinates;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
-public class LookingClientPosArgument implements ClientPosArgument {
+public class LookingClientPosArgument implements ClientCoordinates {
 	private final double x;
 	private final double y;
 	private final double z;
@@ -74,11 +74,11 @@ public class LookingClientPosArgument implements ClientPosArgument {
 				return new LookingClientPosArgument(d, e, f);
 			} else {
 				reader.setCursor(i);
-				throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(reader);
+				throw WorldCoordinates.ERROR_NOT_COMPLETE_3D.createWithContext(reader);
 			}
 		} else {
 			reader.setCursor(i);
-			throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(reader);
+			throw WorldCoordinates.ERROR_NOT_COMPLETE_3D.createWithContext(reader);
 		}
 	}
 
@@ -87,7 +87,7 @@ public class LookingClientPosArgument implements ClientPosArgument {
 			throw WorldCoordinate.ERROR_EXPECTED_DOUBLE.createWithContext(reader);
 		} else if (reader.peek() != '^') {
 			reader.setCursor(startingCursorPos);
-			throw Vec3Argument.ERROR_MIXED_TYPE.createWithContext(reader);
+			throw WorldCoordinates.ERROR_MIXED_TYPE.createWithContext(reader);
 		} else {
 			reader.skip();
 			return reader.canRead() && reader.peek() != ' ' ? reader.readDouble() : 0.0;

@@ -7,11 +7,13 @@ import java.util.function.BiConsumer;
 import io.github.moulberry.repo.data.NEUItem;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ScrollableLayout;
 import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.Updatable;
 import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
@@ -46,8 +48,8 @@ public class DyeSelectPopup extends AbstractPopupScreen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		extractPopupBackground(graphics, scrollableLayout.getX(), scrollableLayout.getY(), scrollableLayout.getWidth(), scrollableLayout.getHeight());
 	}
 
@@ -171,13 +173,13 @@ public class DyeSelectPopup extends AbstractPopupScreen {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected void extractContents(GuiGraphicsExtractor graphics) {
 			this.extractDefaultSprite(graphics);
 			graphics.item(dyeStack, this.getX() + TEXT_OFFSET, this.getY() + 1);
-			extractName(graphics, a);
+			extractName(graphics);
 		}
 
-		protected void extractName(GuiGraphicsExtractor graphics, float a) {
+		protected void extractName(GuiGraphicsExtractor graphics) {
 			graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE).acceptScrollingWithDefaultCenter(
 					getMessage(), getX() + TEXT_MARGIN + TEXT_OFFSET + 16,
 					getRight() - TEXT_MARGIN, getY() + TEXT_MARGIN, getBottom() - TEXT_MARGIN
@@ -185,7 +187,7 @@ public class DyeSelectPopup extends AbstractPopupScreen {
 		}
 	}
 
-	private static class AnimatedDyeColor extends StaticDyeButton {
+	private static class AnimatedDyeColor extends StaticDyeButton implements Updatable {
 		List<Component> animatedNames = new ArrayList<>();
 		int index = 0;
 		float lastChange = 0;
@@ -198,15 +200,14 @@ public class DyeSelectPopup extends AbstractPopupScreen {
 		}
 
 		@Override
-		protected void extractName(GuiGraphicsExtractor graphics, float a) {
-			lastChange += a;
+		public void update(DeltaTracker deltaTracker) {
+			lastChange += deltaTracker.getGameTimeDeltaTicks();
 			if (lastChange > 2) {
 				lastChange = 0;
 				index = Math.min(index + 1, animatedNames.size() - 1);
 				setMessage(animatedNames.get(index));
 				if (index == animatedNames.size() - 1) index = 0;
 			}
-			super.extractName(graphics, a);
 		}
 	}
 

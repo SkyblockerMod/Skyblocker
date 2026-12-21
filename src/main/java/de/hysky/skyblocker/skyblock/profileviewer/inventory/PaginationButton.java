@@ -1,10 +1,10 @@
 package de.hysky.skyblocker.skyblock.profileviewer.inventory;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -30,9 +30,9 @@ public class PaginationButton extends AbstractWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.getX(), this.getY(), 0, 0, 12, 17, 12, 17);
-		if (isMouseOver(mouseX, mouseY)) graphics.blit(RenderPipelines.GUI_TEXTURED, HIGHLIGHT, this.getX(), this.getY(), 0, 0, 12, 17, 12, 17);
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), 0, 0, 12, 17, 12, 17);
+		if (isMouseOver(graphics.mouseX(), graphics.mouseY())) graphics.blit(GuiPipeline.TEXTURED, HIGHLIGHT, this.getX(), this.getY(), 0, 0, 12, 17, 12, 17);
 	}
 
 	@Override

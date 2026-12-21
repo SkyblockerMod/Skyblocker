@@ -7,13 +7,13 @@ import java.util.function.Supplier;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -62,11 +62,11 @@ public class CyclingTextureWidget<T extends Enum<T> & Supplier<Identifier>> exte
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-		var button = BUTTON.get(this.active, this.isHoveredOrFocused());
-		context.blitSprite(RenderPipelines.GUI_TEXTURED, button, this.getX(),
+	protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+		var button = BUTTON.get(this.active, this.isHighlighted());
+		context.blitSprite(GuiPipeline.TEXTURED, button, this.getX(),
 				this.getY(), width, height);
-		context.blit(RenderPipelines.GUI_TEXTURED, getCurrent().get(),
+		context.blit(GuiPipeline.TEXTURED, getCurrent().get(),
 				this.getX(), this.getY(), 0, 0, width, height, width, height);
 
 		if (this.isHovered()) {

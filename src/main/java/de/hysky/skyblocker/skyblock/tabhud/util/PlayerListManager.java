@@ -281,7 +281,7 @@ public class PlayerListManager {
 		AtomicBoolean leadingSpaceFound = new AtomicBoolean(false);
 
 		// leading spaces
-		text.visit((style, asString) -> {
+		text.visitUnbounded((style, asString) -> {
 			String trimmed = asString;
 			if (!leadingSpaceFound.get()) {
 				trimmed = trimmed.stripLeading();
@@ -320,7 +320,7 @@ public class PlayerListManager {
 		ObjectObjectMutablePair<String, MutableComponent> toReturn = new ObjectObjectMutablePair<>("", Component.empty());
 		AtomicBoolean inInfo = new AtomicBoolean(false);
 		AtomicInteger colorOutput = new AtomicInteger(0xFFFF00);
-		text.visit((style, asString) -> {
+		text.visitUnbounded((style, asString) -> {
 			if (inInfo.get()) {
 				toReturn.right().append(Component.literal(asString).withStyle(style));
 			} else {

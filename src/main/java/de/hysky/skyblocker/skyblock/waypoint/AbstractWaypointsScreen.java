@@ -82,14 +82,14 @@ public abstract class AbstractWaypointsScreen<T extends Screen> extends Screen {
 		// Not using layout due to dynamic height.
 		islandWidget = addRenderableWidget(new DropdownWidget<>(minecraft, width - 160, 8, 150, height - 8, locations, this::islandChanged, island, _ -> {}));
 		islandWidget.setFormatter(location -> location == Location.UNKNOWN ? Component.literal("Everywhere").withColor(TextColor.YELLOW) : Component.literal(location.toString()));
-		addRenderableOnly(popupContainer);
+		this.skyblocker$addRenderableOnly(popupContainer);
 		repositionElements();
 	}
 
 	protected void setPopup(LayoutElement w, int x, int y) {
-		if (w == null) popupContainer.visible = false;
+		if (w == null) popupContainer.setVisible(false);
 		else {
-			popupContainer.visible = true;
+			popupContainer.setVisible(true);
 			popupContainer.setWidget(w);
 			popupContainer.setPosition(
 					Math.clamp(x, 0, width - popupContainer.getWidth()),
@@ -217,19 +217,19 @@ public abstract class AbstractWaypointsScreen<T extends Screen> extends Screen {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 			// Set the cursor to default to prevent widgets from below taking over the shape when they cannot be interacted with
 			if (this.isHovered()) {
-				context.requestCursor(CursorType.DEFAULT);
+				graphics.requestCursor(CursorType.DEFAULT);
 			}
 
-			context.fill(getX(), getY(), getRight(), getBottom(), ARGB.color(0.6f, 0));
-			GuiHelper.border(context, getX(), getY(), getWidth(), getHeight(), CommonColors.WHITE);
+			graphics.fill(getX(), getY(), getRight(), getBottom(), ARGB.color(0.6f, 0));
+			GuiHelper.border(graphics, getX(), getY(), getWidth(), getHeight(), CommonColors.WHITE);
 			for (AbstractWidget child : children) {
-				child.extractRenderState(context, mouseX, mouseY, deltaTicks);
+				child.extractRenderState(graphics);
 			}
 			if (!isFocused() &&
-					(mouseX <= getX() - 50 || mouseX >= getRight() + 50 || mouseY <= getY() - 50 || mouseY >= getBottom() + 50)) visible = false;
+					(graphics.mouseX() <= getX() - 50 || graphics.mouseX() >= getRight() + 50 || graphics.mouseY() <= getY() - 50 || graphics.mouseY() >= getBottom() + 50)) visible = false;
 		}
 
 		@Override

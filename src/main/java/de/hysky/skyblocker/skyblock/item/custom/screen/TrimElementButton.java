@@ -65,7 +65,7 @@ public abstract sealed class TrimElementButton extends AbstractButton permits Tr
 	}
 
 	@Override
-	public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractContents(GuiGraphicsExtractor graphics) {
 		this.extractDefaultSprite(graphics);
 		extract(graphics);
 	}

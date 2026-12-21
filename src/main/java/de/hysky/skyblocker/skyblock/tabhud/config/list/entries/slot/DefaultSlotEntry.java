@@ -43,11 +43,11 @@ public class DefaultSlotEntry extends WidgetsListSlotEntry {
 	}
 
 	@Override
-	public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+	public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 		extractIconAndText(graphics, this.getY(), this.getX(), this.getHeight());
 		rightClick.setPosition(this.getX() + this.getWidth() - 40, this.getY() + (this.getHeight() - 12) / 2);
-		rightClick.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
+		rightClick.extractRenderState(graphics);
 		leftClick.setPosition(this.getX() + this.getWidth() - 80, this.getY() + (this.getHeight() - 12) / 2);
-		leftClick.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
+		leftClick.extractRenderState(graphics);
 	}
 }

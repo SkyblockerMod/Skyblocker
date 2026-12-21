@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
@@ -51,7 +51,7 @@ public final class ChaptersAutocomplete {
 				.requires(_ -> Utils.isOnSkyblock())
 				.executes(CommandUtils.noOp)
 				.then(argument("island", StringArgumentType.string())
-						.suggests((_, builder) -> SharedSuggestionProvider.suggest(locations, builder))
+						.suggests((_, builder) -> SuggestionContext.suggest(locations, builder))
 						.executes(CommandUtils.noOp)
 				).build();
 	}

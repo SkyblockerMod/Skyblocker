@@ -21,6 +21,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.server.ServerPackManager;
 import net.minecraft.client.resources.server.ServerPackManager.ServerPackData;
@@ -33,7 +34,6 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -41,10 +41,10 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
-import de.hysky.skyblocker.mixins.accessors.AbstractContainerScreenAccessor;
 import de.hysky.skyblocker.mixins.accessors.HudAccessor;
 import de.hysky.skyblocker.skyblock.events.EventNotifications;
 import de.hysky.skyblocker.utils.Constants;
+import de.hysky.skyblocker.utils.ContainerUtils;
 import de.hysky.skyblocker.utils.ItemUtils;
 import de.hysky.skyblocker.utils.RegistryUtils;
 import de.hysky.skyblocker.utils.networth.NetworthCalculator;
@@ -119,12 +119,12 @@ public class Debug {
 		ScreenEvents.BEFORE_INIT.register((client, screen, _, _) -> {
 			if (!(screen instanceof AbstractContainerScreen<?> handledScreen)) return;
 			ScreenKeyboardEvents.afterKeyPress(screen).register((_, keyInput) -> {
-				Slot focusedSlot = ((AbstractContainerScreenAccessor) handledScreen).getFocusedSlot();
-				if (dumpHoveredItemKey.matches(keyInput) && client.player != null && focusedSlot != null && focusedSlot.hasItem()) {
+				SlotWidget focusedSlot = ContainerUtils.getHighlightedSlot(handledScreen);
+				if (dumpHoveredItemKey.matches(keyInput) && client.player != null && focusedSlot != null && focusedSlot.slot().hasItem()) {
 					if (!keyInput.hasShiftDown()) {
-						client.player.sendSystemMessage(Constants.PREFIX.get().append("Hovered Item: ").append(SkyblockerConfigManager.get().debug.dumpFormat.format(focusedSlot.getItem())));
+						client.player.sendSystemMessage(Constants.PREFIX.get().append("Hovered Item: ").append(SkyblockerConfigManager.get().debug.dumpFormat.format(focusedSlot.slot().getItem())));
 					} else {
-						client.player.sendSystemMessage(Constants.PREFIX.get().append("Held Item NW Calcs: ").append(Component.literal(SkyblockerMod.GSON_COMPACT.toJson(Calculation.LIST_CODEC.encodeStart(JsonOps.INSTANCE, NetworthCalculator.getItemNetworth(focusedSlot.getItem()).calculations()).getOrThrow()))));
+						client.player.sendSystemMessage(Constants.PREFIX.get().append("Held Item NW Calcs: ").append(Component.literal(SkyblockerMod.GSON_COMPACT.toJson(Calculation.LIST_CODEC.encodeStart(JsonOps.INSTANCE, NetworthCalculator.getItemNetworth(focusedSlot.slot().getItem()).calculations()).getOrThrow()))));
 					}
 				}
 			});

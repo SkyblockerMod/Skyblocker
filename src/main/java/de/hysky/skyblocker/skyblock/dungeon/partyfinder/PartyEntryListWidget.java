@@ -93,14 +93,14 @@ public class PartyEntryListWidget extends ContainerObjectSelectionList<PartyEntr
 	}
 
 	@Override
-	public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		//context.drawGuiTexture(BACKGROUND_TEXTURE, x, top-8, getRowWidth()+16+6, bottom-top+16);
 
 		if (children().isEmpty()) {
 			Component string = Component.translatable("skyblocker.partyFinder.loadingError");
 			Font textRenderer = Minecraft.getInstance().font;
 			graphics.textWithWordWrap(textRenderer, string, getRowLeft(), getY() + 10, getRowWidth(), CommonColors.WHITE, false);
-		} else super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+		} else super.extractWidgetRenderState(graphics);
 	}
 
 	@Override

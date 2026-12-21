@@ -1,12 +1,9 @@
 package de.hysky.skyblocker.skyblock.item;
 
-import java.util.Arrays;
-
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.inventory.Slot;
 
 import de.hysky.skyblocker.utils.Area;
 import de.hysky.skyblocker.utils.Utils;
@@ -32,7 +29,7 @@ public class SkyblockCraftingTableScreenHandler extends ChestMenu {
 		mirrorverse = Utils.getArea() == Area.TheRift.MIRRORVERSE;
 		int[] activeSlots = mirrorverse ? riftNormalSlots : normalSlots;
 
-		for (int i = 0; i < rows * 9; i++) {
+		/*for (int i = 0; i < rows * 9; i++) {
 			Slot originalSlot = slots.get(i);
 			if (Arrays.binarySearch(activeSlots, i) >= 0) {
 				int[] coords = getCoords(i);
@@ -51,7 +48,7 @@ public class SkyblockCraftingTableScreenHandler extends ChestMenu {
 			Slot slot = new Slot(originalSlot.container, originalSlot.getContainerSlot(), originalSlot.x, originalSlot.y - yOffset);
 			slot.index = i;
 			slots.set(i, slot);
-		}
+		}*/
 	}
 
 	public SkyblockCraftingTableScreenHandler(ChestMenu handler, Inventory playerInventory) {
@@ -76,7 +73,7 @@ public class SkyblockCraftingTableScreenHandler extends ChestMenu {
 		}
 	}
 
-	public static class DisabledSlot extends Slot {
+	/*public static class DisabledSlot extends Slot {
 
 		public DisabledSlot(Container inventory, int index, int x, int y) {
 			super(inventory, index, x, y);
@@ -86,5 +83,5 @@ public class SkyblockCraftingTableScreenHandler extends ChestMenu {
 		public boolean isActive() {
 			return false;
 		}
-	}
+	}*/
 }

@@ -14,6 +14,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -24,7 +25,6 @@ import net.minecraft.client.gui.screens.recipebook.RecipeBookPage;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -197,23 +197,23 @@ public class MuseumManager extends AbstractWidget implements HoveredItemStackPro
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		// Render the background texture for the widget
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE, getX(), getY(), getWidth(), getHeight());
-		searchField.extractRenderState(graphics, mouseX, mouseY, a);
+		graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND_TEXTURE, getX(), getY(), getWidth(), getHeight());
+		searchField.extractRenderState(graphics);
 
 		if (this.sortButton.active) {
 			int iconX = this.sortButton.getX() + (this.sortButton.getWidth() - 16) / 2;
 			int iconY = this.sortButton.getY() + (this.sortButton.getHeight() - 16) / 2;
 			ItemStack stack = ITEM_SORTER.getCurrentSortingItem();
-			sortButton.extractRenderState(graphics, mouseX, mouseY, a);
+			sortButton.extractRenderState(graphics);
 			graphics.fakeItem(stack, iconX, iconY);
 		}
 
 		if (this.filterButton.active) {
 			int iconX = this.filterButton.getX() + (this.filterButton.getWidth() - 16) / 2;
 			int iconY = this.filterButton.getY() + (this.filterButton.getHeight() - 16) / 2;
-			filterButton.extractRenderState(graphics, mouseX, mouseY, a);
+			filterButton.extractRenderState(graphics);
 			graphics.fakeItem(Ico.HOPPER.getStackOrThrow(), iconX, iconY);
 		}
 
@@ -229,16 +229,16 @@ public class MuseumManager extends AbstractWidget implements HoveredItemStackPro
 			// Render donation buttons
 			this.hoveredDonationButton = null;
 			for (DonationButton resultButton : donationButtons) {
-				resultButton.extractRenderState(graphics, mouseX, mouseY, a);
+				resultButton.extractRenderState(graphics);
 
-				if (resultButton.visible && resultButton.isHovered()) this.hoveredDonationButton = resultButton;
+				if (resultButton.isVisible() && resultButton.isHovered()) this.hoveredDonationButton = resultButton;
 			}
 
 			// Render the page flip buttons
-			if (this.prevPageButton.active) this.prevPageButton.extractRenderState(graphics, mouseX, mouseY, a);
-			if (this.nextPageButton.active) this.nextPageButton.extractRenderState(graphics, mouseX, mouseY, a);
+			if (this.prevPageButton.active) this.prevPageButton.extractRenderState(graphics);
+			if (this.nextPageButton.active) this.nextPageButton.extractRenderState(graphics);
 
-			extractTooltip(graphics, mouseX, mouseY);
+			extractTooltip(graphics, graphics.mouseX(), graphics.mouseY());
 		} else {
 			graphics.centeredText(TEXT_RENDERER, "Loading...", getX() + (BACKGROUND_WIDTH / 2), getY() + (BACKGROUND_HEIGHT / 2), CommonColors.WHITE);
 		}

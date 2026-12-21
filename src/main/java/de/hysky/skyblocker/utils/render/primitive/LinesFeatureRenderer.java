@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
 import net.minecraft.client.renderer.feature.FeatureRendererType;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
@@ -27,7 +26,7 @@ public class LinesFeatureRenderer extends PrimitiveFeatureRenderer<LinesFeatureR
 
 			for (LinesRenderState state : submit.states()) {
 				Vec3[] points = state.points();
-				VertexConsumer builder = this.getVertexBuilder(submit.throughWalls() ? SkyblockerRenderPipelines.LINES_THROUGH_WALLS : RenderPipelines.LINES, RenderPipelines.OIT_LINES_TRANSLUCENT);
+				VertexConsumer builder = this.getVertexBuilder(SkyblockerRenderPipelines.LINES);
 
 				for (int i = 0; i < points.length; i++) {
 					Vec3 nextPoint = points[i + 1 == points.length ? i - 1 : i + 1];
@@ -48,7 +47,7 @@ public class LinesFeatureRenderer extends PrimitiveFeatureRenderer<LinesFeatureR
 		}
 	}
 
-	public record Submit(List<LinesRenderState> states, CameraRenderState camera, boolean throughWalls) implements SubmitNode {
+	public record Submit(List<LinesRenderState> states, CameraRenderState camera) implements SubmitNode {
 		@Override
 		public FeatureRendererType<? extends SubmitNode> featureType() {
 			return TYPE;

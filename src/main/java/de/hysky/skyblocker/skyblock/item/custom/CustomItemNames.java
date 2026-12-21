@@ -33,7 +33,7 @@ public class CustomItemNames {
 				.then(ClientCommands.literal("custom")
 						.then(ClientCommands.literal("renameItem")
 								.executes(context -> openScreen(context.getSource()))
-								.then(ClientCommands.argument("textComponent", ComponentArgument.textComponent(registryAccess))
+								.then(ClientCommands.argument("textComponent", ComponentArgument.textComponent())
 										.executes(context -> renameItem(context.getSource(), context.getArgument("textComponent", Component.class))))
 								// greedy string will only consume the arg if the text component parsing fails.
 								.then(ClientCommands.argument("basicText", StringArgumentType.greedyString())

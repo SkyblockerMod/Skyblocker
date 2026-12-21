@@ -12,12 +12,12 @@ public class PlaceholderWidget extends HudWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor context, float delta) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
 		w = h = 0;
 	}
 
 	@Override
-	public void extractWidgetRenderStateForConfig(GuiGraphicsExtractor context, float delta) {
+	public void extractWidgetRenderStateForConfig(GuiGraphicsExtractor context) {
 		Font textRenderer = Minecraft.getInstance().font;
 		h = 15;
 		w = textRenderer.width(getInformation().displayName()) + 10;

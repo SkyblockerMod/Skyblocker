@@ -4,8 +4,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.GuiRenderer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonColors;
@@ -26,8 +26,8 @@ public final class DungeonRunsWidget extends BasicInfoBoxWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		super.extractWidgetRenderState(graphics);
 
 		Font font = Minecraft.getInstance().font;
 		ProfileMember member = this.info.member();
@@ -39,7 +39,7 @@ public final class DungeonRunsWidget extends BasicInfoBoxWidget {
 		// Icon
 		int iconSize = GuiRenderer.DEFAULT_ITEM_SIZE;
 		int iconAreaSize = this.getHeight() - (INFO_OFFSET * 2);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, RUNNING_MAN, x, y + (iconAreaSize - iconSize) / 2, iconSize, iconSize);
+		graphics.blitSprite(GuiPipeline.TEXTURED, RUNNING_MAN, x, y + (iconAreaSize - iconSize) / 2, iconSize, iconSize);
 		x += GuiRenderer.DEFAULT_ITEM_SIZE + 2;
 
 		Component normalRunsText = Component.empty()

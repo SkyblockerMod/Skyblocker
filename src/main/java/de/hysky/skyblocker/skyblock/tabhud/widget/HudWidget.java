@@ -34,21 +34,21 @@ public abstract class HudWidget implements LayoutElement {
 	}
 
 
-	protected abstract void extractWidgetRenderState(GuiGraphicsExtractor graphics, float delta);
+	protected abstract void extractWidgetRenderState(GuiGraphicsExtractor graphics);
 
-	protected abstract void extractWidgetRenderStateForConfig(GuiGraphicsExtractor graphics, float delta);
+	protected abstract void extractWidgetRenderStateForConfig(GuiGraphicsExtractor graphics);
 
-	public final void extractRenderState(GuiGraphicsExtractor graphics, float delta) {
+	public final void extractRenderState(GuiGraphicsExtractor graphics) {
 		graphics.pose().pushMatrix();
 		graphics.pose().scale(scale);
-		extractWidgetRenderState(graphics, delta);
+		extractWidgetRenderState(graphics);
 		graphics.pose().popMatrix();
 	}
 
-	public final void extractRenderStateForConfig(GuiGraphicsExtractor graphics, float delta) {
+	public final void extractRenderStateForConfig(GuiGraphicsExtractor graphics) {
 		graphics.pose().pushMatrix();
 		graphics.pose().scale(scale);
-		extractWidgetRenderStateForConfig(graphics, delta);
+		extractWidgetRenderStateForConfig(graphics);
 		graphics.pose().popMatrix();
 	}
 

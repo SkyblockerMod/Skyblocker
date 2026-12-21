@@ -20,7 +20,7 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.world.item.component.ResolvableProfile;
 
 import de.hysky.skyblocker.SkyblockerMod;
@@ -50,7 +50,7 @@ public class ProfileViewer {
 			LiteralArgumentBuilder<FabricClientCommandSource> pvCommandBuilder = ClientCommands.literal("pv2")
 					.executes(Scheduler.queueOpenScreenFactoryCommand(context -> openProfileViewer(context.getSource(), context.getSource().getClient().getUser().getName())))
 					.then(ClientCommands.argument("name", StringArgumentType.string())
-							.suggests((context, builder) -> SharedSuggestionProvider.suggest(getPlayerSuggestions(context.getSource()), builder))
+							.suggests((context, builder) -> SuggestionContext.suggest(getPlayerSuggestions(context.getSource()), builder))
 							.executes(Scheduler.queueOpenScreenFactoryCommand(context -> openProfileViewer(context.getSource(), StringArgumentType.getString(context, "name")))));
 			dispatcher.register(pvCommandBuilder);
 		});
@@ -58,7 +58,7 @@ public class ProfileViewer {
 
 	/// Ensures that "dummy" players aren't included in command suggestions
 	private static String[] getPlayerSuggestions(FabricClientCommandSource source) {
-		return source.getOnlinePlayerNames().stream()
+		return source.onlinePlayerNames().stream()
 				.filter(playerName -> playerName.matches("[A-Za-z0-9_]+"))
 				.toArray(String[]::new);
 	}

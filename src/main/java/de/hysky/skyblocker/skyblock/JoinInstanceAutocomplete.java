@@ -13,7 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
@@ -60,7 +60,7 @@ public class JoinInstanceAutocomplete {
 				.requires(_ -> Utils.isOnSkyblock())
 				.executes(CommandUtils.noOp)
 				.then(argument("instance", StringArgumentType.word())
-						.suggests((_, builder) -> SharedSuggestionProvider.suggest(
+						.suggests((_, builder) -> SuggestionContext.suggest(
 								instanceMap.keySet().stream().filter(filter).sorted(),
 								builder))
 						.executes(CommandUtils.noOp))

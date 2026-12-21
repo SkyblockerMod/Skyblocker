@@ -6,8 +6,8 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
@@ -47,10 +47,10 @@ public class CompactorPreviewTooltipComponent implements ClientTooltipComponent 
 	@Override
 	public void extractImage(Font textRenderer, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
 		// Draw the background with `dimensions.leftInt()` rows and `columns` columns with some texture math
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, columns * 18 + 7, dimensions.leftInt() * 18 + 17, 256, 256);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + columns * 18 + 7, y, 169, 0, 7, dimensions.leftInt() * 18 + 17, 256, 256);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y + dimensions.leftInt() * 18 + 17, 0, 215, columns * 18 + 7, 7, 256, 256);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + columns * 18 + 7, y + dimensions.leftInt() * 18 + 17, 169, 215, 7, 7, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, columns * 18 + 7, dimensions.leftInt() * 18 + 17, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + columns * 18 + 7, y, 169, 0, 7, dimensions.leftInt() * 18 + 17, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y + dimensions.leftInt() * 18 + 17, 0, 215, columns * 18 + 7, 7, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + columns * 18 + 7, y + dimensions.leftInt() * 18 + 17, 169, 215, 7, 7, 256, 256);
 
 		//Draw name - I don't think it needs to be translatable
 		graphics.text(textRenderer, "Contents", x + 8, y + 6, 0xFF404040, false);
@@ -61,7 +61,7 @@ public class CompactorPreviewTooltipComponent implements ClientTooltipComponent 
 
 			// Draw a disabled slot to fill the left slot if there is only one column
 			if (dimensions.rightInt() == 1) {
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, DISABLED_SLOT, itemX - 1, itemY - 1, 18, 18);
+				graphics.blitSprite(GuiPipeline.TEXTURED, DISABLED_SLOT, itemX - 1, itemY - 1, 18, 18);
 				itemX += 18;
 			}
 			FlexibleItemStack flexible = entry.right();
@@ -73,7 +73,7 @@ public class CompactorPreviewTooltipComponent implements ClientTooltipComponent 
 			// Draw a disabled slot to fill the right slot if there is only one column
 			if (dimensions.rightInt() == 1) {
 				itemX += 18;
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, DISABLED_SLOT, itemX - 1, itemY - 1, 18, 18);
+				graphics.blitSprite(GuiPipeline.TEXTURED, DISABLED_SLOT, itemX - 1, itemY - 1, 18, 18);
 			}
 		}
 	}

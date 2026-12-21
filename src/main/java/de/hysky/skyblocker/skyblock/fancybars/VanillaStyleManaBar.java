@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 
@@ -57,18 +57,18 @@ public class VanillaStyleManaBar {
 	public static void init() {
 		Function<HudElement, HudElement> hideIfVanillaStyleManaBarEnabled = hudElement -> {
 			if (isEnabled())
-				return (_, _) -> {};
+				return _ -> {};
 			return hudElement;
 		};
 
 		HudElementRegistry.replaceElement(VanillaHudElements.FOOD_BAR, hideIfVanillaStyleManaBarEnabled);
 		HudElementRegistry.replaceElement(VanillaHudElements.MOUNT_HEALTH, hideIfVanillaStyleManaBarEnabled);
 
-		HudElementRegistry.attachElementBefore(VanillaHudElements.FOOD_BAR, MANABAR_FOOD_HUD_ID, (context, _) -> {
-			if (isEnabled()) extractRenderState(context);
+		HudElementRegistry.attachElementBefore(VanillaHudElements.FOOD_BAR, MANABAR_FOOD_HUD_ID, graphics -> {
+			if (isEnabled()) extractRenderState(graphics);
 		});
-		HudElementRegistry.attachElementBefore(VanillaHudElements.MOUNT_HEALTH, MANABAR_MOUNT_HUD_ID, (context, _) -> {
-			if (isEnabled()) extractRenderState(context);
+		HudElementRegistry.attachElementBefore(VanillaHudElements.MOUNT_HEALTH, MANABAR_MOUNT_HUD_ID, graphics -> {
+			if (isEnabled()) extractRenderState(graphics);
 		});
 	}
 
@@ -92,7 +92,7 @@ public class VanillaStyleManaBar {
 			case OVERFLOW_DARK -> !isHalf ? (isBlinking ? OVERFLOW_DARK_FULL_BLINK_TEXTURE : OVERFLOW_DARK_FULL_TEXTURE) : (isBlinking ? OVERFLOW_DARK_HALF_BLINK_TEXTURE : OVERFLOW_DARK_HALF_TEXTURE);
 		};
 
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, right - column * 8 - 9, top - row * 10, 9, 9);
+		graphics.blitSprite(GuiPipeline.TEXTURED, texture, right - column * 8 - 9, top - row * 10, 9, 9);
 	}
 
 	public static boolean extractRenderState(GuiGraphicsExtractor graphics) {

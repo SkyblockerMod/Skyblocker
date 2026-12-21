@@ -23,7 +23,7 @@ class ToggleButtonWidget extends AbstractButton {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		Minecraft minecraftClient = Minecraft.getInstance();
 		int y = getY() - 1;
 		int y2 = y + getHeight();

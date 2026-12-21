@@ -18,7 +18,7 @@ public class StorageOverlayScreenHandler extends ChestMenu {
 		shiftInventory(height - yOffset - 113);
 
 		// disable all slots on main "Storage" page
-		if (!isBackpack) {
+		/*if (!isBackpack) {
 			for (int i = 0; i < rows * 9; i++) {
 				Slot slot = slots.get(i);
 				slots.set(i, new InactiveSlot(slot.container, slot.getContainerSlot(), slot.x, slot.y));
@@ -34,11 +34,11 @@ public class StorageOverlayScreenHandler extends ChestMenu {
 			//disable slots when not in menu and set to of screen until moved
 			updateBackpackSlots(height);
 
-		}
+		}*/
 	}
 
 	public void shiftInventory(int shift) {
-
+/*
 		// Shift inventory slots to line up with storage overlay
 		for (int i = rows * 9; i < slots.size(); i++) {
 			Slot originalSlot = slots.get(i);
@@ -46,11 +46,11 @@ public class StorageOverlayScreenHandler extends ChestMenu {
 			slot.index = i;
 			slots.set(i, slot);
 
-		}
+		}*/
 	}
 
 	public void updateBackpackSlots(int height) {
-
+/*
 		for (int i = 9; i < rows * 9; ++i) {
 			Slot originalSlot = slots.get(i);
 			Slot slot = new Slot(originalSlot.container, originalSlot.getContainerSlot(), 0, -20) {
@@ -66,7 +66,7 @@ public class StorageOverlayScreenHandler extends ChestMenu {
 			};
 			slot.index = i;
 			slots.set(i, slot);
-		}
+		}*/
 	}
 
 	public StorageOverlayScreenHandler(ChestMenu handler, boolean isBackpack, int height, Inventory playerInventory) {
@@ -92,7 +92,7 @@ public class StorageOverlayScreenHandler extends ChestMenu {
 		}
 	}
 
-	private static class InactiveSlot extends Slot {
+	/*private static class InactiveSlot extends Slot {
 
 		InactiveSlot(Container container, int slot, int x, int y) {
 			super(container, slot, x, y);
@@ -102,5 +102,5 @@ public class StorageOverlayScreenHandler extends ChestMenu {
 		public boolean isActive() {
 			return false;
 		}
-	}
+	}*/
 }

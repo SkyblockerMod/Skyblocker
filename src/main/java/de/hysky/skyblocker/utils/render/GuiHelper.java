@@ -17,11 +17,11 @@ import org.joml.Vector2f;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
@@ -52,7 +52,7 @@ public class GuiHelper {
 	private static int blitIndexForFrame = -1;
 
 	public static void nineSliceColored(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int width, int height, int argb) {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, x, y, width, height, argb);
+		graphics.blitSprite(GuiPipeline.TEXTURED, texture, x, y, width, height, argb);
 	}
 
 	public static void nineSliceColored(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int width, int height, Color color) {
@@ -60,7 +60,7 @@ public class GuiHelper {
 	}
 
 	public static void horizontalGradient(GuiGraphicsExtractor graphics, float startX, float startY, float endX, float endY, int colorStart, int colorEnd) {
-		graphics.guiRenderState.addGuiElement(new GuiHorizontalGradientRenderState(RenderPipelines.GUI, TextureSetup.noTexture(), new Matrix3x2f(graphics.pose()), (int) startX, (int) startY, (int) endX, (int) endY, colorStart, colorEnd, graphics.scissorStack.peek()));
+		graphics.guiRenderState.addGuiElement(new GuiHorizontalGradientRenderState(GuiPipeline.DEFAULT, TextureSetup.noTexture(), new Matrix3x2f(graphics.pose()), (int) startX, (int) startY, (int) endX, (int) endY, colorStart, colorEnd, graphics.scissorStack.peek()));
 	}
 
 	public static void border(GuiGraphicsExtractor context, int x, int y, int width, int height, int color) {
@@ -78,7 +78,7 @@ public class GuiHelper {
 	 * @param color    color of shape
 	 */
 	public static void customShape(GuiGraphicsExtractor graphics, List<Vector2f> vertices, int color) {
-		graphics.guiRenderState.addGuiElement(new GuiCustomShapeRenderState(RenderPipelines.GUI, TextureSetup.noTexture(), new Matrix3x2f(graphics.pose()), vertices, color, graphics.scissorStack.peek()));
+		graphics.guiRenderState.addGuiElement(new GuiCustomShapeRenderState(GuiPipeline.DEFAULT, TextureSetup.noTexture(), new Matrix3x2f(graphics.pose()), vertices, color, graphics.scissorStack.peek()));
 	}
 
 	/**
@@ -135,7 +135,7 @@ public class GuiHelper {
 		// Pass the radius through the vertex colour - least painful way to do this
 		int vertexColour = ARGB.color(radius, 255, 255);
 
-		((GuiGraphicsExtractorInvoker) graphics).invokeInnerFill(SkyblockerRenderPipelines.BLURRED_RECTANGLE, TextureSetup.singleTexture(blitTextureView, sampler), x0, y0, x1, y1, vertexColour, null);
+		((GuiGraphicsExtractorInvoker) graphics).invokeInnerFill(SkyblockerGuiPipelines.BLURRED_RECTANGLE, TextureSetup.singleTexture(blitTextureView, sampler), x0, y0, x1, y1, vertexColour, null);
 	}
 
 	public static void onWindowResize() {
@@ -162,6 +162,7 @@ public class GuiHelper {
 	// 1.21.10 Port: Temp fix for this?
 	// 1.21.11 Port: "nothing is more permanent than a temporary solution"
 	// 26.1 Port: still holds true!
+	// 26.4 Port: one year strong!
 	public static boolean hasShiftDown() {
 		return Minecraft.getInstance().hasShiftDown();
 	}

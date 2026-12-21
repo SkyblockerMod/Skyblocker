@@ -86,13 +86,13 @@ public class WidgetsConfigurationScreen extends Screen {
 	@SuppressWarnings("DataFlowIssue")
 	private final PositionedWidget screenWidget = new PositionedWidget(new HudWidget(new HudWidget.Information(null, null)) {
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, float delta) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 			w = getScreenWidth();
 			h = getScreenHeight();
 		}
 
 		@Override
-		protected void extractWidgetRenderStateForConfig(GuiGraphicsExtractor graphics, float delta) {
+		protected void extractWidgetRenderStateForConfig(GuiGraphicsExtractor graphics) {
 			w = getScreenWidth();
 			h = getScreenHeight();
 		}
@@ -177,12 +177,12 @@ public class WidgetsConfigurationScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-		super.extractBackground(context, mouseX, mouseY, deltaTicks);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		Component text = Component.translatable("skyblocker.config.hud.screen.rightClick");
 		int textWidth = font.width(text);
 		// FIXME transparency and shadow
-		context.text(font, text, (width - textWidth) / 2, (height - font.lineHeight) / 2, 0xFFFFFFFF);
+		graphics.text(font, text, (width - textWidth) / 2, (height - font.lineHeight) / 2, 0xFFFFFFFF);
 	}
 
 	@Override
@@ -196,17 +196,17 @@ public class WidgetsConfigurationScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-		super.extractRenderState(context, mouseX, mouseY, deltaTicks);
-		Matrix3x2fStack matrices = context.pose();
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		Matrix3x2fStack matrices = graphics.pose();
 		float scale = TabHud.getScaleFactor();
 		matrices.pushMatrix();
 		matrices.scale(scale);
-		layer.builder().extractRenderStates(context, getScreenWidth(), getScreenHeight(), true);
+		layer.builder().extractRenderStates(graphics, getScreenWidth(), getScreenHeight(), true);
 		matrices.popMatrix();
 		hoveredWidget = null;
-		double scaledMouseX = mouseX / scale;
-		double scaledMouseY = mouseY / scale;
+		double scaledMouseX = graphics.mouseX() / scale;
+		double scaledMouseY = graphics.mouseY() / scale;
 		for (PositionedWidget hudWidget : layer.builder().getRendered()) {
 			if (hudWidget.widget.isMouseOver(scaledMouseX, scaledMouseY)) {
 				hoveredWidget = hudWidget;
@@ -215,32 +215,32 @@ public class WidgetsConfigurationScreen extends Screen {
 		}
 
 		Matrix3x2f scaleMatrix = new Matrix3x2f().scale(scale);
-		if (hoveredWidget != null && getChildAt(mouseX, mouseY).isEmpty()) {
+		if (hoveredWidget != null && getChildAt(graphics.mouseX(), graphics.mouseY()).isEmpty()) {
 			ScreenRectangle rect = hoveredWidget.widget.getRectangle().transformAxisAligned(scaleMatrix);
-			GuiHelper.border(context, rect.left() - 1, rect.top() - 1, rect.width() + 2, rect.height() + 2, CommonColors.YELLOW);
+			GuiHelper.border(graphics, rect.left() - 1, rect.top() - 1, rect.width() + 2, rect.height() + 2, CommonColors.YELLOW);
 		}
 		if (selectedWidget != null) {
 			ScreenRectangle rect = selectedWidget.widget.getRectangle().transformAxisAligned(scaleMatrix);
-			GuiHelper.border(context, rect.left() - 1, rect.top() - 1, rect.width() + 2, rect.height() + 2, CommonColors.GREEN);
+			GuiHelper.border(graphics, rect.left() - 1, rect.top() - 1, rect.width() + 2, rect.height() + 2, CommonColors.GREEN);
 		}
-		topBarWidget.visible = selectedWidget == null || selectedWidget.widget.getY() >= 16;
+		topBarWidget.setVisible(selectedWidget == null || selectedWidget.widget.getY() >= 16);
 
-		sidePanelWidget.extractRenderState(context, mouseX, mouseY, deltaTicks);
+		sidePanelWidget.extractRenderState(graphics);
 		// Render on top of everything
-		topBarWidget.extractRenderState(context, mouseX, mouseY, deltaTicks);
-		addWidgetWidget.extractRenderState(context, mouseX, mouseY, deltaTicks);
+		topBarWidget.extractRenderState(graphics);
+		addWidgetWidget.extractRenderState(graphics);
 
 		if (currentLocation != Utils.getLocation()) {
-			context.centeredText(font, Component.translatable("skyblocker.config.hud.screen.locationWarning[0]"), width / 2, height - 30, 0xFFFFFFFF);
-			context.centeredText(font, Component.translatable("skyblocker.config.hud.screen.locationWarning[1]"), width / 2, height - 20, 0xFFFFFFFF);
+			graphics.centeredText(font, Component.translatable("skyblocker.config.hud.screen.locationWarning[0]"), width / 2, height - 30, 0xFFFFFFFF);
+			graphics.centeredText(font, Component.translatable("skyblocker.config.hud.screen.locationWarning[1]"), width / 2, height - 20, 0xFFFFFFFF);
 		}
 		if (selectWidgetPrompt != null) {
-			context.setTooltipForNextFrame(selectWidgetPrompt.tooltip(), mouseX, mouseY);
+			graphics.setTooltipForNextFrame(selectWidgetPrompt.tooltip(), graphics.mouseX(), graphics.mouseY());
 		}
 
 		// Hack to make the screen widget cover the entire screen.
 		screenWidget.widget.setPosition(0, 0);
-		screenWidget.widget.extractRenderState(context, deltaTicks);
+		screenWidget.widget.extractRenderState(graphics);
 	}
 
 	@Override

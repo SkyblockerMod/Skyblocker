@@ -50,12 +50,12 @@ public class CollectionsPage implements ProfileViewerPage {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, int rootX, int rootY) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int rootX, int rootY) {
 		int startingY = rootY + (TOTAL_HEIGHT - collectionSelectButtons.size() * 21) / 2;
 		for (int i = 0; i < collectionSelectButtons.size(); i++) {
 			collectionSelectButtons.get(i).setX(rootX);
 			collectionSelectButtons.get(i).setY(startingY + i * 21);
-			collectionSelectButtons.get(i).extractRenderState(graphics, mouseX, mouseY, a);
+			collectionSelectButtons.get(i).extractRenderState(graphics);
 		}
 
 		if (collections[activePage] == null) {
@@ -64,7 +64,7 @@ public class CollectionsPage implements ProfileViewerPage {
 		}
 
 		collections[activePage].markWidgetsAsVisible();
-		collections[activePage].extractRenderState(graphics, mouseX, mouseY, a, rootX + 35, rootY + 6);
+		collections[activePage].extractRenderState(graphics, rootX + 35, rootY + 6);
 	}
 
 	public void onNavButtonClick(SubPageSelectButton selectButton) {
@@ -88,7 +88,7 @@ public class CollectionsPage implements ProfileViewerPage {
 	@Override
 	public void markWidgetsAsVisible() {
 		for (SubPageSelectButton button : collectionSelectButtons) {
-			button.visible = true;
+			button.setVisible(true);
 			button.active = true;
 		}
 	}
@@ -96,7 +96,7 @@ public class CollectionsPage implements ProfileViewerPage {
 	@Override
 	public void markWidgetsAsInvisible() {
 		for (SubPageSelectButton button : collectionSelectButtons) {
-			button.visible = false;
+			button.setVisible(false);
 			button.active = false;
 		}
 	}

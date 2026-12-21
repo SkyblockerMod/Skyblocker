@@ -9,10 +9,10 @@ import org.joml.Matrix3x2fStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -38,15 +38,15 @@ public class RarityWidget extends AbstractWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		Matrix3x2fStack matrices = graphics.pose();
 		matrices.pushMatrix();
 		matrices.translate(getX(), getY());
-		boolean onLeftArrow = isOnLeftArrow(mouseX);
-		boolean onRightArrow = isOnRightArrow(mouseX);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, 6, 0, 36, 11);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, onLeftArrow ? LEFT_HOVER_TEXTURE : LEFT_TEXTURE, 0, 0, 6, 11);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, onRightArrow ? RIGHT_HOVER_TEXTURE : RIGHT_TEXTURE, 42, 0, 6, 11);
+		boolean onLeftArrow = isOnLeftArrow(graphics.mouseX());
+		boolean onRightArrow = isOnRightArrow(graphics.mouseX());
+		graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, 6, 0, 36, 11);
+		graphics.blitSprite(GuiPipeline.TEXTURED, onLeftArrow ? LEFT_HOVER_TEXTURE : LEFT_TEXTURE, 0, 0, 6, 11);
+		graphics.blitSprite(GuiPipeline.TEXTURED, onRightArrow ? RIGHT_HOVER_TEXTURE : RIGHT_TEXTURE, 42, 0, 6, 11);
 
 		// Text
 		Font textRenderer = Minecraft.getInstance().font;
@@ -63,7 +63,7 @@ public class RarityWidget extends AbstractWidget {
 		}
 
 		matrices.popMatrix();
-		if (!onLeftArrow && !onRightArrow && isHovered()) graphics.setComponentTooltipForNextFrame(textRenderer, tooltip, mouseX, mouseY);
+		if (!onLeftArrow && !onRightArrow && isHovered()) graphics.setComponentTooltipForNextFrame(textRenderer, tooltip, graphics.mouseX(), graphics.mouseY());
 
 	}
 

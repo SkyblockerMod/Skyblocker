@@ -14,8 +14,8 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
@@ -24,7 +24,7 @@ import static net.minecraft.commands.arguments.coordinates.BlockPosArgument.ERRO
 import static net.minecraft.commands.arguments.coordinates.BlockPosArgument.ERROR_OUT_OF_WORLD;
 
 // Uses the static fields of BlockPosArgument to not create the same field twice
-public class ClientBlockPosArgumentType implements ArgumentType<ClientPosArgument> {
+public class ClientBlockPosArgumentType implements ArgumentType<ClientCoordinates> {
 	public static ClientBlockPosArgumentType blockPos() {
 		return new ClientBlockPosArgumentType();
 	}
@@ -44,7 +44,7 @@ public class ClientBlockPosArgumentType implements ArgumentType<ClientPosArgumen
 	}
 
 	public static BlockPos getBlockPos(CommandContext<FabricClientCommandSource> context, String name) {
-		return context.getArgument(name, ClientPosArgument.class).toAbsoluteBlockPos(context.getSource());
+		return context.getArgument(name, ClientCoordinates.class).toAbsoluteBlockPos(context.getSource());
 	}
 
 	public static BlockPos getValidBlockPos(CommandContext<FabricClientCommandSource> context, String name) throws CommandSyntaxException {
@@ -56,18 +56,18 @@ public class ClientBlockPosArgumentType implements ArgumentType<ClientPosArgumen
 		}
 	}
 
-	public ClientPosArgument parse(StringReader stringReader) throws CommandSyntaxException {
+	public ClientCoordinates parse(StringReader stringReader) throws CommandSyntaxException {
 		return stringReader.canRead() && stringReader.peek() == '^' ? LookingClientPosArgument.parse(stringReader) : DefaultClientPosArgument.parse(stringReader);
 	}
 
 	@Override
 	public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-		if (!(context.getSource() instanceof SharedSuggestionProvider commandSource)) return Suggestions.empty();
+		if (!(context.getSource() instanceof SuggestionContext commandSource)) return Suggestions.empty();
 
 		String string = builder.getRemaining();
-		Collection<SharedSuggestionProvider.TextCoordinates> collection = !string.isEmpty() && string.charAt(0) == '^' ? Collections.singleton(SharedSuggestionProvider.TextCoordinates.DEFAULT_LOCAL) : commandSource.getRelevantCoordinates();
+		Collection<SuggestionContext.TextCoordinates> collection = !string.isEmpty() && string.charAt(0) == '^' ? Collections.singleton(SuggestionContext.TextCoordinates.DEFAULT_LOCAL) : commandSource.relevantCoordinates();
 
-		return SharedSuggestionProvider.suggestCoordinates(string, collection, builder, Commands.createValidator(this::parse));
+		return SuggestionContext.suggestCoordinates(string, collection, builder, Commands.createValidator(this::parse));
 	}
 
 	@Override

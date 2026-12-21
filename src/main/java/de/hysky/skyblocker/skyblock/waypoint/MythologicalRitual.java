@@ -44,7 +44,7 @@ import de.hysky.skyblocker.utils.ColorUtils;
 import de.hysky.skyblocker.utils.Location;
 import de.hysky.skyblocker.utils.Utils;
 import de.hysky.skyblocker.utils.command.argumenttypes.blockpos.ClientBlockPosArgumentType;
-import de.hysky.skyblocker.utils.command.argumenttypes.blockpos.ClientPosArgument;
+import de.hysky.skyblocker.utils.command.argumenttypes.blockpos.ClientCoordinates;
 import de.hysky.skyblocker.utils.render.LevelRenderExtractionCallback;
 import de.hysky.skyblocker.utils.render.primitive.PrimitiveCollector;
 import de.hysky.skyblocker.utils.waypoint.Waypoint;
@@ -78,7 +78,7 @@ public class MythologicalRitual {
 				}))
 				.then(literal("clearGriffinBurrow")
 						.then(argument("position", ClientBlockPosArgumentType.blockPos()).executes(context -> {
-							griffinBurrows.remove(context.getArgument("position", ClientPosArgument.class).toAbsoluteBlockPos(context.getSource()));
+							griffinBurrows.remove(context.getArgument("position", ClientCoordinates.class).toAbsoluteBlockPos(context.getSource()));
 							return Command.SINGLE_SUCCESS;
 						}))
 				)

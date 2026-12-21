@@ -10,10 +10,10 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -62,33 +62,35 @@ public class WidgetsElementList extends ContainerObjectSelectionList<WidgetsList
 	}
 
 	@Override
-	public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, delta);
+	public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		super.extractWidgetRenderState(graphics);
 		WidgetsListEntry hoveredEntry = getHovered();
 		if (hoveredEntry != null) {
-			hoveredEntry.extractTooltip(graphics, hoveredEntry.getX(), hoveredEntry.getY(), hoveredEntry.getWidth(), hoveredEntry.getHeight(), mouseX, mouseY);
+			hoveredEntry.extractTooltip(graphics, hoveredEntry.getX(), hoveredEntry.getY(), hoveredEntry.getWidth(), hoveredEntry.getHeight(), graphics.mouseX(), graphics.mouseY());
 		}
 		if (backButton != null) {
-			backButton.extractRenderState(graphics, mouseX, mouseY, delta);
+			backButton.extractRenderState(graphics);
 		}
 
 		if (!enableEditing || this.getSelected() == null) return;
 		if (rightUpArrowHovered || rightDownArrowHovered) {
-			graphics.setTooltipForNextFrame(minecraft.font, Component.literal("Move widget"), mouseX, mouseY);
+			graphics.setTooltipForNextFrame(minecraft.font, Component.literal("Move widget"), graphics.mouseX(), graphics.mouseY());
 		}
 
 		if (leftUpArrowHovered || leftDownArrowHovered) {
-			graphics.setTooltipForNextFrame(minecraft.font, Component.literal("Change selection"), mouseX, mouseY);
+			graphics.setTooltipForNextFrame(minecraft.font, Component.literal("Change selection"), graphics.mouseX(), graphics.mouseY());
 		}
 	}
 
 	@Override
-	protected void extractItem(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, WidgetsListEntry entry) {
-		super.extractItem(graphics, mouseX, mouseY, delta, entry);
+	protected void extractItem(GuiGraphicsExtractor graphics, WidgetsListEntry entry) {
+		super.extractItem(graphics, entry);
 		if (!enableEditing || this.getSelected() != entry) return;
 
 		int x = entry.getX();
 		int y = entry.getY();
+		final int mouseX = graphics.mouseX();
+		final int mouseY = graphics.mouseY();
 		int entryHeight = entry.getHeight();
 		int halfHeight = entryHeight / 2;
 
@@ -101,12 +103,12 @@ public class WidgetsElementList extends ContainerObjectSelectionList<WidgetsList
 		leftUpArrowHovered = leftXGood && isOnUp;
 		leftDownArrowHovered = leftXGood && isOnDown;
 		graphics.fill(getRowRight() + 2, y + 5, getRowRight() + 15, y + 27, MOVE_COLOR);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, rightUpArrowHovered ? MOVE_UP_HIGHLIGHTED_TEXTURE : MOVE_UP_TEXTURE, getRowRight() - 15, y, 32, 32);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, rightDownArrowHovered ? MOVE_DOWN_HIGHLIGHTED_TEXTURE : MOVE_DOWN_TEXTURE, getRowRight() - 15, y, 32, 32);
+		graphics.blitSprite(GuiPipeline.TEXTURED, rightUpArrowHovered ? MOVE_UP_HIGHLIGHTED_TEXTURE : MOVE_UP_TEXTURE, getRowRight() - 15, y, 32, 32);
+		graphics.blitSprite(GuiPipeline.TEXTURED, rightDownArrowHovered ? MOVE_DOWN_HIGHLIGHTED_TEXTURE : MOVE_DOWN_TEXTURE, getRowRight() - 15, y, 32, 32);
 
 		graphics.fill(x - 15, y + 5, x - 2, y + 27, SELECT_COLOR);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, leftUpArrowHovered ? MOVE_UP_HIGHLIGHTED_TEXTURE : MOVE_UP_TEXTURE, x - 32, y, 32, 32);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, leftDownArrowHovered ? MOVE_DOWN_HIGHLIGHTED_TEXTURE : MOVE_DOWN_TEXTURE, x - 32, y, 32, 32);
+		graphics.blitSprite(GuiPipeline.TEXTURED, leftUpArrowHovered ? MOVE_UP_HIGHLIGHTED_TEXTURE : MOVE_UP_TEXTURE, x - 32, y, 32, 32);
+		graphics.blitSprite(GuiPipeline.TEXTURED, leftDownArrowHovered ? MOVE_DOWN_HIGHLIGHTED_TEXTURE : MOVE_DOWN_TEXTURE, x - 32, y, 32, 32);
 	}
 
 	@Override

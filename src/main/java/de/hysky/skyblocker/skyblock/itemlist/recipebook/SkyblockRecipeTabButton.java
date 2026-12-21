@@ -1,25 +1,22 @@
 package de.hysky.skyblocker.skyblock.itemlist.recipebook;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
-import net.minecraft.client.gui.screens.recipebook.RecipeBookTabButton;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Based off {@link net.minecraft.client.gui.screens.recipebook.RecipeBookTabButton}
- */
 public class SkyblockRecipeTabButton extends ImageButton {
 	protected final ItemStack icon;
 	private boolean selected;
 
 	protected SkyblockRecipeTabButton(ItemStack icon) {
-		super(0, 0, 35, 27, RecipeBookTabButton.SPRITES, _ -> {});
+		super(0, 0, 35, 27, RecipeBookComponent.TAB_SPRITES, _ -> {});
 		this.icon = icon;
 	}
 
 	@Override
-	public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public void extractContents(GuiGraphicsExtractor graphics) {
 		if (this.sprites != null) {
 			int x = this.getX();
 
@@ -29,7 +26,7 @@ public class SkyblockRecipeTabButton extends ImageButton {
 			}
 
 			//Render main texture
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprites.get(true, this.selected), x, this.getY(), this.width, this.height);
+			graphics.blitSprite(GuiPipeline.TEXTURED, this.sprites.get(true, this.selected), x, this.getY(), this.width, this.height);
 
 			//Render item icon
 			int offset = this.selected ? -2 : 0;

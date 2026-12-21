@@ -166,7 +166,7 @@ public class WidgetsListScreen extends Screen implements ContainerListener {
 		if (minecraft.gameMode == null || this.minecraft.player == null) return;
 		minecraft.gameMode.handleContainerInput(handler.containerId, slot, ContainerUtils.getContainerClickButton(button), ContainerInput.PICKUP, this.minecraft.player);
 		waitingForServer = true;
-		waitingForServerText.visible = true;
+		waitingForServerText.setVisible(true);
 	}
 
 	public void shiftClickAndWaitForServer(int slot, int button) {
@@ -176,10 +176,10 @@ public class WidgetsListScreen extends Screen implements ContainerListener {
 		// When moving a widget down it gets stuck sometimes
 		Scheduler.INSTANCE.schedule(() -> {
 			this.waitingForServer = false;
-			waitingForServerText.visible = false;
+			waitingForServerText.setVisible(false);
 		}, 4);
 		waitingForServer = true;
-		waitingForServerText.visible = true;
+		waitingForServerText.setVisible(true);
 	}
 
 	public void updateHandler(ChestMenu newHandler, Component name) {
@@ -187,10 +187,10 @@ public class WidgetsListScreen extends Screen implements ContainerListener {
 		this.handler.removeSlotListener(this);
 		newHandler.addSlotListener(this);
 		this.handler = newHandler;
-		back.visible = true;
+		back.setVisible(true);
 		entries.clear();
 		widgetsElementList.updateList();
-		resetButton.visible = false;
+		resetButton.setVisible(false);
 		if (this.shouldResetScroll) {
 			this.shouldResetScroll = false;
 			this.widgetsElementList.setScrollAmount(0);
@@ -198,8 +198,8 @@ public class WidgetsListScreen extends Screen implements ContainerListener {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		if (minecraft.hasControlDown()) {
 			int max = Arrays.stream(previewColumns).flatMap(Collection::stream).mapToInt(font::width).max().orElse(0);
 			if (max <= 0) return;
@@ -259,15 +259,17 @@ public class WidgetsListScreen extends Screen implements ContainerListener {
 
 	public void onSlotChange(int slot, ItemStack stack) {
 		waitingForServer = false;
-		waitingForServerText.visible = false;
+		waitingForServerText.setVisible(false);
 		widgetsElementList.updateList();
 		switch (slot) {
 			case 45 -> {
-				widgetsElementList.setIsOnSecondPage(previousPage.visible = stack.is(Items.ARROW));
+				boolean isArrow = stack.is(Items.ARROW);
+				previousPage.setVisible(isArrow);
+				widgetsElementList.setIsOnSecondPage(isArrow);
 				return;
 			}
 			case 51, 53 -> {
-				if (slot == 53) nextPage.visible = stack.is(Items.ARROW);
+				if (slot == 53) nextPage.setVisible(stack.is(Items.ARROW));
 				if (stack.is(Items.PLAYER_HEAD)) {
 					String stackName = stack.getHoverName().getString().toLowerCase(Locale.ENGLISH);
 					if (!stackName.startsWith("reset")) return;
@@ -275,15 +277,15 @@ public class WidgetsListScreen extends Screen implements ContainerListener {
 					if (slot == 51) {
 						buttonText = Component.translatable("skyblocker.config.hud.widgetsList.reset").withStyle(ChatFormatting.RED);
 					}
-					resetButton.visible = true;
+					resetButton.setVisible(true);
 					resetButton.setMessage(buttonText);
 					resetSlotId = slot;
 				}
 				return;
 			}
 			case 50 -> {
-				thirdColumnButton.visible = stack.is(Items.BOOKSHELF) || stack.is(Items.STONE_BUTTON);
-				if (thirdColumnButton.visible) {
+				thirdColumnButton.setVisible(stack.is(Items.BOOKSHELF) || stack.is(Items.STONE_BUTTON));
+				if (thirdColumnButton.isVisible()) {
 					if (stack.is(Items.STONE_BUTTON))
 						thirdColumnButton.setMessage(Component.translatable("skyblocker.config.hud.widgetsList.applyToAllLocations"));
 					else if (ItemUtils.getLoreLineIf(stack, s -> s.contains("DISABLED")) == null) {

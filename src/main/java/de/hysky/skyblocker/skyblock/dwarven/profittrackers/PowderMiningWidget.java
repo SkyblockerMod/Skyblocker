@@ -29,7 +29,7 @@ public class PowderMiningWidget extends HudWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, float delta) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		var set = PowderMiningTracker.getShownRewards().object2IntEntrySet();
 		if (set.isEmpty()) {
 			w = h = 0;
@@ -56,8 +56,8 @@ public class PowderMiningWidget extends HudWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderStateForConfig(GuiGraphicsExtractor graphics, float delta) {
-		extractWidgetRenderState(graphics, delta);
+	protected void extractWidgetRenderStateForConfig(GuiGraphicsExtractor graphics) {
+		extractWidgetRenderState(graphics);
 	}
 
 	@Override

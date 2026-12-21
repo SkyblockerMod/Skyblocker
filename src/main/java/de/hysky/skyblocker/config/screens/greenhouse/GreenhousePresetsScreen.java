@@ -121,10 +121,10 @@ public class GreenhousePresetsScreen extends Screen {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			layout.setPosition(getContentXMiddle() - layout.getWidth() / 2, getContentYMiddle() - layout.getHeight() / 2);
 			for (AbstractWidget widget : widgets) {
-				widget.extractRenderState(graphics, mouseX, mouseY, a);
+				widget.extractRenderState(graphics);
 			}
 		}
 

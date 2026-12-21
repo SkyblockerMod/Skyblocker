@@ -24,7 +24,7 @@ public final class RulerWidget extends AbstractWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		int borderWidth = AbstractProfileViewerScreen.BACKGROUND_WIDTH - (ProfileViewerWidget.CONTENT_PADDING * 2);
 		int borderHeight = AbstractProfileViewerScreen.BACKGROUND_HEIGHT - (ProfileViewerWidget.CONTENT_PADDING * 2);
 

@@ -10,6 +10,7 @@ import org.jspecify.annotations.Nullable;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -17,7 +18,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import de.hysky.skyblocker.annotations.Init;
-import de.hysky.skyblocker.mixins.accessors.AbstractContainerScreenAccessor;
 import de.hysky.skyblocker.skyblock.bazaar.BazaarOrderTracker;
 import de.hysky.skyblocker.skyblock.bazaar.ReorderHelper;
 import de.hysky.skyblocker.skyblock.chocolatefactory.ChocolateFactorySolver;
@@ -46,6 +46,7 @@ import de.hysky.skyblocker.skyblock.item.tooltip.adders.StackingEnchantProgressT
 import de.hysky.skyblocker.skyblock.item.tooltip.adders.SupercraftReminder;
 import de.hysky.skyblocker.skyblock.item.tooltip.adders.TrueHexDisplay;
 import de.hysky.skyblocker.skyblock.item.tooltip.adders.TrueHexDyeScreenDisplay;
+import de.hysky.skyblocker.utils.ContainerUtils;
 import de.hysky.skyblocker.utils.Utils;
 import de.hysky.skyblocker.utils.container.ContainerMatcher;
 import de.hysky.skyblocker.utils.container.TooltipAdder;
@@ -90,7 +91,8 @@ public class TooltipManager {
 	public static void init() {
 		ItemTooltipCallback.EVENT.register((stack, _, _, lines) -> {
 			if (Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> handledScreen) {
-				addToTooltip(((AbstractContainerScreenAccessor) handledScreen).getFocusedSlot(), stack, lines);
+				SlotWidget slotWidget = ContainerUtils.getHighlightedSlot(handledScreen);
+				addToTooltip(slotWidget != null ? slotWidget.slot() : null, stack, lines);
 			} else {
 				addToTooltip(null, stack, lines);
 			}

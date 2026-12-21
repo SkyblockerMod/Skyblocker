@@ -15,6 +15,7 @@ import java.util.regex.Pattern;
 
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.serialization.Codec;
@@ -32,6 +33,7 @@ import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.commands.arguments.StringRepresentableArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -841,16 +843,24 @@ public class Room implements Tickable, Renderable {
 		}
 
 		static class DirectionArgumentType extends StringRepresentableArgument<Direction> {
-			DirectionArgumentType() {
+			private static final DirectionArgumentType INSTANCE = new DirectionArgumentType();
+			private static final SerializableArgument.Type<DirectionArgumentType> TYPE = SerializableArgument.singletonType(INSTANCE);
+
+			private DirectionArgumentType() {
 				super(CODEC, Direction::values);
 			}
 
-			static DirectionArgumentType direction() {
-				return new DirectionArgumentType();
+			static ArgumentType<Direction> direction() {
+				return INSTANCE.toBrigadier();
 			}
 
 			static <S> Direction getDirection(CommandContext<S> context, String name) {
 				return context.getArgument(name, Direction.class);
+			}
+
+			@Override
+			public Type<? extends StringRepresentableArgument<Direction>> type() {
+				return TYPE;
 			}
 		}
 	}

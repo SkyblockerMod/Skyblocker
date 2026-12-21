@@ -11,7 +11,7 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import org.jspecify.annotations.Nullable;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
@@ -36,7 +36,7 @@ public class AuctionBazaarAutocomplete {
 
 	// since /bzs is only client-side it needs separate handling
 	public static CompletableFuture<Suggestions> suggestBzs(CommandContext<FabricClientCommandSource> context, SuggestionsBuilder builder) {
-		return SharedSuggestionProvider.suggest(SearchOverManager.getBazaarItems(), builder);
+		return SuggestionContext.suggest(SearchOverManager.getBazaarItems(), builder);
 	}
 
 	private static void createNodes() {
@@ -53,7 +53,7 @@ public class AuctionBazaarAutocomplete {
 				.requires(_ -> Utils.isOnSkyblock())
 				.executes(CommandUtils.noOp)
 				.then(argument("item", StringArgumentType.greedyString())
-						.suggests((_, builder) -> SharedSuggestionProvider.suggest(suggester.get(), builder))
+						.suggests((_, builder) -> SuggestionContext.suggest(suggester.get(), builder))
 						.executes(CommandUtils.noOp))
 				.build();
 	}

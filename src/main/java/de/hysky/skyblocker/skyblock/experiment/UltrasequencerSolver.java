@@ -14,9 +14,9 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.StainedGlassPaneBlock;
 
 import de.hysky.skyblocker.config.configs.HelperConfig;
+import de.hysky.skyblocker.mixins.accessors.StainedGlassBlockAccessor;
 import de.hysky.skyblocker.utils.container.ContainerSolverManager;
 import de.hysky.skyblocker.utils.render.gui.ColorHighlight;
 
@@ -133,8 +133,8 @@ public final class UltrasequencerSolver extends ExperimentSolver {
 			for (int paneSlot : PANE_SLOTS) {
 				ItemStack slotItem = slotMap.get(paneSlot);
 
-				if (slotItem != null && !slotItem.isEmpty() && slotItem.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof StainedGlassPaneBlock stainedGlassPaneBlock) {
-					DyeColor paneColor = stainedGlassPaneBlock.getColor();
+				if (slotItem != null && !slotItem.isEmpty() && slotItem.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof StainedGlassBlockAccessor stainedGlassPaneBlock) {
+					DyeColor paneColor = stainedGlassPaneBlock.getColorField();
 
 					// Filter out black stained glass panes that border the solver
 					if (paneColor == DyeColor.BLACK) continue;

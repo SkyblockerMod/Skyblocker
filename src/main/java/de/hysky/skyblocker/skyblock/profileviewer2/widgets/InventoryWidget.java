@@ -7,10 +7,10 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.render.GuiRenderer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -48,22 +48,22 @@ public final class InventoryWidget extends AbstractWidget implements HoveredItem
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		Font font = Minecraft.getInstance().font;
 		int x = this.getX();
 		int y = this.getY();
 
 		// Draw background
 		if (this.hasHotbar) {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_BACKGROUND, x, y + this.rows + 10, 0, 136, this.columns * 18 + 7, this.rows * 18 + 17, 256, 256);
-			graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_BACKGROUND, x + this.columns * 18 + 7, y, 169, 0, 7, this.rows * 18 + 21, 256, 256);
-			graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_BACKGROUND, x, y, 0, 0, this.columns * 18 + 7, 14, 256, 256);
-			graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_BACKGROUND, x + this.columns * 18 + 7, y + this.rows * 18 + 21, 169, 215, 7, 7, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, CONTAINER_BACKGROUND, x, y + this.rows + 10, 0, 136, this.columns * 18 + 7, this.rows * 18 + 17, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, CONTAINER_BACKGROUND, x + this.columns * 18 + 7, y, 169, 0, 7, this.rows * 18 + 21, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, CONTAINER_BACKGROUND, x, y, 0, 0, this.columns * 18 + 7, 14, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, CONTAINER_BACKGROUND, x + this.columns * 18 + 7, y + this.rows * 18 + 21, 169, 215, 7, 7, 256, 256);
 		} else {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_BACKGROUND, x, y, 0, 0, this.columns * 18 + 7, this.rows * 18 + 17, 256, 256);
-			graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_BACKGROUND, x + this.columns * 18 + 7, y, 169, 0, 7, this.rows * 18 + 17, 256, 256);
-			graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_BACKGROUND, x, y + this.rows * 18 + 17, 0, 215, this.columns * 18 + 7, 7, 256, 256);
-			graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_BACKGROUND, x + this.columns * 18 + 7, y + this.rows * 18 + 17, 169, 215, 7, 7, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, CONTAINER_BACKGROUND, x, y, 0, 0, this.columns * 18 + 7, this.rows * 18 + 17, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, CONTAINER_BACKGROUND, x + this.columns * 18 + 7, y, 169, 0, 7, this.rows * 18 + 17, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, CONTAINER_BACKGROUND, x, y + this.rows * 18 + 17, 0, 215, this.columns * 18 + 7, 7, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, CONTAINER_BACKGROUND, x + this.columns * 18 + 7, y + this.rows * 18 + 17, 169, 215, 7, 7, 256, 256);
 		}
 
 		// Draw label
@@ -100,14 +100,14 @@ public final class InventoryWidget extends AbstractWidget implements HoveredItem
 			graphics.itemDecorations(font, stack, itemX, itemY);
 			SlotTextManager.extractSlotText(graphics, font, null, stack, i, itemX, itemY);
 
-			if (!stack.isEmpty() && GuiHelper.pointIsInArea(mouseX, mouseY, itemX - 1, itemY - 1, itemX + GuiRenderer.DEFAULT_ITEM_SIZE + 1, itemY + GuiRenderer.DEFAULT_ITEM_SIZE + 1)) {
+			if (!stack.isEmpty() && GuiHelper.pointIsInArea(graphics.mouseX(), graphics.mouseY(), itemX - 1, itemY - 1, itemX + GuiRenderer.DEFAULT_ITEM_SIZE + 1, itemY + GuiRenderer.DEFAULT_ITEM_SIZE + 1)) {
 				hoveredStack = stack;
 			}
 		}
 
 		// Draw Tooltip
 		if (hoveredStack != null) {
-			graphics.setTooltipForNextFrame(font, hoveredStack, mouseX, mouseY);
+			graphics.setTooltipForNextFrame(font, hoveredStack, graphics.mouseX(), graphics.mouseY());
 		}
 	}
 

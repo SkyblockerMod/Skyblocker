@@ -12,20 +12,20 @@ class StyledButtonWidget extends Button {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		int y = getY() - 1;
 		int y2 = y + getHeight();
-		TopBarWidget.drawButtonBorder(context, getX(), y, y2);
-		TopBarWidget.drawButtonBorder(context, getRight(), y, y2);
+		TopBarWidget.drawButtonBorder(graphics, getX(), y, y2);
+		TopBarWidget.drawButtonBorder(graphics, getRight(), y, y2);
 
 		if (isHovered()) {
-			context.fill(getX(), y, getRight() + 1, y2, ARGB.color(100, 0));
+			graphics.fill(getX(), y, getRight() + 1, y2, ARGB.color(100, 0));
 		} else {
-			context.fill(getX(), y, getRight() + 1, y2, ARGB.color(50, 0));
+			graphics.fill(getX(), y, getRight() + 1, y2, ARGB.color(50, 0));
 		}
-		this.extractDefaultLabel(context.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
+		this.extractDefaultLabel(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
 		if (this.isHovered()) {
-			context.requestCursor(this.isActive() ? CursorTypes.POINTING_HAND : CursorTypes.NOT_ALLOWED);
+			graphics.requestCursor(this.isActive() ? CursorTypes.POINTING_HAND : CursorTypes.NOT_ALLOWED);
 		}
 	}
 }

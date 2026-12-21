@@ -15,6 +15,7 @@ import it.unimi.dsi.fastutil.objects.ObjectObjectMutablePair;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.PopupScreen;
 import net.minecraft.client.gui.navigation.ScreenAxis;
@@ -23,7 +24,6 @@ import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -60,19 +60,19 @@ public class StatusBarsConfigScreen extends Screen {
 
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, width / 2 - HOTBAR_WIDTH / 2, height - 22, HOTBAR_WIDTH, 22);
-		editBarWidget.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		graphics.blitSprite(GuiPipeline.TEXTURED, HOTBAR_TEXTURE, width / 2 - HOTBAR_WIDTH / 2, height - 22, HOTBAR_WIDTH, 22);
+		editBarWidget.extractRenderState(graphics);
 
 		Window window = minecraft.getWindow();
 		int scaleFactor = window.calculateScale(0, minecraft.isEnforceUnicode()) - window.getGuiScale() + 3;
 		if ((scaleFactor & 2) == 0) scaleFactor++;
 
-		ScreenRectangle mouseRect = new ScreenRectangle(new ScreenPosition(mouseX - scaleFactor / 2, mouseY - scaleFactor / 2), scaleFactor, scaleFactor);
+		ScreenRectangle mouseRect = new ScreenRectangle(new ScreenPosition(graphics.mouseX() - scaleFactor / 2, graphics.mouseY() - scaleFactor / 2), scaleFactor, scaleFactor);
 
 		if (cursorBar != null) {
-			cursorBar.extractCursor(graphics, mouseX + cursorOffset.x(), mouseY + cursorOffset.y(), a);
+			cursorBar.extractCursor(graphics, graphics.mouseX() + cursorOffset.x(), graphics.mouseY() + cursorOffset.y());
 			boolean inserted = false;
 			boolean updatePositions = false;
 			rectLoop:
@@ -172,8 +172,8 @@ public class StatusBarsConfigScreen extends Screen {
 						widthPerSize = sizeRule.widthPerSize();
 
 					// resize towards the left
-					if (mouseX < middleX) {
-						if (middleX - mouseX > widthPerSize / RESIZE_THRESHOLD) {
+					if (graphics.mouseX() < middleX) {
+						if (middleX - graphics.mouseX() > widthPerSize / RESIZE_THRESHOLD) {
 							if (hasRight) {
 								if (rightBar.size + 1 > sizeRule.maxSize()) doResize = false;
 							}
@@ -188,7 +188,7 @@ public class StatusBarsConfigScreen extends Screen {
 							}
 						}
 					} else { // towards the right
-						if (mouseX - middleX > widthPerSize / RESIZE_THRESHOLD) {
+						if (graphics.mouseX() - middleX > widthPerSize / RESIZE_THRESHOLD) {
 							if (hasRight) {
 								if (rightBar.size - 1 < sizeRule.minSize()) doResize = false;
 							}
@@ -205,10 +205,10 @@ public class StatusBarsConfigScreen extends Screen {
 					}
 				} else { // Freely moving around
 					if (hasLeft) {
-						leftBar.setWidth(Math.max(BAR_MINIMUM_WIDTH, mouseX - leftBar.getX()));
+						leftBar.setWidth(Math.max(BAR_MINIMUM_WIDTH, graphics.mouseX() - leftBar.getX()));
 					} else if (hasRight) {
 						int endX = rightBar.getX() + rightBar.getWidth();
-						rightBar.setX(Math.min(endX - BAR_MINIMUM_WIDTH, mouseX));
+						rightBar.setX(Math.min(endX - BAR_MINIMUM_WIDTH, graphics.mouseX()));
 						rightBar.setWidth(endX - rightBar.getX());
 					}
 				}
@@ -219,7 +219,7 @@ public class StatusBarsConfigScreen extends Screen {
 					for (ScreenDirection direction : new ScreenDirection[]{ScreenDirection.LEFT, ScreenDirection.RIGHT}) {
 						boolean overlaps = screenRect.getBorder(direction).step(direction).overlaps(mouseRect);
 
-						if (overlaps && !editBarWidget.isMouseOver(mouseX, mouseY)) {
+						if (overlaps && !editBarWidget.isMouseOver(graphics.mouseX(), graphics.mouseY())) {
 							Pair<StatusBar, BarLocation> barPair = rectToBar.get(screenRect);
 							BarLocation barLocation = barPair.right();
 							StatusBar bar = barPair.left();
@@ -272,7 +272,7 @@ public class StatusBarsConfigScreen extends Screen {
 		super.init();
 		bars.updatePositions(true);
 		editBarWidget = new EditBarWidget(0, 0, this);
-		editBarWidget.visible = false;
+		editBarWidget.setVisible(false);
 		addWidget(editBarWidget); // rendering separately to have it above hotbar
 		Collection<StatusBar> values = bars.statusBars.values();
 		values.forEach(this::setup);
@@ -331,7 +331,7 @@ public class StatusBarsConfigScreen extends Screen {
 		} else if (click.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
 			int x = (int) Math.min(click.x() - 1, width - editBarWidget.getWidth());
 			int y = (int) Math.min(click.y() - 1, height - editBarWidget.getHeight());
-			editBarWidget.visible = true;
+			editBarWidget.setVisible(true);
 			editBarWidget.setStatusBar(statusBar);
 			editBarWidget.setX(x);
 			editBarWidget.setY(y);

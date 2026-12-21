@@ -39,12 +39,12 @@ public abstract class QuickNavMixin extends QuickNavScreenMixin {
 	 * Draws the unselected tabs in front of the background, but behind the main inventory, similar to creative inventory tabs.
 	 */
 	@Override
-	protected void skyblocker$extractUnselectedQuickNavButtons(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+	protected void skyblocker$extractUnselectedQuickNavButtons(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		if (this.quickNavButtons != null) for (QuickNavButton quickNavButton : this.quickNavButtons) {
 			// Render the button behind the main inventory background if it's not toggled or if it's still fading in
 			if (!quickNavButton.toggled() || quickNavButton.getAlpha() < 255) {
 				quickNavButton.setRenderInFront(false);
-				quickNavButton.extractRenderState(graphics, mouseX, mouseY, a);
+				quickNavButton.extractRenderState(graphics);
 			}
 		}
 	}
@@ -53,11 +53,11 @@ public abstract class QuickNavMixin extends QuickNavScreenMixin {
 	 * Draws the selected tab in front of the background and the main inventory, similar to creative inventory tabs.
 	 */
 	@Override
-	protected void skyblocker$extractSelectedQuickNavButtons(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+	protected void skyblocker$extractSelectedQuickNavButtons(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		if (this.quickNavButtons != null) for (QuickNavButton quickNavButton : this.quickNavButtons) {
 			if (quickNavButton.toggled()) {
 				quickNavButton.setRenderInFront(true);
-				quickNavButton.extractRenderState(graphics, mouseX, mouseY, a);
+				quickNavButton.extractRenderState(graphics);
 			}
 		}
 	}

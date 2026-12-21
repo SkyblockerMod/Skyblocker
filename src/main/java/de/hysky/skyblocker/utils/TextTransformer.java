@@ -101,7 +101,7 @@ public class TextTransformer {
 		final var result = new StringBuilder();
 		final var previous = new AtomicReference<>(Style.EMPTY);
 
-		component.visit((style, string) -> {
+		component.visitUnbounded((style, string) -> {
 			// don't bother styling whitespace
 			if (ALL_WHITESPACE.matcher(string).matches()) {
 				result.append(string);

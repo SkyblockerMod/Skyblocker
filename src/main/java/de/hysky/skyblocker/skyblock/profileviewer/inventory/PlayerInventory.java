@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -34,31 +34,31 @@ public class PlayerInventory implements ProfileViewerPage {
 	}
 
 	// Z-STACKING forces this nonsense of separating the Background texture and Item Drawing :(
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, int rootX, int rootY) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int rootX, int rootY) {
 		extractContainerTextures(graphics, "armor", rootX, rootY + 108, IntIntPair.of(1, 4));
 		extractContainerTextures(graphics, "inventory", rootX, rootY + 2, IntIntPair.of(4, 9));
 		extractContainerTextures(graphics, "equipment", rootX + 90, rootY + 108, IntIntPair.of(1, 4));
 
 		hoveredItem = null;
-		extractContainerItems(graphics, rootX, rootY + 108, IntIntPair.of(1, 4), 36, 40, mouseX, mouseY);
-		extractContainerItems(graphics, rootX, rootY + 2, IntIntPair.of(4, 9), 0, 36, mouseX, mouseY);
-		extractContainerItems(graphics, rootX + 90, rootY + 108, IntIntPair.of(1, 4), 40, containerList.size(), mouseX, mouseY);
+		extractContainerItems(graphics, rootX, rootY + 108, IntIntPair.of(1, 4), 36, 40, graphics.mouseX(), graphics.mouseY());
+		extractContainerItems(graphics, rootX, rootY + 2, IntIntPair.of(4, 9), 0, 36, graphics.mouseX(), graphics.mouseY());
+		extractContainerItems(graphics, rootX + 90, rootY + 108, IntIntPair.of(1, 4), 40, containerList.size(), graphics.mouseX(), graphics.mouseY());
 		if (hoveredItem != null) {
-			graphics.setTooltipForNextFrame(textRenderer, hoveredItem, mouseX, mouseY);
+			graphics.setTooltipForNextFrame(textRenderer, hoveredItem, graphics.mouseX(), graphics.mouseY());
 		}
 	}
 
 	private void extractContainerTextures(GuiGraphicsExtractor graphics, String containerName, int rootX, int rootY, IntIntPair dimensions) {
 		if (containerName.equals("inventory")) {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, rootX, rootY + dimensions.leftInt() + 10, 0, 136, dimensions.rightInt() * 18 + 7, dimensions.leftInt() * 18 + 17, 256, 256);
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, rootX + dimensions.rightInt() * 18 + 7, rootY, 169, 0, 7, dimensions.leftInt() * 18 + 21, 256, 256);
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, rootX, rootY, 0, 0, dimensions.rightInt() * 18 + 7, 14, 256, 256);
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, rootX + dimensions.rightInt() * 18 + 7, rootY + dimensions.leftInt() * 18 + 21, 169, 215, 7, 7, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, rootX, rootY + dimensions.leftInt() + 10, 0, 136, dimensions.rightInt() * 18 + 7, dimensions.leftInt() * 18 + 17, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, rootX + dimensions.rightInt() * 18 + 7, rootY, 169, 0, 7, dimensions.leftInt() * 18 + 21, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, rootX, rootY, 0, 0, dimensions.rightInt() * 18 + 7, 14, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, rootX + dimensions.rightInt() * 18 + 7, rootY + dimensions.leftInt() * 18 + 21, 169, 215, 7, 7, 256, 256);
 		} else {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, rootX, rootY, 0, 0, dimensions.rightInt() * 18 + 7, dimensions.leftInt() * 18 + 17, 256, 256);
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, rootX + dimensions.rightInt() * 18 + 7, rootY, 169, 0, 7, dimensions.leftInt() * 18 + 17, 256, 256);
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, rootX, rootY + dimensions.leftInt() * 18 + 17, 0, 215, dimensions.rightInt() * 18 + 7, 7, 256, 256);
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, rootX + dimensions.rightInt() * 18 + 7, rootY + dimensions.leftInt() * 18 + 17, 169, 215, 7, 7, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, rootX, rootY, 0, 0, dimensions.rightInt() * 18 + 7, dimensions.leftInt() * 18 + 17, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, rootX + dimensions.rightInt() * 18 + 7, rootY, 169, 0, 7, dimensions.leftInt() * 18 + 17, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, rootX, rootY + dimensions.leftInt() * 18 + 17, 0, 215, dimensions.rightInt() * 18 + 7, 7, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, rootX + dimensions.rightInt() * 18 + 7, rootY + dimensions.leftInt() * 18 + 17, 169, 215, 7, 7, 256, 256);
 		}
 		graphics.text(textRenderer,  I18n.get("skyblocker.profileviewer.inventory." + containerName), rootX + 7, rootY + 7, Color.DARK_GRAY.getRGB(), false);
 	}

@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -23,7 +24,6 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.RemotePlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
@@ -82,7 +82,7 @@ public class ArmorTab extends GridLayoutTab implements Closeable {
 	//  as the head selection widget's width, even though the color selection widget is not visible.
 	//  This results in the head selection widgets not being centered correctly on small screen widths.
 	public ArmorTab(CustomizeScreen parent) {
-		super(Component.translatable("skyblocker.customization.armor"));
+		super();
 		this.parent = parent;
 		layout.rowSpacing(PADDING / 2).columnSpacing(PADDING);
 
@@ -137,10 +137,10 @@ public class ArmorTab extends GridLayoutTab implements Closeable {
 
 	private void updateWidgets() {
 		if (nothingCustomizable) {
-			headSelectionWidget.visible = false;
-			trimSelectionWidget.visible = false;
-			colorSelectionWidget.visible = false;
-			modelFieldContainer.visible = false;
+			headSelectionWidget.setVisible(false);
+			trimSelectionWidget.setVisible(false);
+			colorSelectionWidget.setVisible(false);
+			modelFieldContainer.setVisible(false);
 			return;
 		}
 		ItemStack item = armor[selectedSlot];
@@ -149,10 +149,10 @@ public class ArmorTab extends GridLayoutTab implements Closeable {
 		headSelectionWidget.setCurrentItem(item);
 		trimSelectionWidget.setCurrentItem(item);
 		colorSelectionWidget.setCurrentItem(item);
-		headSelectionWidget.visible = isPlayerHead;
-		trimSelectionWidget.visible = !isPlayerHead;
-		colorSelectionWidget.visible = !isPlayerHead;
-		modelFieldContainer.visible = !isPlayerHead;
+		headSelectionWidget.setVisible(isPlayerHead);
+		trimSelectionWidget.setVisible(!isPlayerHead);
+		colorSelectionWidget.setVisible(!isPlayerHead);
+		modelFieldContainer.setVisible(!isPlayerHead);
 		String uuid = item.getUuid();
 		if (SkyblockerConfigManager.get().general.customArmorModel.containsKey(uuid)) {
 			Identifier identifier = SkyblockerConfigManager.get().general.customArmorModel.get(uuid);
@@ -202,12 +202,12 @@ public class ArmorTab extends GridLayoutTab implements Closeable {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, getX() + 1, getY() + 1, 82, 22);
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+			graphics.blitSprite(GuiPipeline.TEXTURED, HOTBAR_TEXTURE, getX() + 1, getY() + 1, 82, 22);
 
 			int hoveredSlot = -1;
-			int localX = mouseX - getX() - 2;
-			int localY = mouseY - getY() - 2;
+			int localX = graphics.mouseX() - getX() - 2;
+			int localY = graphics.mouseY() - getY() - 2;
 			if (localY >= 0 && localY < 20) {
 				hoveredSlot = localX / 20 >= armor.length ? -1 : localX / 20;
 			}
@@ -223,7 +223,7 @@ public class ArmorTab extends GridLayoutTab implements Closeable {
 					graphics.item(BARRIER, getX() + 4 + i * 20, getY() + 4);
 				}
 			}
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR_SELECTION_TEXTURE, getX() + selectedSlot * 20, getY(), 24, 24);
+			graphics.blitSprite(GuiPipeline.TEXTURED, HOTBAR_SELECTION_TEXTURE, getX() + selectedSlot * 20, getY(), 24, 24);
 			this.handleCursor(graphics);
 		}
 
@@ -308,16 +308,16 @@ public class ArmorTab extends GridLayoutTab implements Closeable {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 			if (!visible) return;
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
+			graphics.blitSprite(GuiPipeline.TEXTURED,
 					INNER_SPACE_TEXTURE,
 					getX(),
 					getY(),
 					getWidth(),
 					getHeight()
 			);
-			this.field.extractRenderState(graphics, mouseX, mouseY, a);
+			this.field.extractRenderState(graphics);
 			this.extractLabel(graphics.textRenderer(GuiGraphicsExtractor.HoveredTextEffects.NONE));
 		}
 

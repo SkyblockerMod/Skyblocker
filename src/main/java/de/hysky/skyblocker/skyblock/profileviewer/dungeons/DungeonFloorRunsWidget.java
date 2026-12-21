@@ -13,7 +13,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -32,8 +32,8 @@ public class DungeonFloorRunsWidget {
 		} catch (Exception _) {}
 	}
 
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, int x, int y) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, 109, 110, 109, 110);
+	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y) {
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, 109, 110, 109, 110);
 		graphics.text(textRenderer, Component.literal("Floor Runs").withStyle(ChatFormatting.BOLD), x + 6, y + 4, Color.WHITE.getRGB(), true);
 
 		int columnX = x + 4;
@@ -50,7 +50,7 @@ public class DungeonFloorRunsWidget {
 
 					String textToRender = String.format((dungeon.equals("catacombs") ? "§aF" : "§cM") + "%s§r %s", entry.getKey(), entry.getValue().getAsInt());
 					graphics.text(textRenderer, textToRender, columnX + 2, elementY + 2, Color.WHITE.getRGB(), true);
-					if (!entry.getKey().equals("0") && mouseX >= columnX && mouseX <= columnX + 40 && mouseY >= elementY && mouseY <= elementY + 9) {
+					if (!entry.getKey().equals("0") && graphics.mouseX() >= columnX && graphics.mouseX() <= columnX + 40 && graphics.mouseY() >= elementY && graphics.mouseY() <= elementY + 9) {
 						List<Component> tooltipText = new ArrayList<>();
 						tooltipText.add(Component.literal("Personal Bests").withStyle(ChatFormatting.BOLD, ChatFormatting.LIGHT_PURPLE));
 
@@ -69,7 +69,7 @@ public class DungeonFloorRunsWidget {
 							tooltipText.add(Component.literal("Completion:  " + formatTime(fastestTimes.get(entry.getKey()).getAsLong())).withStyle(ChatFormatting.GOLD));
 						}
 
-						graphics.setComponentTooltipForNextFrame(textRenderer, tooltipText, mouseX, mouseY);
+						graphics.setComponentTooltipForNextFrame(textRenderer, tooltipText, graphics.mouseX(), graphics.mouseY());
 					}
 
 					elementY += 11;

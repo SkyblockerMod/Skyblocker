@@ -140,11 +140,11 @@ class PositionRuleWidget extends AbstractContainerWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
 		coordsDisplay.setMessage(Component.literal("x: " + modifiedWidget.rule.relativeX() + ", y: " + modifiedWidget.rule.relativeY()));
 		layout.arrangeElements();
 		for (AbstractWidget widget : widgets) {
-			widget.extractRenderState(context, mouseX, mouseY, deltaTicks);
+			widget.extractRenderState(context);
 		}
 	}
 
@@ -166,18 +166,18 @@ class PositionRuleWidget extends AbstractContainerWidget {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 			hoveredPoint = null;
-			context.text(Minecraft.getInstance().font, getMessage(), getX(), getY(), CommonColors.WHITE, true);
-			context.pose().pushMatrix();
-			context.pose().translate(getX(), getY() + 10);
+			graphics.text(Minecraft.getInstance().font, getMessage(), getX(), getY(), CommonColors.WHITE, true);
+			graphics.pose().pushMatrix();
+			graphics.pose().translate(getX(), getY() + 10);
 			// Rectangle thing
 			int x = getWidth() / 6;
 			int w = (int) (4 * getWidth() / 6f);
 			int y = 5; // 30 / 6
 			int h = 20;
 
-			GuiHelper.border(context, x, y + 1, w, h, CommonColors.WHITE);
+			GuiHelper.border(graphics, x, y + 1, w, h, CommonColors.WHITE);
 			PositionRule rule = modifiedWidget.rule;
 			for (int i = 0; i < 3; i++) {
 				for (int j = 0; j < 3; j++) {
@@ -185,10 +185,10 @@ class PositionRuleWidget extends AbstractContainerWidget {
 					int squareY = y + (j * 30) / 3;
 					PositionRule.Point point = (parent ? rule.parentPoint() : rule.thisPoint());
 					boolean selectedAnchor = point.horizontalPoint().ordinal() == i && point.verticalPoint().ordinal() == j;
-					boolean hoveredAnchor = mouseX >= getX() + i * getWidth() / 3 &&
-							mouseX < getX() + (i + 1) * getWidth() / 3 &&
-							mouseY >= getY() + 10 + j * 10 &&
-							mouseY < getY() + 10 + (j + 1) * 10;
+					boolean hoveredAnchor = graphics.mouseX() >= getX() + i * getWidth() / 3 &&
+							graphics.mouseX() < getX() + (i + 1) * getWidth() / 3 &&
+							graphics.mouseY() >= getY() + 10 + j * 10 &&
+							graphics.mouseY() < getY() + 10 + (j + 1) * 10;
 
 					if (hoveredAnchor) {
 						PositionRule.VerticalPoint[] verticalPoints = PositionRule.VerticalPoint.values();
@@ -196,10 +196,10 @@ class PositionRuleWidget extends AbstractContainerWidget {
 						hoveredPoint = new PositionRule.Point(verticalPoints[j], horizontalPoints[i]);
 					}
 
-					context.fill(squareX - 1, squareY - 1, squareX + 2, squareY + 2, hoveredAnchor ? CommonColors.RED : selectedAnchor ? CommonColors.YELLOW : CommonColors.WHITE);
+					graphics.fill(squareX - 1, squareY - 1, squareX + 2, squareY + 2, hoveredAnchor ? CommonColors.RED : selectedAnchor ? CommonColors.YELLOW : CommonColors.WHITE);
 				}
 			}
-			context.pose().popMatrix();
+			graphics.pose().popMatrix();
 		}
 
 		@Override

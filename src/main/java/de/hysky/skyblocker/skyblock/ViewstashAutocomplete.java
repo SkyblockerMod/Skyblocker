@@ -6,7 +6,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import de.hysky.skyblocker.utils.Utils;
 import de.hysky.skyblocker.utils.command.CommandUtils;
@@ -20,7 +20,7 @@ public class ViewstashAutocomplete {
 					.requires(_ -> Utils.isOnSkyblock())
 					.executes(CommandUtils.noOp)
 					.then(argument("stash", StringArgumentType.word())
-									.suggests((_, builder) -> SharedSuggestionProvider.suggest(Stream.of("material", "item"), builder))
+									.suggests((_, builder) -> SuggestionContext.suggest(Stream.of("material", "item"), builder))
 									.executes(CommandUtils.noOp)
 					).build();
 	}

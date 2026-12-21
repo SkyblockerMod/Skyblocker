@@ -1,15 +1,15 @@
-package de.hysky.skyblocker.skyblock.item;
+/*package de.hysky.skyblocker.skyblock.item;
 
 import java.time.Duration;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -79,35 +79,35 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		if (this.recipeBook.isVisible() && this.narrow) {
-			this.extractBackground(graphics, mouseX, mouseY, a);
-			this.recipeBook.extractRenderState(graphics, mouseX, mouseY, a);
+			this.extractBackground(graphics);
+			this.recipeBook.extractRenderState(graphics);
 		} else {
-			super.extractRenderState(graphics, mouseX, mouseY, a);
-			this.recipeBook.extractRenderState(graphics, mouseX, mouseY, a);
+			super.extractRenderState(graphics);
+			this.recipeBook.extractRenderState(graphics);
 			this.recipeBook.extractGhostRecipe(graphics, true);
 		}
-		this.extractTooltip(graphics, mouseX, mouseY);
-		this.recipeBook.extractTooltip(graphics, mouseX, mouseY, null);
+		this.extractTooltip(graphics);
+		this.recipeBook.extractTooltip(graphics, null);
 	}
 
 	@Override
-	protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
+	protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot) {
 		ItemStack stack = slot.getItem();
 		if (slot.index == 23 && stack.is(Items.BARRIER)) return;
 		if (stack.is(Items.STAINED_GLASS_PANE.gray()) && stack.getSkyblockId().isEmpty()) return;
-		super.extractSlot(graphics, slot, mouseX, mouseY);
+		super.extractSlot(graphics, slot);
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		int i = this.leftPos;
 		int j = (this.height - this.imageHeight) / 2;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, menu.mirrorverse ? MIRRORVERSE_TEXTURE.get() : TEXTURE.get(), i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, menu.mirrorverse ? MIRRORVERSE_TEXTURE.get() : TEXTURE.get(), i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 		//4 px of margin to allow some space for custom resource packs that have size differences on the crafting table/inventory textures
-		if (TEXTURE.isUsingFallback() && !menu.mirrorverse) graphics.blit(RenderPipelines.GUI_TEXTURED, QUICK_CRAFT, i + 143, j - 3, 0, 0, 37, 90, 37, 90);
+		if (TEXTURE.isUsingFallback() && !menu.mirrorverse) graphics.blit(GuiPipeline.TEXTURED, QUICK_CRAFT, i + 143, j - 3, 0, 0, 37, 90, 37, 90);
 	}
 
 	@Override
@@ -138,4 +138,4 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 		super.slotClicked(slot, slotId, button, actionType);
 		this.recipeBook.slotClicked(slot);
 	}
-}
+}*/

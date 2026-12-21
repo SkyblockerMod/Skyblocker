@@ -53,8 +53,8 @@ public abstract class AbstractSelectionPopup<W extends AbstractWidget> extends A
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-		super.extractBackground(context, mouseX, mouseY, delta);
+	public void extractBackground(GuiGraphicsExtractor context) {
+		super.extractBackground(context);
 		extractPopupBackground(context, gridWidget.getX(), gridWidget.getY(), gridWidget.getWidth(), gridWidget.getHeight());
 	}
 

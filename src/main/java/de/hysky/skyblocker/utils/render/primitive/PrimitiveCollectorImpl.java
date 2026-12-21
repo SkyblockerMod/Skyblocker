@@ -341,42 +341,42 @@ public final class PrimitiveCollectorImpl implements PrimitiveCollector {
 
 		if (!this.filledBoxStates.isEmpty()) {
 			if (this.isVulkan) {
-				submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new FilledBoxInstancedFeatureRenderer.Submit(this.filledBoxStates, camera, false));
+				submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new FilledBoxInstancedFeatureRenderer.Submit(this.filledBoxStates, camera));
 			} else {
-				submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new FilledBoxFeatureRenderer.Submit(this.filledBoxStates, camera, false));
+				submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new FilledBoxFeatureRenderer.Submit(this.filledBoxStates, camera));
 			}
 		}
 
 		if (!this.filledBoxThroughWallsStates.isEmpty()) {
 			if (this.isVulkan) {
-				submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new FilledBoxInstancedFeatureRenderer.Submit(this.filledBoxThroughWallsStates, camera, true));
+				submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new FilledBoxInstancedFeatureRenderer.Submit(this.filledBoxThroughWallsStates, camera));
 			} else {
-				submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new FilledBoxFeatureRenderer.Submit(this.filledBoxThroughWallsStates, camera, true));
+				submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new FilledBoxFeatureRenderer.Submit(this.filledBoxThroughWallsStates, camera));
 			}
 		}
 
 		if (!this.outlinedBoxStates.isEmpty()) {
 			if (this.isVulkan) {
-				submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new OutlinedBoxInstancedFeatureRenderer.Submit(this.outlinedBoxStates, camera, false));
+				submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new OutlinedBoxInstancedFeatureRenderer.Submit(this.outlinedBoxStates, camera));
 			} else {
-				submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new OutlinedBoxFeatureRenderer.Submit(this.outlinedBoxStates, camera, false));
+				submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new OutlinedBoxFeatureRenderer.Submit(this.outlinedBoxStates, camera));
 			}
 		}
 
 		if (!this.outlinedBoxThroughWallsStates.isEmpty()) {
 			if (this.isVulkan) {
-				submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new OutlinedBoxInstancedFeatureRenderer.Submit(this.outlinedBoxThroughWallsStates, camera, true));
+				submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new OutlinedBoxInstancedFeatureRenderer.Submit(this.outlinedBoxThroughWallsStates, camera));
 			} else {
-				submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new OutlinedBoxFeatureRenderer.Submit(this.outlinedBoxThroughWallsStates, camera, true));
+				submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new OutlinedBoxFeatureRenderer.Submit(this.outlinedBoxThroughWallsStates, camera));
 			}
 		}
 
 		if (!this.linesStates.isEmpty()) {
-			submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new LinesFeatureRenderer.Submit(this.linesStates, camera, false));
+			submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new LinesFeatureRenderer.Submit(this.linesStates, camera));
 		}
 
 		if (!this.linesThroughWallsStates.isEmpty()) {
-			submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new LinesFeatureRenderer.Submit(this.linesThroughWallsStates, camera, true));
+			submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new LinesFeatureRenderer.Submit(this.linesThroughWallsStates, camera));
 		}
 
 		if (!this.cursorLineStates.isEmpty()) {
@@ -384,19 +384,19 @@ public final class PrimitiveCollectorImpl implements PrimitiveCollector {
 		}
 
 		if (!this.quadStates.isEmpty()) {
-			submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new QuadFeatureRenderer.Submit(this.quadStates, camera, false));
+			submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new QuadFeatureRenderer.Submit(this.quadStates, camera));
 		}
 
 		if (!this.quadThroughWallsStates.isEmpty()) {
-			submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new QuadFeatureRenderer.Submit(this.quadThroughWallsStates, camera, true));
+			submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new QuadFeatureRenderer.Submit(this.quadThroughWallsStates, camera));
 		}
 
 		if (!this.texturedQuadStates.isEmpty()) {
-			submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new TexturedQuadFeatureRenderer.Submit(this.texturedQuadStates, camera, false));
+			submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new TexturedQuadFeatureRenderer.Submit(this.texturedQuadStates, camera));
 		}
 
 		if (!this.texturedQuadThroughWallsStates.isEmpty()) {
-			submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new TexturedQuadFeatureRenderer.Submit(this.texturedQuadThroughWallsStates, camera, true));
+			submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new TexturedQuadFeatureRenderer.Submit(this.texturedQuadThroughWallsStates, camera));
 		}
 
 		if (!this.blockHologramStates.isEmpty()) {

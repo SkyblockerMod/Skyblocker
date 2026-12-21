@@ -256,13 +256,14 @@ public class FinderSettingsContainer extends AbstractContainerWidget {
 		valueWidget.setStateAndSlots(RangedValueWidget.State.OPEN, min, max, backId);
 	}
 
+	@Override
 	public void setVisible(boolean visible) {
 		this.visible = visible;
-		if (floorSelector != null) this.floorSelector.visible = visible;
-		if (dungeonTypeSelector != null) this.dungeonTypeSelector.visible = visible;
-		if (classLevelRange != null) this.classLevelRange.visible = visible;
-		if (dungeonLevelRange != null) this.dungeonLevelRange.visible = visible;
-		if (sortGroupsSelector != null) this.sortGroupsSelector.visible = visible;
+		if (floorSelector != null) this.floorSelector.setVisible(visible);
+		if (dungeonTypeSelector != null) this.dungeonTypeSelector.setVisible(visible);
+		if (classLevelRange != null) this.classLevelRange.setVisible(visible);
+		if (dungeonLevelRange != null) this.dungeonLevelRange.setVisible(visible);
+		if (sortGroupsSelector != null) this.sortGroupsSelector.setVisible(visible);
 	}
 
 	public boolean canInteract(AbstractContainerWidget widget) {
@@ -282,15 +283,15 @@ public class FinderSettingsContainer extends AbstractContainerWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		if (!visible || !isInitialized) return;
-		if (this.classLevelRange != null) this.classLevelRange.extractRenderState(graphics, mouseX, mouseY, a);
-		if (this.dungeonLevelRange != null) this.dungeonLevelRange.extractRenderState(graphics, mouseX, mouseY, a);
+		if (this.classLevelRange != null) this.classLevelRange.extractRenderState(graphics);
+		if (this.dungeonLevelRange != null) this.dungeonLevelRange.extractRenderState(graphics);
 
 		// Render the dropdowns last to fix overlap issue.
-		if (this.sortGroupsSelector != null) this.sortGroupsSelector.extractRenderState(graphics, mouseX, mouseY, a);
-		if (this.floorSelector != null) this.floorSelector.extractRenderState(graphics, mouseX, mouseY, a);
-		if (this.dungeonTypeSelector != null) this.dungeonTypeSelector.extractRenderState(graphics, mouseX, mouseY, a);
+		if (this.sortGroupsSelector != null) this.sortGroupsSelector.extractRenderState(graphics);
+		if (this.floorSelector != null) this.floorSelector.extractRenderState(graphics);
+		if (this.dungeonTypeSelector != null) this.dungeonTypeSelector.extractRenderState(graphics);
 	}
 
 	@Override

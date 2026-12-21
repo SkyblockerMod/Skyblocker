@@ -8,16 +8,15 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
-import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
@@ -30,16 +29,11 @@ import de.hysky.skyblocker.utils.Utils;
 
 @Mixin(AbstractSignEditScreen.class)
 public abstract class AbstractSignEditScreenMixin extends Screen {
-
 	@Shadow
 	@Final
 	private String[] messages;
-
 	@Shadow
-	private int line;
-
-	@Shadow
-	private TextFieldHelper signField;
+	private AbstractSignEditScreen.SignLineEditBox[] signLines;
 
 	@Shadow
 	public abstract void onClose();
@@ -59,16 +53,23 @@ public abstract class AbstractSignEditScreenMixin extends Screen {
 		}
 	}
 
-	@Inject(method = "charTyped", at = @At("TAIL"))
-	private void skyblocker$charTyped(CharacterEvent event, CallbackInfoReturnable<Boolean> cir) {
-		if (event.codepoint() == ' ' && Utils.isOnSkyblock()
+	@ModifyVariable(method = "setMessage", at = @At("HEAD"))
+	private String skyblocker$charTyped(String message, @Local(name = "line") int line) {
+		if (message.charAt(message.length() - 1) == ' ' && Utils.isOnSkyblock()
 				&& SkyblockerConfigManager.get().helpers.bazaar.enableBazaarMax
-				&& isInputSign() && messages[3].equals("to order")) {
-			BazaarMax.INSTANCE.expandMax(signField, messages[line]);
+				&& this.isInputSign() && this.messages[3].equals("to order")) {
+			String newMessage = BazaarMax.INSTANCE.expandMax(message);
+
+			// Change the text box text to the new one
+			this.signLines[line].setValue(newMessage);
+
+			return newMessage;
 		}
+
+		return message;
 	}
 
-	@Inject(method = "extractRenderState", at = @At("HEAD"))
+	@Inject(method = "extractBackground", at = @At("HEAD"))
 	private void skyblocker$extractRenderStateSign(CallbackInfo ci, @Local(name = "graphics") GuiGraphicsExtractor graphics) {
 		if (Utils.isOnSkyblock()) {
 			var config = SkyblockerConfigManager.get();

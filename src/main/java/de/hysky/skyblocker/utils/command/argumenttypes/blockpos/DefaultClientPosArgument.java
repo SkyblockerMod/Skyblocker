@@ -4,12 +4,12 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.commands.arguments.coordinates.WorldCoordinate;
+import net.minecraft.commands.arguments.coordinates.WorldCoordinates;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
-public class DefaultClientPosArgument implements ClientPosArgument {
+public class DefaultClientPosArgument implements ClientCoordinates {
 	private final WorldCoordinate x;
 	private final WorldCoordinate y;
 	private final WorldCoordinate z;
@@ -66,11 +66,11 @@ public class DefaultClientPosArgument implements ClientPosArgument {
 				return new DefaultClientPosArgument(coordinateArgument, coordinateArgument2, coordinateArgument3);
 			} else {
 				reader.setCursor(i);
-				throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(reader);
+				throw WorldCoordinates.ERROR_NOT_COMPLETE_3D.createWithContext(reader);
 			}
 		} else {
 			reader.setCursor(i);
-			throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(reader);
+			throw WorldCoordinates.ERROR_NOT_COMPLETE_3D.createWithContext(reader);
 		}
 	}
 
@@ -86,11 +86,11 @@ public class DefaultClientPosArgument implements ClientPosArgument {
 				return new DefaultClientPosArgument(coordinateArgument, coordinateArgument2, coordinateArgument3);
 			} else {
 				reader.setCursor(i);
-				throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(reader);
+				throw WorldCoordinates.ERROR_NOT_COMPLETE_3D.createWithContext(reader);
 			}
 		} else {
 			reader.setCursor(i);
-			throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(reader);
+			throw WorldCoordinates.ERROR_NOT_COMPLETE_3D.createWithContext(reader);
 		}
 	}
 

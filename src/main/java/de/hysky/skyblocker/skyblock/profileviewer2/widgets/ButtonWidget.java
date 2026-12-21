@@ -1,9 +1,9 @@
 package de.hysky.skyblocker.skyblock.profileviewer2.widgets;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.render.GuiRenderer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.Identifier;
 
@@ -24,15 +24,15 @@ public class ButtonWidget extends Button {
 	}
 
 	@Override
-	public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractContents(GuiGraphicsExtractor graphics) {
 		if (this.isFocused() && this.isHovered()) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HIGHLIGHTED_TOGGLED, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+			graphics.blitSprite(GuiPipeline.TEXTURED, HIGHLIGHTED_TOGGLED, this.getX(), this.getY(), this.getWidth(), this.getHeight());
 		} else if (this.isFocused()) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, NORMAL_TOGGLED, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+			graphics.blitSprite(GuiPipeline.TEXTURED, NORMAL_TOGGLED, this.getX(), this.getY(), this.getWidth(), this.getHeight());
 		} else if (this.isHovered()) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HIGHLIGHTED, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+			graphics.blitSprite(GuiPipeline.TEXTURED, HIGHLIGHTED, this.getX(), this.getY(), this.getWidth(), this.getHeight());
 		} else {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, NORMAL, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+			graphics.blitSprite(GuiPipeline.TEXTURED, NORMAL, this.getX(), this.getY(), this.getWidth(), this.getHeight());
 		}
 
 		graphics.fakeItem(this.icon.getStackOrThrow(), this.getX() + (this.getWidth() - GuiRenderer.DEFAULT_ITEM_SIZE) / 2, this.getY() + (this.getHeight() - GuiRenderer.DEFAULT_ITEM_SIZE) / 2);
