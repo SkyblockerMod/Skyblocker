@@ -13,6 +13,7 @@ import net.minecraft.world.level.Level;
 
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
+import de.hysky.skyblocker.utils.ItemAbility;
 import de.hysky.skyblocker.utils.ItemUtils;
 
 public class ItemCooldowns {
@@ -42,7 +43,8 @@ public class ItemCooldowns {
 	private static InteractionResult onItemInteract(Player player, Level world, InteractionHand hand) {
 		if (!SkyblockerConfigManager.get().uiAndVisuals.itemCooldown.enableItemCooldowns)
 			return InteractionResult.PASS;
-		String usedItemId = player.getMainHandItem().getSkyblockId();
+		ItemStack stack = player.getMainHandItem();
+		String usedItemId = stack.getSkyblockId();
 		switch (usedItemId) {
 			case FIG_AXE_ID, FIGSTONE_ID, JUNGLE_AXE_ID, TREECAPITATOR_ID -> handleItemCooldown(usedItemId, 1000);
 			case SILK_EDGE_SWORD_ID, LEAPING_SWORD_ID -> handleItemCooldown(usedItemId, 1000);
@@ -52,9 +54,32 @@ public class ItemCooldowns {
 			case INK_WAND_ID, GIANTS_SWORD_ID -> handleItemCooldown(usedItemId, 30000);
 			case GREAT_SPOOK_STAFF_ID -> handleItemCooldown(GREAT_SPOOK_STAFF_ID, 60000);
 			// Handle any unlisted items if necessary
-			default -> {}
+			default -> handleLoreCooldown(stack, usedItemId, player.isShiftKeyDown());
 		}
 		return InteractionResult.PASS;
+	}
+
+	/**
+	 * Starts a cooldown for an item without a hardcoded entry, using the cooldown parsed from its lore.
+	 *
+	 * <p>Only right click abilities are considered, since this is called from {@link UseItemCallback}.
+	 * While sneaking, a sneak right click ability is preferred and the plain right click ability is the fallback.
+	 * Does nothing if the item has no right click ability with a {@code Cooldown: Xs} line.
+	 *
+	 * @param stack    the held item
+	 * @param itemId   the Skyblock id of the held item, empty if it is not a Skyblock item
+	 * @param sneaking whether the player is sneaking
+	 */
+	private static void handleLoreCooldown(ItemStack stack, String itemId, boolean sneaking) {
+		if (itemId.isEmpty()) return;
+		ItemAbility match = null;
+		for (ItemAbility ability : stack.skyblocker$getAbilities()) {
+			if (!ability.activation().isRightClick() || ability.cooldown().isEmpty()) continue;
+			boolean sneakAbility = ability.activation() == ItemAbility.Activation.SNEAK_RIGHT_CLICK;
+			if (sneakAbility == sneaking) { match = ability; break; }
+			if (!sneakAbility && match == null) match = ability; // plain right click also fires while sneaking
+		}
+		if (match != null) handleItemCooldown(itemId, match.cooldown().getAsInt() * 50);
 	}
 
 	// Method to handle item cooldowns with optional condition
