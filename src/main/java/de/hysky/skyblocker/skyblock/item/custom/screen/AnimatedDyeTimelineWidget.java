@@ -128,7 +128,7 @@ public class AnimatedDyeTimelineWidget extends AbstractContainerWidget implement
 		createGradientTexture();
 	}
 
-	private void createGradientTexture() {		
+	private void createGradientTexture() {
 		try (NativeImage image = new NativeImage(this.gradientTextureResources.textureView().getWidth(0), this.gradientTextureResources.textureView().getHeight(0), false)) {
 			long l = System.currentTimeMillis();
 

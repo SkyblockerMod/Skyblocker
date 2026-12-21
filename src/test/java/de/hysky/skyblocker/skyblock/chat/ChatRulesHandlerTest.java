@@ -23,6 +23,7 @@ class ChatRulesHandlerTest {
 		SharedConstants.tryDetectVersion();
 		Bootstrap.bootStrap();
 	}
+
 	@Test
 	void styleFromComponent() {
 		// these are real message components sent by hypixel, figured no better way to test
@@ -62,14 +63,14 @@ class ChatRulesHandlerTest {
 		Assertions.assertEquals("       ", TextTransformer.toLegacy(spacer));
 	}
 
-	//@Test
+	@Test
 	void formatText() {
 		//generate test text
 		MutableComponent testText = Component.literal("")
 				.append(Component.literal("test").withStyle(ChatFormatting.DARK_BLUE))
 				.append(Component.literal("line").withStyle(ChatFormatting.UNDERLINE))
 				.append(Component.literal("dark green").withStyle(ChatFormatting.DARK_GREEN))
-				.append(Component.literal("italic")).withStyle(ChatFormatting.ITALIC);
+				.append(Component.literal("italic").withStyle(ChatFormatting.ITALIC));
 
 		//generated text
 		MutableComponent text = ChatRulesHandler.formatText("&1test&nline&2dark green&oitalic");
