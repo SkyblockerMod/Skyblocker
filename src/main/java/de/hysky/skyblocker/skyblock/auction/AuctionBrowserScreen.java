@@ -1,4 +1,4 @@
-/*package de.hysky.skyblocker.skyblock.auction;
+package de.hysky.skyblocker.skyblock.auction;
 
 import java.awt.Color;
 import java.time.Duration;
@@ -22,6 +22,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -33,7 +36,6 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -75,6 +77,7 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 
 
 	// WIDGETS
+	private SlotGroup slotGroup;
 	private SortWidget sortWidget;
 	private AuctionTypeWidget auctionTypeWidget;
 	private RarityWidget rarityWidget;
@@ -175,22 +178,59 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 			graphics.blitSprite(GuiPipeline.TEXTURED, SCROLLER_TEXTURE, 156, (int) (18 + (float) (Math.min(currentPage, totalPages) - 1) / (totalPages - 1) * 37), 12, 15);
 
 		matrices.popMatrix();
-
-		this.extractTooltip(graphics);
 	}
 
-	@Override
-	protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
+	protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot) {
 		if (SkyblockerConfigManager.get().uiAndVisuals.fancyAuctionHouse.highlightCheapBIN && slot.hasItem() && isSlotHighlighted.getOrDefault(slot.index, false)) {
 			GuiHelper.border(graphics, slot.x, slot.y, 16, 16, new Color(0, 255, 0, 100).getRGB());
 		}
-		super.extractSlot(graphics, slot, mouseX, mouseY);
+		graphics.text(Minecraft.getInstance().font, String.valueOf(slot.index), slot.x, slot.y, CommonColors.WHITE);
 	}
 
 	@Override
-	protected void slotClicked(Slot slot, int slotId, int button, ContainerInput actionType) {
-		if (slotId >= menu.getRowCount() * 9) return;
-		super.slotClicked(slot, slotId, button, actionType);
+	protected void updateSlotWidgets() {
+		super.updateSlotWidgets();
+		if (this.slotGroups.size() != 3) return;
+		SlotGroup containerGroup = this.slotGroups.getFirst();
+		containerGroup.children().forEach(widget -> {
+			boolean shouldKeep = true;
+			int slotIndex = widget.slot().index;
+			if (slotIndex < 9 || slotIndex > 9 * (menu.getRowCount() - 1)) shouldKeep = false;
+			int colIndex = slotIndex % 9;
+			shouldKeep &= colIndex != 0 && colIndex != 1 && colIndex != 8;
+			if (!shouldKeep) {
+				widget.setVisible(false);
+				widget.active = false;
+			}
+		});
+		int colIndex = 0, rowIndex = 0;
+		for (SlotWidget slot : containerGroup.children()) {
+			if (!slot.isActive()) {
+				slot.setPosition(0, 0);
+				continue;
+			}
+			slot.setPosition(leftPos + colIndex * 18 + 7, topPos + rowIndex * 18 + 17);
+			colIndex += 1;
+			if (colIndex == 8) {
+				colIndex = 0;
+				rowIndex += 1;
+			}
+		}
+	}
+
+
+	@Override
+	protected void extractSlots(GuiGraphicsExtractor graphics) {
+		for (SlotGroup group : this.slotGroups) {
+			for (SlotWidget slotWidget : group.children()) {
+				if (slotWidget.slot().isActive()) {
+					this.updateQuickCrafting(slotWidget);
+					extractSlot(graphics, slotWidget.slot());
+				}
+			}
+
+			group.extractRenderState(graphics);
+		}
 	}
 
 	@Override
@@ -208,6 +248,10 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 		if (onSearchField((int) click.x(), (int) click.y())) {
 			clickSlot(SEARCH_BUTTON_SLOT);
 			return true;
+		}
+		for (GuiEventListener child : children()) {
+			if (child instanceof SlotGroup) continue;
+			if (child.mouseClicked(click, doubled)) return true;
 		}
 		return super.mouseClicked(click, doubled);
 	}
@@ -250,10 +294,8 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 					parsePage(stack);
 				}
 			}
-			case SORT_BUTTON_SLOT ->
-					sortWidget.setCurrent(SortWidget.Option.get(getOrdinal(stack.skyblocker$getLoreStrings())));
-			case AUCTION_TYPE_BUTTON_SLOT ->
-					auctionTypeWidget.setCurrent(AuctionTypeWidget.Option.get(getOrdinal(stack.skyblocker$getLoreStrings())));
+			case SORT_BUTTON_SLOT -> sortWidget.setCurrent(SortWidget.Option.get(getOrdinal(stack.skyblocker$getLoreStrings())));
+			case AUCTION_TYPE_BUTTON_SLOT -> auctionTypeWidget.setCurrent(AuctionTypeWidget.Option.get(getOrdinal(stack.skyblocker$getLoreStrings())));
 			case RARITY_BUTTON_SLOT -> {
 				int ordinal = getOrdinal(stack.skyblocker$getLoreStrings());
 				@SuppressWarnings("deprecation")
@@ -355,8 +397,8 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 	}
 
 	@Override
-	protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
-		return mouseX < (double) left - 32 || mouseY < (double) top || mouseX >= (double) (left + this.imageWidth) || mouseY >= (double) (top + this.imageHeight);
+	protected boolean hasClickedOutside(double mouseX, double mouseY) {
+		return mouseX < (double) this.leftPos - 32 || mouseY < (double) this.topPos || mouseX >= (double) (this.leftPos + this.imageWidth) || mouseY >= (double) (this.topPos + this.imageHeight);
 	}
 
 	private static class ScaledTextButtonWidget extends Button {
@@ -380,4 +422,4 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 			matrices.popMatrix();
 		}
 	}
-}*/
+}

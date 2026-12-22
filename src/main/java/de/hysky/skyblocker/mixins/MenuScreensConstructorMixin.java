@@ -2,6 +2,8 @@ package de.hysky.skyblocker.mixins;
 
 import java.util.Locale;
 
+import de.hysky.skyblocker.skyblock.auction.AuctionBrowserScreen;
+import de.hysky.skyblocker.skyblock.auction.AuctionHouseScreenHandler;
 import de.hysky.skyblocker.skyblock.item.SkyblockCraftingTableScreen;
 import de.hysky.skyblocker.skyblock.item.SkyblockCraftingTableScreenHandler;
 
@@ -63,7 +65,7 @@ public interface MenuScreensConstructorMixin<T extends AbstractContainerMenu> {
 			}
 
 			// Fancy AH
-			/*case ChestMenu containerScreenHandler when SkyblockerConfigManager.get().uiAndVisuals.fancyAuctionHouse.enabled && (nameLowercase.equals("auctions browser") || nameLowercase.startsWith("auctions: ")) -> {
+			case ChestMenu containerScreenHandler when SkyblockerConfigManager.get().uiAndVisuals.fancyAuctionHouse.enabled && (nameLowercase.equals("auctions browser") || nameLowercase.startsWith("auctions: ")) -> {
 				AuctionHouseScreenHandler auctionHouseScreenHandler = AuctionHouseScreenHandler.of(containerScreenHandler, false);
 				client.player.containerMenu = auctionHouseScreenHandler;
 
@@ -73,9 +75,9 @@ public interface MenuScreensConstructorMixin<T extends AbstractContainerMenu> {
 				}
 
 				ci.cancel();
-			}*/
+			}
 
-			/*case ChestMenu containerScreenHandler when SkyblockerConfigManager.get().uiAndVisuals.fancyAuctionHouse.enabled && nameLowercase.endsWith("auction view") -> {
+			case ChestMenu containerScreenHandler when SkyblockerConfigManager.get().uiAndVisuals.fancyAuctionHouse.enabled && nameLowercase.endsWith("auction view") -> {
 				AuctionHouseScreenHandler auctionHouseScreenHandler = AuctionHouseScreenHandler.of(containerScreenHandler, true);
 				client.player.containerMenu = auctionHouseScreenHandler;
 
@@ -85,7 +87,7 @@ public interface MenuScreensConstructorMixin<T extends AbstractContainerMenu> {
 				}
 
 				ci.cancel();
-			}*/
+			}
 
 			case ChestMenu containerScreenHandler when SkyblockerConfigManager.get().uiAndVisuals.fancyAuctionHouse.enabled && (nameLowercase.equals("confirm purchase") || nameLowercase.equals("confirm bid")) && client.gui.screen() instanceof AuctionViewScreen auctionViewScreen -> {
 				client.gui.setScreen(auctionViewScreen.getConfirmPurchasePopup(name));
