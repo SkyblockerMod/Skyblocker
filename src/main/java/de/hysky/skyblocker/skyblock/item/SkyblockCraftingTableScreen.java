@@ -23,7 +23,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import de.hysky.skyblocker.SkyblockerMod;
+import de.hysky.skyblocker.mixins.SlotGroupInvoker;
 import de.hysky.skyblocker.skyblock.itemlist.recipebook.SkyblockRecipeBookComponent;
+import de.hysky.skyblocker.utils.ContainerUtils;
 import de.hysky.skyblocker.utils.render.texture.FallbackedTexture;
 
 public class SkyblockCraftingTableScreen extends AbstractContainerScreen<SkyblockCraftingTableScreenHandler> {
@@ -72,6 +74,15 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 		this.addWidget(this.recipeBook);
 		this.setInitialFocus(this.recipeBook);
 		this.titleLabelX = 29;
+	}
+
+	@Override
+	protected void updateSlotWidgets() {
+		super.updateSlotWidgets();
+		ContainerUtils.getGroupOpt(this, Slot.Section.CONTAINER).ifPresent(group -> {
+			group.children().removeIf(slotWidget -> !slotWidget.isActive());
+			((SlotGroupInvoker) (Object) group).invokeUpdateBounds();
+		});
 	}
 
 	@Override
