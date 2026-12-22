@@ -157,6 +157,11 @@ public class SkyblockInventoryScreen extends InventoryScreen implements HoveredI
 	}
 
 	@Override
+	protected void repositionElements() {
+		updateSlotWidgets();
+	}
+
+	@Override
 	protected void onRecipeBookButtonClick() {
 		super.onRecipeBookButtonClick();
 		updateSlotWidgets();

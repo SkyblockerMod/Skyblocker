@@ -9,6 +9,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.inventory.SlotGroup;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -40,6 +41,7 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 	protected static final Identifier QUICK_CRAFT = SkyblockerMod.id("textures/gui/sprites/quick_craft/quick_craft_overlay.png");
 	private final SkyblockRecipeBookComponent recipeBook = new SkyblockRecipeBookComponent(menu);
 	private boolean narrow;
+	private ImageButton recipeBookButton;
 	private ImageButton moreCraftsButton;
 
 	public SkyblockCraftingTableScreen(SkyblockCraftingTableScreenHandler handler, Inventory inventory, Component title) {
@@ -51,13 +53,15 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 		super.init();
 		this.narrow = this.width < 379;
 		this.recipeBook.init(this.width, this.height, this.minecraft);
-		this.recipeBook.setPosition(this.leftPos - this.recipeBook.xOffset/2, this.topPos);
-		this.addRenderableWidget(new ImageButton(this.leftPos + 5, this.height / 2 - 49, 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
+//		this.recipeBook.setPosition(this.leftPos - this.recipeBook.xOffset, this.topPos);
+		recipeBookButton = new ImageButton(this.leftPos + 5, this.height / 2 - 49, 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
 			this.recipeBook.toggleVisibility();
 //			this.leftPos = this.recipeBook.updateScreenPosition(this.width, this.imageWidth);
 			button.setPosition(this.leftPos + 5, this.height / 2 - 49);
 			if (moreCraftsButton != null) moreCraftsButton.setPosition(this.leftPos + 152, this.topPos + 63);
-		}));
+		});
+		recipeBookButton.setTooltip(Tooltip.create(Component.translatable("narrator.button.recipe_book")));
+		addRenderableWidget(recipeBookButton);
 		if (!menu.mirrorverse) {
 			moreCraftsButton = new ImageButton(this.leftPos + 152, topPos + 63, 16, 16, MORE_CRAFTS_TEXTURES,
 					_ -> this.slotClicked(null, menu.slots.get(26).index, 0, ContainerInput.PICKUP));
@@ -135,6 +139,8 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 		if (this.narrow && this.recipeBook.isVisible()) {
 			return true;
 		}
+		if (recipeBookButton.mouseClicked(click, doubled)) return true;
+		if (moreCraftsButton.mouseClicked(click, doubled)) return true;
 		return super.mouseClicked(click, doubled);
 	}
 
