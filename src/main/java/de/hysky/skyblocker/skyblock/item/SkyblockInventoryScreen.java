@@ -147,6 +147,15 @@ public class SkyblockInventoryScreen extends InventoryScreen implements HoveredI
 		}
 	}
 
+	@Override
+	protected void updateSlotWidgets() {
+		super.updateSlotWidgets();
+		for (SlotWidget slotWidget : this.equipmentSlotWidgets) {
+			slotWidget.updateX(leftPos);
+			slotWidget.setY(slotWidget.slot().y + topPos - 1);
+		}
+	}
+
 	public static ItemStack[] getCurrentEquipmentSet() {
 		if (Utils.isInTheRift()) {
 			return EQUIPMENT_RIFT;
@@ -189,6 +198,9 @@ public class SkyblockInventoryScreen extends InventoryScreen implements HoveredI
 	public void extractBackground(GuiGraphicsExtractor graphics) {
 		super.extractBackground(graphics);
 		if (!BACKGROUND.isUsingFallback()) return;
+		for (SlotWidget slotWidget : equipmentSlotWidgets) {
+			graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_TEXTURE, slotWidget.getX(), slotWidget.getY(), 18, 18);
+		}
 		Slot slot = menu.slots.get(45);
 		graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_TEXTURE, leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18);
 	}
@@ -245,16 +257,8 @@ public class SkyblockInventoryScreen extends InventoryScreen implements HoveredI
 		}
 
 		@Override
-		public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
-			// FIXME skip this for the default one....
-			graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_TEXTURE, this.getX(), this.getY(), this.getWidth(), this.getHeight());
-			super.extractWidgetRenderState(graphics);
-		}
-
-		@Override
-		public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+		public void onClick(MouseButtonEvent event, boolean doubleClick) {
 			this.sendCommand();
-			return true;
 		}
 
 		@Override
