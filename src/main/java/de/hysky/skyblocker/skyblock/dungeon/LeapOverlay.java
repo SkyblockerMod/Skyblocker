@@ -279,7 +279,16 @@ public class LeapOverlay extends Screen implements ContainerListener {
 			return COMPARATOR.compare(this, o);
 		}
 
+		private boolean canLeapTo() {
+			return this.status == null;
+		}
+
 		private void clickSlot() {
+			// Block being able to leap to dead or offline players
+			if (!this.canLeapTo()) {
+				return;
+			}
+
 			CLIENT.gameMode.handleContainerInput(this.syncId(), this.slotId(), ContainerUtils.getContainerClickButton(InputConstants.MOUSE_BUTTON_LEFT), ContainerInput.PICKUP, CLIENT.player);
 			if (CONFIG.get().enableLeapMessage) {
 				MessageScheduler.INSTANCE.sendMessageAfterCooldown("/pc " + Constants.PREFIX.get().getString() + CONFIG.get().leapMessage.replaceAll("\\[name]", this.name), true);

@@ -13,9 +13,5 @@ public interface ItemPriceUpdateEvent {
 	/**
 	 * An event that is fired when all prices are updated.
 	 */
-	Event<ItemPriceUpdateEvent> ON_PRICE_UPDATE = EventFactory.createArrayBacked(ItemPriceUpdateEvent.class, listeners -> () -> {
-		for (ItemPriceUpdateEvent listener : listeners) {
-			listener.onPriceUpdate();
-		}
-	});
+	Event<ItemPriceUpdateEvent> ON_PRICE_UPDATE = EventFactory.create(ItemPriceUpdateEvent.class);
 }

@@ -61,7 +61,8 @@ public class BazaarHelper extends SimpleSlotTextAdder {
 		Matcher matcher = ItemUtils.getLoreLineIfMatch(item, FILLED_PATTERN);
 		if (matcher != null) {
 			List<String> lore = item.skyblocker$getLoreStrings();
-			if (!lore.isEmpty() && lore.getLast().equals("Click to claim!")) { //Only show the filled icon when there are items to claim
+			// Only show the filled icon when there are items to claim
+			if (!lore.isEmpty() && (lore.getLast().equals("Click to claim!") || lore.getLast().equals("Shift Left-click to claim into Sacks!"))) {
 				int filled = NumberUtils.toInt(matcher.group(1));
 				return SlotText.topLeftList(getFilledIcon(filled));
 			}
