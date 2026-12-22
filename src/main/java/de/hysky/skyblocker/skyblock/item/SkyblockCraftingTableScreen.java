@@ -2,8 +2,6 @@ package de.hysky.skyblocker.skyblock.item;
 
 import java.time.Duration;
 
-import org.jspecify.annotations.Nullable;
-
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
@@ -45,7 +43,7 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 	private final SkyblockRecipeBookComponent recipeBook = new SkyblockRecipeBookComponent(menu);
 	private boolean narrow;
 	private ImageButton recipeBookButton;
-	private @Nullable ImageButton moreCraftsButton;
+	private ImageButton moreCraftsButton;
 
 	public SkyblockCraftingTableScreen(SkyblockCraftingTableScreenHandler handler, Inventory inventory, Component title) {
 		super(handler, inventory, title);
@@ -161,6 +159,8 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 		if (this.narrow && this.recipeBook.isVisible()) {
 			return true;
 		}
+		if (recipeBookButton.mouseClicked(click, doubled)) return true;
+		if (moreCraftsButton.mouseClicked(click, doubled)) return true;
 		return super.mouseClicked(click, doubled);
 	}
 
