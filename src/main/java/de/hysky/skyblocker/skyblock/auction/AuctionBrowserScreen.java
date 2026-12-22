@@ -36,7 +36,6 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -180,9 +179,9 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 		matrices.popMatrix();
 	}
 
-	protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot) {
-		if (SkyblockerConfigManager.get().uiAndVisuals.fancyAuctionHouse.highlightCheapBIN && slot.hasItem() && isSlotHighlighted.getOrDefault(slot.index, false)) {
-			GuiHelper.border(graphics, slot.x, slot.y, 16, 16, new Color(0, 255, 0, 100).getRGB());
+	protected void extractSlot(GuiGraphicsExtractor graphics, SlotWidget slot) {
+		if (SkyblockerConfigManager.get().uiAndVisuals.fancyAuctionHouse.highlightCheapBIN && slot.slot().hasItem() && isSlotHighlighted.getOrDefault(slot.slot().index, false)) {
+			GuiHelper.border(graphics, slot.getX() + 1, slot.getY() + 1, 16, 16, new Color(0, 255, 0, 100).getRGB());
 		}
 	}
 
@@ -191,16 +190,13 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 		super.updateSlotWidgets();
 		if (this.slotGroups.size() != 3) return;
 		SlotGroup containerGroup = this.slotGroups.getFirst();
-		containerGroup.children().forEach(widget -> {
+		containerGroup.children().removeIf(widget -> {
 			boolean shouldKeep = true;
 			int slotIndex = widget.slot().index;
 			if (slotIndex < 9 || slotIndex > 9 * (menu.getRowCount() - 1)) shouldKeep = false;
 			int colIndex = slotIndex % 9;
 			shouldKeep &= colIndex != 0 && colIndex != 1 && colIndex != 8;
-			if (!shouldKeep) {
-				widget.setVisible(false);
-				widget.active = false;
-			}
+			return !shouldKeep;
 		});
 		int colIndex = 0, rowIndex = 0;
 		for (SlotWidget slot : containerGroup.children()) {
@@ -224,12 +220,18 @@ public class AuctionBrowserScreen extends AbstractCustomHypixelGUI<AuctionHouseS
 			for (SlotWidget slotWidget : group.children()) {
 				if (slotWidget.slot().isActive()) {
 					this.updateQuickCrafting(slotWidget);
-					extractSlot(graphics, slotWidget.slot());
+					extractSlot(graphics, slotWidget);
 				}
 			}
 
 			group.extractRenderState(graphics);
 		}
+	}
+
+	@Override
+	public void changeHandler(AuctionHouseScreenHandler newHandler) {
+		super.changeHandler(newHandler);
+		updateSlotWidgets();
 	}
 
 	@Override

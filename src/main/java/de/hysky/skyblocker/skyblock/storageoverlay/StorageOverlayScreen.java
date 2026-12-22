@@ -1,4 +1,4 @@
-/*package de.hysky.skyblocker.skyblock.storageoverlay;
+package de.hysky.skyblocker.skyblock.storageoverlay;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -23,6 +23,8 @@ import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -42,10 +44,12 @@ import net.minecraft.world.item.ItemStack;
 import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
+import de.hysky.skyblocker.mixins.SlotGroupInvoker;
 import de.hysky.skyblocker.skyblock.item.ItemProtection;
 import de.hysky.skyblocker.skyblock.item.background.ItemBackgroundManager;
 import de.hysky.skyblocker.skyblock.item.slottext.SlotTextManager;
 import de.hysky.skyblocker.skyblock.item.tooltip.BackpackPreview;
+import de.hysky.skyblocker.utils.ContainerUtils;
 import de.hysky.skyblocker.utils.ItemUtils;
 import de.hysky.skyblocker.utils.Utils;
 import de.hysky.skyblocker.utils.render.gui.SearchableGridWidget;
@@ -55,6 +59,7 @@ import de.hysky.skyblocker.utils.scheduler.MessageScheduler;
 import static de.hysky.skyblocker.skyblock.item.tooltip.BackpackPreview.getStorageIndexFromTitle;
 
 
+// TODO figure out how to scroll automatically to open backpack when navigating with the arrow keys
 public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlayScreenHandler> {
 	private static final Minecraft CLIENT = Minecraft.getInstance();
 	private static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
@@ -155,14 +160,14 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 		} else {
 			return "Backpack " + (index - 8);
 		}
-	}*/
+	}
 
 	/**
 	 * Temporarily hide the overlay and show normal backpack
 	 *
 	 * @param button button
 	 */
-	/*private void hide(Button button) {
+	private void hide(Button button) {
 		if (CLIENT.player == null) return;
 		CLIENT.player.containerMenu = defaultHandler;
 		CLIENT.gui.setScreen(new ContainerScreen(defaultHandler, CLIENT.player.getInventory(), name));
@@ -224,20 +229,45 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 		if (grid != null) {
 			grid.setY(this.topPos + 8);
 		}
-		handler.updateBackpackSlots(height);
 
 		//shift inventory slots and label
 		int change = getHeight() - oldHeight;
 		oldHeight = getHeight();
-		handler.shiftInventory(change);
+		shiftInventoryAndHotbarY(change);
 		this.inventoryLabelY += change;
 	}
 
+	private void shiftInventoryAndHotbarY(int change) {
+		ContainerUtils.tryOffsetSection(this, Slot.Section.INVENTORY, 0, change);
+		ContainerUtils.tryOffsetSection(this, Slot.Section.HOTBAR, 0, change);
+	}
+
 	@Override
-	protected boolean isHovering(Slot slot, double xm, double ym) {
-		// prevent clicking slots through search bar
-		// only affect the container and not the inventory slots
-		return super.isHovering(slot, xm, ym) && (grid == null || slot.container instanceof Inventory || grid.getGridRectangle().containsPoint((int) xm, (int) ym));
+	protected void updateSlotWidgets() {
+		super.updateSlotWidgets();
+		SlotGroup containerGroup = ContainerUtils.getGroup(this, Slot.Section.CONTAINER);
+		if (containerGroup != null) {
+			containerGroup.children().removeIf(widget -> !handler.isBackpack || widget.slot().index < 9);
+			((SlotGroupInvoker) (Object) containerGroup).invokeUpdateBounds();
+		}
+		final int change = getHeight() + 87 - handler.getRowCount() * 18 - 113;
+		shiftInventoryAndHotbarY(change);
+	}
+
+	@Override
+	protected @Nullable SlotWidget getHoveredSlot() {
+		double mouseX = this.minecraft.mouseHandler.getScaledXPos(this.minecraft.getWindow());
+		double mouseY = this.minecraft.mouseHandler.getScaledYPos(this.minecraft.getWindow());
+
+		for (SlotGroup group : this.slotGroups) {
+			for (SlotWidget slotWidget : group.children()) {
+				if (slotWidget.isMouseOver(mouseX, mouseY) && (grid == null || slotWidget.slot().container instanceof Inventory || grid.getGridRectangle().containsPoint((int) mouseX, (int) mouseY))) {
+					return slotWidget;
+				}
+			}
+		}
+
+		return null;
 	}
 
 	@Override
@@ -278,9 +308,30 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics) {
-		super.extractRenderState(graphics);
-		this.extractTooltip(graphics);
+	protected void extractSlots(GuiGraphicsExtractor graphics) {
+		for (SlotGroup group : this.slotGroups) {
+			boolean isContainer = grid != null && !group.children().isEmpty() && group.children().getFirst().slot().getSection() == Slot.Section.CONTAINER;
+			if (isContainer) {
+				ScreenRectangle rectangle = grid.getGridRectangle();
+				graphics.enableScissor(rectangle.left(), rectangle.top(), rectangle.right(), rectangle.bottom());
+			}
+			for (SlotWidget slotWidget : group.children()) {
+				if (slotWidget.slot().isActive()) {
+					this.updateQuickCrafting(slotWidget);
+				}
+			}
+
+			group.extractRenderState(graphics);
+
+			if (isContainer) {
+				graphics.disableScissor();
+				for (SlotWidget slotWidget : group.children()) {
+					if (slotWidget.slot().isActive() && grid.openBackpack != null && !grid.openBackpack.matchedSlots.get(slotWidget.slot().getContainerSlot())) {
+						graphics.fill(slotWidget.getX(), slotWidget.getY(), slotWidget.getRight(), slotWidget.getBottom(), NOT_MATCHED_COLOR);
+					}
+				}
+			}
+		}
 	}
 
 	@Override
@@ -301,36 +352,8 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 	}
 
 	@Override
-	protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot) {
-		if (slot.container instanceof Inventory || grid == null) {
-			super.extractSlot(graphics, slot, mouseX, mouseY);
-		} else {
-			//keep backpack slots within gui
-			ScreenRectangle rectangle = grid.getGridRectangle();
-			rectangle = new ScreenRectangle(rectangle.position().x() - leftPos, rectangle.position().y() - topPos, rectangle.width(), rectangle.height());
-			graphics.enableScissor(rectangle.left(), rectangle.top(), rectangle.right(), rectangle.bottom());
-			super.extractSlot(graphics, slot, mouseX, mouseY);
-			graphics.disableScissor();
-			if (grid.openBackpack != null && !grid.openBackpack.matchedSlots.get(slot.getContainerSlot())) {
-				graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, NOT_MATCHED_COLOR);
-			}
-		}
-
-	}
-
-	@Override
-	protected boolean hasClickedOutside(double mouseX, double mouseY, int xo, int yo) {
-		return super.hasClickedOutside(mouseX, mouseY, xo, yo) && (mouseX < getLeftPos() || mouseX > getLeftPos() + width || mouseY < this.topPos || mouseY > this.topPos + getHeight());
-	}
-
-	@Override
-	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-		//let scrolling happen if not scrolling item slot
-		if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-			return super.mouseScrolled(x, y, scrollX, scrollY);
-		}
-		return this.getChildAt(x, y).filter(child -> child.mouseScrolled(x, y, scrollX, scrollY)).isPresent();
-
+	protected boolean hasClickedOutside(double mouseX, double mouseY) {
+		return super.hasClickedOutside(mouseX, mouseY) && (mouseX < getLeftPos() || mouseX > getLeftPos() + width || mouseY < this.topPos || mouseY > this.topPos + getHeight());
 	}
 
 	@Override
@@ -348,7 +371,9 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 	public void removed() {
 		super.removed();
 		if (saveMousePosition) {
-			previousMousePosition = new Vector2d(minecraft.mouseHandler.xpos(), minecraft.mouseHandler.ypos());
+			double x = minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()) * minecraft.getWindow().getScreenWidth() / minecraft.getWindow().getGuiScaledWidth();
+			double y = minecraft.mouseHandler.getScaledYPos(minecraft.getWindow()) * minecraft.getWindow().getScreenHeight() / minecraft.getWindow().getGuiScaledHeight();
+			previousMousePosition = new Vector2d(x, y);
 		}
 	}
 
@@ -405,6 +430,7 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 		}
 
 		private void reload(Button button) {
+			button.setMessage(Component.literal("reloading :)"));
 			MessageScheduler.INSTANCE.sendMessageAfterCooldown("/storage", true);
 		}
 
@@ -430,7 +456,7 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 		@Override
 		public boolean isMouseOver(double mouseX, double mouseY) {
 			//let the mouse go though gui if the user is interacting with open backpack
-			if (hoveredSlot != null && getGridRectangle().containsPoint((int) mouseX, (int) mouseY)) {
+			if (getHoveredSlot() != null && getGridRectangle().containsPoint((int) mouseX, (int) mouseY)) {
 				return false;
 			}
 			return super.isMouseOver(mouseX, mouseY);
@@ -440,19 +466,7 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 		protected double scrollRate() {
 			return 15;
 		}
-
-		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
-			super.extractWidgetRenderState(context);
-
-			//make sure that when the open backpack is not being rendered the slots are also not rendered.
-			if (openBackpack != null && (openBackpack.getBottom() < getY() + HEADER_H || openBackpack.getY() >= getBottom())) {
-				handler.moveBackpackSlots(0, -1000, 9);
-			}
-
-		}
 	}
-
 
 	private class BackpackWidget extends AbstractWidget {
 		private final int rows;
@@ -462,9 +476,10 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 		private final BackpackPreview.Storage storage;
 		private final boolean open;
 		private final BitSet matchedSlots = new BitSet();
+		private final @Nullable SlotGroup group;
 
 
-		private BackpackWidget(int columns, int index, BackpackPreview.Storage storage, Boolean open) {
+		private BackpackWidget(int columns, int index, BackpackPreview.Storage storage, boolean open) {
 			int rows = Math.ceilDiv(storage.size() - 9, columns);
 			// if the storage is open use the handler to work out size
 			if (open) {
@@ -477,6 +492,11 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 			this.index = index;
 			this.storage = storage;
 			this.open = open;
+			if (open) {
+				group = ContainerUtils.getGroup(StorageOverlayScreen.this, Slot.Section.CONTAINER);
+			} else {
+				group = null;
+			}
 		}
 
 		private int size() {
@@ -586,12 +606,23 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 						graphics.fill(itemX, itemY, itemX + 16, itemY + 16, NOT_MATCHED_COLOR);
 					}
 				}
-			} else {
-				//move slots to fit this open backpack
-				handler.moveBackpackSlots(getX() - leftPos + 8, getY() - topPos + SLOT_SIZE, columns);
 			}
+		}
 
-
+		@Override
+		public void setY(int y) {
+			super.setY(y);
+			if (group != null) {
+				List<SlotWidget> containerSlots = group.children();
+				for (int i = 0; i < containerSlots.size(); i++) {
+					final int itemX = i % columns * 18;
+					final int itemY = i / columns * 18;
+					SlotWidget widget = containerSlots.get(i);
+					widget.setX(getX() + 7 + itemX);
+					widget.setY(getY() + SLOT_SIZE - 1 + itemY);
+				}
+				((SlotGroupInvoker) (Object) group).invokeUpdateBounds();
+			}
 		}
 
 		@Override
@@ -619,4 +650,4 @@ public class StorageOverlayScreen extends AbstractContainerScreen<StorageOverlay
 		protected void updateWidgetNarration(NarrationElementOutput output) {
 		}
 	}
-}*/
+}

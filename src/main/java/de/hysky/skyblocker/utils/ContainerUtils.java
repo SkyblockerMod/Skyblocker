@@ -1,5 +1,7 @@
 package de.hysky.skyblocker.utils;
 
+import java.util.Optional;
+
 import com.mojang.blaze3d.platform.InputConstants;
 import org.jspecify.annotations.Nullable;
 
@@ -8,6 +10,7 @@ import net.minecraft.client.gui.components.inventory.SlotGroup;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.world.inventory.Slot;
 
 /// Contains utilities for working with containers.
 public class ContainerUtils {
@@ -50,5 +53,29 @@ public class ContainerUtils {
 		}
 
 		return null;
+	}
+
+	public static @Nullable SlotGroup getGroup(AbstractContainerScreen<?> screen, Slot.Section section) {
+		for (SlotGroup group : screen.slotGroups) {
+			if (group.children().isEmpty()) continue;
+			if (group.children().getFirst().slot().getSection() != section) continue;
+			return group;
+		}
+		return null;
+	}
+
+	public static Optional<SlotGroup> getGroupOpt(AbstractContainerScreen<?> screen, Slot.Section section) {
+		return Optional.ofNullable(getGroup(screen, section));
+	}
+
+	public static void offsetGroup(SlotGroup group, int offsetX, int offsetY) {
+		group.children().forEach(widget -> widget.setPosition(widget.getX() + offsetX, widget.getY() + offsetY));
+		group.setPosition(group.getX() + offsetX, group.getY() + offsetY);
+	}
+
+	public static void tryOffsetSection(AbstractContainerScreen<?> screen, Slot.Section section, int offsetX, int offsetY) {
+		SlotGroup group = getGroup(screen, section);
+		if (group == null) return;
+		offsetGroup(group, offsetX, offsetY);
 	}
 }

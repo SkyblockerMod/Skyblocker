@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -47,15 +46,6 @@ record SkyblockCraftingTab(SkyblockRecipeBookComponent recipeBook, ItemStack ico
 				return true;
 			} else {
 				if (recipeBook.searchBox != null) {
-					boolean magnifyingGlassClicked = recipeBook.magnifierIconPlacement != null && recipeBook.magnifierIconPlacement.containsPoint(Mth.floor(click.x()), Mth.floor(click.y()));
-
-					if (magnifyingGlassClicked || recipeBook.searchBox.mouseClicked(click, doubled)) {
-						results.closeRecipeView();
-						recipeBook.searchBox.setFocused(true);
-
-						return true;
-					}
-					recipeBook.searchBox.setFocused(false);
 					return recipeBook.filterOption.mouseClicked(click, doubled);
 				}
 			}

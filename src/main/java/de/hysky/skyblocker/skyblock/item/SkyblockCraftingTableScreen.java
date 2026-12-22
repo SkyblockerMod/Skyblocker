@@ -21,7 +21,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import de.hysky.skyblocker.SkyblockerMod;
+import de.hysky.skyblocker.mixins.SlotGroupInvoker;
 import de.hysky.skyblocker.skyblock.itemlist.recipebook.SkyblockRecipeBookComponent;
+import de.hysky.skyblocker.utils.ContainerUtils;
 import de.hysky.skyblocker.utils.render.texture.FallbackedTexture;
 
 public class SkyblockCraftingTableScreen extends AbstractContainerScreen<SkyblockCraftingTableScreenHandler> {
@@ -52,12 +54,10 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 		super.init();
 		this.narrow = this.width < 379;
 		this.recipeBook.init(this.width, this.height, this.minecraft);
-//		this.recipeBook.setPosition(this.leftPos - this.recipeBook.xOffset, this.topPos);
 		recipeBookButton = new ImageButton(this.leftPos + 5, this.height / 2 - 49, 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
 			this.recipeBook.toggleVisibility();
-//			this.leftPos = this.recipeBook.updateScreenPosition(this.width, this.imageWidth);
+			this.updateScreenPositions();
 			button.setPosition(this.leftPos + 5, this.height / 2 - 49);
-			if (moreCraftsButton != null) moreCraftsButton.setPosition(this.leftPos + 152, this.topPos + 63);
 		});
 		recipeBookButton.setTooltip(Tooltip.create(Component.translatable("narrator.button.recipe_book")));
 		addRenderableWidget(recipeBookButton);
@@ -72,6 +72,15 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 		this.addWidget(this.recipeBook);
 		this.setInitialFocus(this.recipeBook);
 		this.titleLabelX = 29;
+	}
+
+	@Override
+	protected void updateSlotWidgets() {
+		super.updateSlotWidgets();
+		ContainerUtils.getGroupOpt(this, Slot.Section.CONTAINER).ifPresent(group -> {
+			group.children().removeIf(slotWidget -> !slotWidget.isActive());
+			((SlotGroupInvoker) (Object) group).invokeUpdateBounds();
+		});
 	}
 
 	@Override
@@ -111,7 +120,19 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 				slotWidget.extractRenderState(graphics);
 			}
 		}
+	}
 
+	@Override
+	public void updateScreenPositions() {
+		if (this.recipeBook.isVisible() && !this.recipeBook.isWidthTooNarrow()) {
+			this.leftPos = 177 + (this.width - this.imageWidth - 200) / 2;
+		} else {
+			this.leftPos = (this.width - this.imageWidth) / 2;
+		}
+		if (moreCraftsButton != null) moreCraftsButton.setPosition(this.leftPos + 152, this.topPos + 63);
+
+
+		super.updateScreenPositions();
 	}
 
 	@Override

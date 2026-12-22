@@ -148,8 +148,8 @@ public class SkyblockInventoryScreen extends InventoryScreen implements HoveredI
 	}
 
 	@Override
-	protected void updateSlotWidgets() {
-		super.updateSlotWidgets();
+	public void updateScreenPositions() {
+		super.updateScreenPositions();
 		for (SlotWidget slotWidget : this.equipmentSlotWidgets) {
 			slotWidget.updateX(leftPos);
 			slotWidget.setY(slotWidget.slot().y + topPos - 1);

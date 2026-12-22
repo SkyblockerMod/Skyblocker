@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.recipebook.GhostSlots;
@@ -33,6 +34,7 @@ import de.hysky.skyblocker.utils.render.gui.CyclingTextureWidget;
 /**
  * Based on {@link net.minecraft.client.gui.screens.recipebook.RecipeBookComponent}.
  */
+// FIXME VIC port this but like, goodly with container widgets
 public class SkyblockRecipeBookComponent extends RecipeBookComponent<NoopRecipeBookMenu> {
 	protected static final int IMAGE_WIDTH = RecipeBookComponent.IMAGE_WIDTH;
 	private static final int IMAGE_HEIGHT = RecipeBookComponent.IMAGE_HEIGHT;
@@ -58,14 +60,22 @@ public class SkyblockRecipeBookComponent extends RecipeBookComponent<NoopRecipeB
 		super(new NoopRecipeBookMenu(screenHandler.containerId), List.of());
 	}
 
+	private int screenWidth, screenHeight; // don't feel like doing a class tweaker yet :p
+
 	@Override
 	public void init(int parentWidth, int parentHeight, Minecraft client) {
+		this.screenWidth = parentWidth;
+		this.screenHeight = parentHeight;
 		super.init(parentWidth, parentHeight, client);
 	}
 
 	@Override
 	protected void initVisuals() {
 		this.xOffset = this.widthTooNarrow ? 0 : OFFSET_X_POSITION;
+		int recipeBookX0 = (this.screenWidth - 147) / 2;
+		this.setPosition(recipeBookX0 - this.xOffset, (this.screenHeight - 166) / 2);
+		this.children().clear();
+
 		int left = this.getX();
 		int top = this.getY();
 
@@ -78,6 +88,7 @@ public class SkyblockRecipeBookComponent extends RecipeBookComponent<NoopRecipeB
 			this.searchBox.setResponder(this::checkSearchStringUpdate);
 			this.searchBox.setHint(SEARCH_HINT);
 		}
+		((List<GuiEventListener>) this.children()).add(searchBox);
 
 		this.searchBox.setX(left + 25);
 		this.searchBox.setY(top + 13);
@@ -137,11 +148,13 @@ public class SkyblockRecipeBookComponent extends RecipeBookComponent<NoopRecipeB
 			}
 
 			this.currentTab.left().extractRenderState(graphics, left, top);
+			this.currentTab.left().extractTooltip(graphics, graphics.mouseX(), graphics.mouseY());
 		}
 	}
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+		if (super.mouseClicked(click, doubled)) return true;
 		if (this.isVisible() && !this.minecraft.player.isSpectator()) {
 			if (this.currentTab.left().mouseClicked(click, doubled)) {
 				return true;
@@ -180,15 +193,15 @@ public class SkyblockRecipeBookComponent extends RecipeBookComponent<NoopRecipeB
 	 */
 	//TODO redo
 	@Override
-	public boolean hasClickedOutside(double mouseX, double mouseY, int x, int y, int backgroundWidth, int backgroundHeight) {
+	public boolean hasClickedOutside(final double mx, final double my, final int leftPos, final int topPos, final int imageWidth, final int imageHeight) {
 		if (!this.isVisible()) {
 			return true;
-		} else {
-			boolean bl = mouseX < (double) x || mouseY < (double) y || mouseX >= (double) (x + backgroundWidth) || mouseY >= (double) (y + backgroundHeight);
-			boolean bl2 = (double) (x - 147) < mouseX && mouseX < (double) x && (double) y < mouseY && mouseY < (double) (y + backgroundHeight);
-
-			return bl && !bl2 && !this.currentTab.right().isHighlighted();
 		}
+
+		boolean clickedOutside = mx < leftPos || my < topPos || mx >= leftPos + imageWidth || my >= topPos + imageHeight;
+		boolean clickedOnRecipeBook = leftPos - 147 < mx && mx < leftPos && topPos < my && my < topPos + imageHeight;
+		boolean clickedOnTab = this.currentTab.right().isHighlighted();
+		return clickedOutside && !clickedOnRecipeBook && !clickedOnTab;
 	}
 
 	/**

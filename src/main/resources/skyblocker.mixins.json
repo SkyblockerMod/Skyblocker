@@ -57,6 +57,7 @@
 		"ScreenMixin",
 		"SkinManagerMixin",
 		"SkinTextureDownloaderMixin",
+		"SlotGroupInvoker",
 		"SlotWidgetMixin",
 		"SocialInteractionsPlayerListMixin",
 		"SynchedEntityDataMixin",
