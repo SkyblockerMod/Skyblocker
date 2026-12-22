@@ -69,7 +69,7 @@ public class LegacyItemStackFixer {
 		TooltipDisplay display = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT)
 				.withHidden(DataComponents.ATTRIBUTE_MODIFIERS, true)
 				.withHidden(DataComponents.ENCHANTMENTS, true);
-		setComponent.accept(stack, DataComponents.TOOLTIP_DISPLAY, display);
+		setComponent.accept(stack, DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(false, display.hideTooltip(), display.hiddenComponents()));
 
 		return stack;
 	}
