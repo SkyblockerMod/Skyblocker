@@ -13,15 +13,12 @@ accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	SEARCH_HINT	Lnet/minecraft/network/chat/Component;
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	searchBox	Lnet/minecraft/client/gui/components/EditBox;
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	magnifierIconPlacement	Lnet/minecraft/client/gui/navigation/ScreenRectangle;
-#accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	width	I
-#accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	height	I
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	xOffset	I
 accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	widthTooNarrow	Z
 extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	initVisuals	()V
-extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	checkSearchStringUpdate	(Ljava/lang/String;)V
 extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	updateCollections	(ZZ)V
 extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	updateTabs	(Z)V
-#extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	checkSearchStringUpdate	()V
+#extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	checkSearchStringUpdate	(Ljava/lang/String;)V
 extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	pirateSpeechForThePeople	(Ljava/lang/String;)V
 
 # Block Shapes
@@ -56,7 +53,6 @@ accessible	field	com/mojang/renderpearl/backend/opengl/GlBuffer	canPersistentMap
 # Custom Screens
 # Gets rid of a compiler error for Eclipse (I guess its more strict)
 accessible	class	net/minecraft/client/gui/components/AbstractSelectionList$Entry
-#extendable  method  net/minecraft/client/gui/screens/inventory/AbstractContainerScreen isHovering (Lnet/minecraft/world/inventory/Slot;DD)Z
 accessible	field	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	slotGroups	Ljava/util/List;
 accessible	method	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	updateQuickCrafting	(Lnet/minecraft/client/gui/components/inventory/SlotWidget;)V
 

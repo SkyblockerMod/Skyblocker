@@ -180,8 +180,8 @@ public class SkyblockInventoryScreen extends InventoryScreen implements HoveredI
 	@Override
 	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
 		for (SlotWidget equipmentSlot : this.equipmentSlotWidgets) {
-			if (equipmentSlot.mouseClicked(click, doubled)) {
-				return true;
+			if (equipmentSlot.isHovered()) {
+				return equipmentSlot.mouseClicked(click, doubled);
 			}
 		}
 
