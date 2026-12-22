@@ -53,6 +53,8 @@ accessible	field	com/mojang/renderpearl/backend/opengl/GlBuffer	canPersistentMap
 # Custom Screens
 # Gets rid of a compiler error for Eclipse (I guess its more strict)
 accessible	class	net/minecraft/client/gui/components/AbstractSelectionList$Entry
+accessible	field	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	slotGroups	Ljava/util/List;
+accessible	method	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	updateQuickCrafting	(Lnet/minecraft/client/gui/components/inventory/SlotWidget;)V
 
 # Quick Nav
 accessible	method	net/minecraft/client/gui/screens/Screen	addWidget	(Lnet/minecraft/client/gui/components/events/GuiEventListener;)Lnet/minecraft/client/gui/components/events/GuiEventListener;

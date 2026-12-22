@@ -60,7 +60,7 @@ public abstract class SlotWidgetMixin extends AbstractWidget {
 			@At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fakeItem(Lnet/minecraft/world/item/ItemStack;III)V"),
 			@At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/item/ItemStack;III)V"),
 			@At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V")
-			}, require = 3)
+	}, require = 3)
 	private ItemStack skyblocker$modifyItemDisplayStack(ItemStack stack) {
 		return this.skyblocker$modifyDisplayStack(stack, ContainerSolverManager.getCurrentSolver());
 	}
@@ -131,19 +131,21 @@ public abstract class SlotWidgetMixin extends AbstractWidget {
 
 	@Inject(method = "extractWidgetRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/item/ItemStack;III)V"))
 	private void skyblocker$drawOnItem(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+		int x = getX() + 1;
+		int y = getY() + 1;
 		if (Utils.isOnSkyblock()) {
 			// Item Backgrounds
-			ItemBackgroundManager.drawBackgrounds(this.slot.getItem(), graphics, this.getX(), this.getY());
+			ItemBackgroundManager.drawBackgrounds(this.slot.getItem(), graphics, x, y);
 
 			// Item Protection
 			if (ItemProtection.isItemProtected(this.slot.getItem())) {
-				ItemProtection.drawSlotIcon(graphics, this.getX(), this.getY());
+				ItemProtection.drawSlotIcon(graphics, x, y);
 			}
 		}
 
 		// Search - darken non-matching slots
 		if (InventorySearch.isSearching() && !InventorySearch.slotMatches(this.slot)) {
-			graphics.fill(this.getX(), this.getY(), this.getX() + 16, this.getY() + 16, 0xB0_000000);
+			graphics.fill(x, y, x + 16, y + 16, 0xB0_000000);
 		}
 	}
 
