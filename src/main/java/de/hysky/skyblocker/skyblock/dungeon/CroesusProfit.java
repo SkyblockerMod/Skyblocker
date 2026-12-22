@@ -35,7 +35,9 @@ import de.hysky.skyblocker.utils.render.gui.ColorHighlight;
 
 public class CroesusProfit extends SimpleContainerSolver implements TooltipAdder {
 	public static final CroesusProfit INSTANCE = new CroesusProfit();
-	/** Dungeon chests do not have the word "Chest" in their name unlike their Kuudra counterparts, for some reason... */
+	/**
+	 * Dungeon chests do not have the word "Chest" in their name unlike their Kuudra counterparts, for some reason...
+	 */
 	private static final Pattern DUNGEON_CHEST_PATTERN = Pattern.compile("^(?:Wood|Gold|Diamond|Emerald|Obsidian|Bedrock)$");
 	private static final Pattern KUUDRA_CHEST_PATTERN = Pattern.compile("^(?:Free|Paid) Chest$");
 
@@ -286,7 +288,8 @@ public class CroesusProfit extends SimpleContainerSolver implements TooltipAdder
 		Map.entry("Enchanted Book (Swarm I)", "ENCHANTMENT_ULTIMATE_SWARM_1"),
 		Map.entry("Enchanted Book (One For All I)", "ENCHANTMENT_ULTIMATE_ONE_FOR_ALL_1"),
 		Map.entry("Enchanted Book (Soul Eater I)", "ENCHANTMENT_ULTIMATE_SOUL_EATER_1"),  // ultimate books end
-		Map.entry("Enchanted Book (Infinite Quiver VI)", "ENCHANTMENT_INFINITE_QUIVER_6"),  // enchanted books start
+		Map.entry("Enchanted Book (Infinite Quiver VI)", "ENCHANTMENT_INFINITE_QUIVER_6"),
+		// enchanted books start
 		Map.entry("Enchanted Book (Infinite Quiver VII)", "ENCHANTMENT_INFINITE_QUIVER_7"),
 		Map.entry("Enchanted Book (Feather Falling VI)", "ENCHANTMENT_FEATHER_FALLING_6"),
 		Map.entry("Enchanted Book (Feather Falling VII)", "ENCHANTMENT_FEATHER_FALLING_7"),
@@ -295,7 +298,9 @@ public class CroesusProfit extends SimpleContainerSolver implements TooltipAdder
 		Map.entry("Enchanted Book (Rejuvenate III)", "ENCHANTMENT_REJUVENATE_3"),
 		Map.entry("Enchanted Book (Overload I)", "ENCHANTMENT_OVERLOAD_1"),
 		Map.entry("Enchanted Book (Lethality VI)", "ENCHANTMENT_LETHALITY_6"),
-		Map.entry("Enchanted Book (Thunderlord VII)", "ENCHANTMENT_THUNDERLORD_7"),  // enchanted books end
+		Map.entry("Enchanted Book (Thunderlord VII)", "ENCHANTMENT_THUNDERLORD_7"),
+		Map.entry("Enchanted Book (Giant Killer VII)", "ENCHANTMENT_GIANT_KILLER_7"),
+		// enchanted books end
 
 		Map.entry("Hot Potato Book", "HOT_POTATO_BOOK"),  // HPB, FPB, Recomb (universal drops)
 		Map.entry("Fuming Potato Book", "FUMING_POTATO_BOOK"),
@@ -400,7 +405,7 @@ public class CroesusProfit extends SimpleContainerSolver implements TooltipAdder
 		Map.entry("Wither Shard", "SHARD_WITHER"),
 		Map.entry("Apex Dragon Shard", "SHARD_APEX_DRAGON"),
 		Map.entry("Power Dragon Shard", "SHARD_POWER_DRAGON")
-		);
+	);
 
 	// The precedent has been set...
 	private static final Map<String, String> KUUDRA_DROPS_NAME_TO_API_ID = Map.ofEntries(
@@ -476,5 +481,5 @@ public class CroesusProfit extends SimpleContainerSolver implements TooltipAdder
 			Map.entry("Wheel of Fate", "WHEEL_OF_FATE"),
 			Map.entry("Ananke Feather", "ANANKE_FEATHER"),
 			Map.entry("Tentacle Dye", "TENTACLE_DYE")
-			);
+	);
 }
