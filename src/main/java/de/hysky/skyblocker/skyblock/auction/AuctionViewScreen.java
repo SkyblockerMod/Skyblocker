@@ -102,8 +102,9 @@ public class AuctionViewScreen extends AbstractCustomHypixelGUI<AuctionHouseScre
 	@Override
 	protected void updateSlotWidgets() {
 		super.updateSlotWidgets();
-		ContainerUtils.tryOffsetSection(this, Slot.Section.INVENTORY, 0, 2);
-		ContainerUtils.tryOffsetSection(this, Slot.Section.HOTBAR, 0, 2);
+		// Currently doing the offset in the screen handler, leaving this here in case if we switch off using the screen handler.
+		//ContainerUtils.tryOffsetSection(this, Slot.Section.INVENTORY, 0, 2);
+		//ContainerUtils.tryOffsetSection(this, Slot.Section.HOTBAR, 0, 2);
 		ContainerUtils.getGroupOpt(this, Slot.Section.CONTAINER).ifPresent(group -> {
 			group.children().clear();
 			((SlotGroupInvoker) (Object) group).invokeUpdateBounds();
