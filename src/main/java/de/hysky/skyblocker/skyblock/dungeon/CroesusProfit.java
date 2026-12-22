@@ -266,7 +266,8 @@ public class CroesusProfit extends SimpleContainerSolver implements TooltipAdder
 
 	// I did a thing :(
 	private static final Map<String, String> DUNGEON_DROPS_NAME_TO_API_ID = Map.ofEntries(
-		Map.entry("Enchanted Book (Ultimate Jerry I)", "ENCHANTMENT_ULTIMATE_JERRY_1"),    // ultimate books start
+		// ultimate books start
+		Map.entry("Enchanted Book (Ultimate Jerry I)", "ENCHANTMENT_ULTIMATE_JERRY_1"),
 		Map.entry("Enchanted Book (Ultimate Jerry II)", "ENCHANTMENT_ULTIMATE_JERRY_2"),
 		Map.entry("Enchanted Book (Ultimate Jerry III)", "ENCHANTMENT_ULTIMATE_JERRY_3"),
 		Map.entry("Enchanted Book (Bank I)", "ENCHANTMENT_ULTIMATE_BANK_1"),
@@ -287,9 +288,10 @@ public class CroesusProfit extends SimpleContainerSolver implements TooltipAdder
 		Map.entry("Enchanted Book (Legion I)", "ENCHANTMENT_ULTIMATE_LEGION_1"),
 		Map.entry("Enchanted Book (Swarm I)", "ENCHANTMENT_ULTIMATE_SWARM_1"),
 		Map.entry("Enchanted Book (One For All I)", "ENCHANTMENT_ULTIMATE_ONE_FOR_ALL_1"),
-		Map.entry("Enchanted Book (Soul Eater I)", "ENCHANTMENT_ULTIMATE_SOUL_EATER_1"),  // ultimate books end
-		Map.entry("Enchanted Book (Infinite Quiver VI)", "ENCHANTMENT_INFINITE_QUIVER_6"),
+		Map.entry("Enchanted Book (Soul Eater I)", "ENCHANTMENT_ULTIMATE_SOUL_EATER_1"),
+		// ultimate books end
 		// enchanted books start
+		Map.entry("Enchanted Book (Infinite Quiver VI)", "ENCHANTMENT_INFINITE_QUIVER_6"),
 		Map.entry("Enchanted Book (Infinite Quiver VII)", "ENCHANTMENT_INFINITE_QUIVER_7"),
 		Map.entry("Enchanted Book (Feather Falling VI)", "ENCHANTMENT_FEATHER_FALLING_6"),
 		Map.entry("Enchanted Book (Feather Falling VII)", "ENCHANTMENT_FEATHER_FALLING_7"),
@@ -298,8 +300,8 @@ public class CroesusProfit extends SimpleContainerSolver implements TooltipAdder
 		Map.entry("Enchanted Book (Rejuvenate III)", "ENCHANTMENT_REJUVENATE_3"),
 		Map.entry("Enchanted Book (Overload I)", "ENCHANTMENT_OVERLOAD_1"),
 		Map.entry("Enchanted Book (Lethality VI)", "ENCHANTMENT_LETHALITY_6"),
-		Map.entry("Enchanted Book (Thunderlord VII)", "ENCHANTMENT_THUNDERLORD_7"),
 		Map.entry("Enchanted Book (Giant Killer VII)", "ENCHANTMENT_GIANT_KILLER_7"),
+		Map.entry("Enchanted Book (Thunderlord VII)", "ENCHANTMENT_THUNDERLORD_7"),
 		// enchanted books end
 
 		Map.entry("Hot Potato Book", "HOT_POTATO_BOOK"),  // HPB, FPB, Recomb (universal drops)
