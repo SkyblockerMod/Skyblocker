@@ -5,12 +5,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import io.github.moulberry.repo.constants.AbiphoneContact;
 import org.jspecify.annotations.Nullable;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 
 import de.hysky.skyblocker.annotations.Init;
@@ -42,7 +42,7 @@ public class CallAutocomplete {
 		commandNode = literal("call")
 				.requires(_ -> Utils.isOnSkyblock())
 				.executes(CommandUtils.noOp)
-				.then(argument("contact", StringArgumentType.greedyString())
+				.then(argument("contact", StringArgument.greedyString())
 						.suggests((_, builder) -> SuggestionContext.suggest(suggestions, builder))
 						.executes(CommandUtils.noOp))
 				.build();

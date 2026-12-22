@@ -3,7 +3,6 @@ package de.hysky.skyblocker.skyblock;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
@@ -11,6 +10,7 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import org.jspecify.annotations.Nullable;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 
 import de.hysky.skyblocker.annotations.Init;
@@ -52,7 +52,7 @@ public class AuctionBazaarAutocomplete {
 		return literal(command)
 				.requires(_ -> Utils.isOnSkyblock())
 				.executes(CommandUtils.noOp)
-				.then(argument("item", StringArgumentType.greedyString())
+				.then(argument("item", StringArgument.greedyString())
 						.suggests((_, builder) -> SuggestionContext.suggest(suggester.get(), builder))
 						.executes(CommandUtils.noOp))
 				.build();

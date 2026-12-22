@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import com.google.gson.JsonParser;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -14,6 +13,7 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 
 import de.hysky.skyblocker.SkyblockerMod;
@@ -50,7 +50,7 @@ public final class ChaptersAutocomplete {
 		return literal(command)
 				.requires(_ -> Utils.isOnSkyblock())
 				.executes(CommandUtils.noOp)
-				.then(argument("island", StringArgumentType.string())
+				.then(argument("island", StringArgument.string())
 						.suggests((_, builder) -> SuggestionContext.suggest(locations, builder))
 						.executes(CommandUtils.noOp)
 				).build();

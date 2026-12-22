@@ -13,7 +13,6 @@ import java.util.stream.Stream;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
@@ -26,6 +25,7 @@ import org.slf4j.LoggerFactory;
 import net.azureaaron.hmapi.data.rank.PackageRank;
 import net.azureaaron.hmapi.data.rank.RankType;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 
 import de.hysky.skyblocker.SkyblockerMod;
@@ -96,7 +96,7 @@ public class WarpAutocomplete {
 		commandNode = literal("warp")
 				.requires(_ -> Utils.isOnSkyblock())
 				.executes(CommandUtils.noOp)
-				.then(argument("destination", StringArgumentType.greedyString())
+				.then(argument("destination", StringArgument.greedyString())
 						.suggests((_, builder) -> SuggestionContext.suggest(getEligibleWarps(warps), builder))
 						.executes(CommandUtils.noOp)
 				).build();
