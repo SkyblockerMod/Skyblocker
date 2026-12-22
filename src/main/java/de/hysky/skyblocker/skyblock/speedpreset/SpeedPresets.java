@@ -6,7 +6,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -16,6 +15,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 
 import de.hysky.skyblocker.SkyblockerMod;
@@ -45,7 +45,7 @@ public class SpeedPresets {
 		return ClientCommands.literal("setmaxspeed")
 				.requires(_ -> Utils.isOnSkyblock())
 				.executes(CommandUtils.noOp)
-				.then(ClientCommands.argument("preset", StringArgumentType.string())
+				.then(ClientCommands.argument("preset", StringArgument.string())
 						.suggests((_, builder) -> {
 							if (SkyblockerConfigManager.get().general.speedPresets.enableSpeedPresets && getInstance().presets.isLoaded()) {
 								return SuggestionContext.suggest(instance.getPresets().keySet(), builder);

@@ -10,8 +10,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.logging.LogUtils;
 import io.github.moulberry.repo.data.NEUItem;
@@ -20,6 +18,8 @@ import org.slf4j.Logger;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 
 import de.hysky.skyblocker.annotations.Init;
@@ -86,9 +86,9 @@ public class SackItemAutocomplete {
 		return literal(command)
 				.requires(_ -> Utils.isOnSkyblock())
 				.executes(CommandUtils.noOp)
-				.then(argument("item", StringArgumentType.greedyString())
+				.then(argument("item", StringArgument.greedyString())
 						.suggests((_, builder) -> SuggestionContext.suggest(sackItems, builder))
-						.then(argument("amount", IntegerArgumentType.integer(0))) // Adds a nice <amount> text to the suggestion when any number is entered after the item string
+						.then(argument("amount", IntegerArgument.integer(0))) // Adds a nice <amount> text to the suggestion when any number is entered after the item string
 						.executes(CommandUtils.noOp)
 				)
 				.build();

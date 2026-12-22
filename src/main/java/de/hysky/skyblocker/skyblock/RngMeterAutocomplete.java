@@ -15,6 +15,7 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 
 import de.hysky.skyblocker.SkyblockerMod;
@@ -52,10 +53,10 @@ public class RngMeterAutocomplete {
 		return literal(command)
 				.requires(_ -> Utils.isOnSkyblock())
 				.executes(CommandUtils.noOp)
-				.then(argument("type", StringArgumentType.string())
+				.then(argument("type", StringArgument.string())
 						.suggests((_, builder) -> SuggestionContext.suggest(rngMeters.keySet(), builder))
 						.executes(CommandUtils.noOp)
-						.then(argument("subtype", StringArgumentType.string())
+						.then(argument("subtype", StringArgument.string())
 								.suggests((context, builder) -> SuggestionContext.suggest(rngMeters.getOrDefault(StringArgumentType.getString(context, "type"), List.of()), builder))
 								.executes(CommandUtils.noOp)
 						)
