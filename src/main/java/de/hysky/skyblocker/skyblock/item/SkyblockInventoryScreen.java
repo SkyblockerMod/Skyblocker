@@ -156,6 +156,12 @@ public class SkyblockInventoryScreen extends InventoryScreen implements HoveredI
 		}
 	}
 
+	@Override
+	protected void onRecipeBookButtonClick() {
+		super.onRecipeBookButtonClick();
+		updateSlotWidgets();
+	}
+
 	public static ItemStack[] getCurrentEquipmentSet() {
 		if (Utils.isInTheRift()) {
 			return EQUIPMENT_RIFT;
