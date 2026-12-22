@@ -551,6 +551,7 @@ public class SearchOverManager {
 		if (CLIENT.player != null && sign != null) {
 			List<Component> messages = sign.getText(signTextSlot).getMessages(CLIENT.isTextFilteringEnabled());
 			CLIENT.player.connection.send(new ServerboundSignUpdatePacket(sign.getBlockPos(), List.of(split.left(), split.right(), messages.get(2).getString(), messages.get(3).getString()), signTextSlot));
+			sign = null;
 		}
 	}
 
