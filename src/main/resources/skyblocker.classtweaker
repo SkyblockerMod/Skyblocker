@@ -18,7 +18,7 @@ accessible	field	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent
 extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	initVisuals	()V
 extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	updateCollections	(ZZ)V
 extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	updateTabs	(Z)V
-#extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	checkSearchStringUpdate	(Ljava/lang/String;)V
+extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	checkSearchStringUpdate	(Ljava/lang/String;)V
 extendable	method	net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	pirateSpeechForThePeople	(Ljava/lang/String;)V
 
 # Block Shapes
