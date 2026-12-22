@@ -30,10 +30,12 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.CommonColors;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import de.hysky.skyblocker.SkyblockerMod;
+import de.hysky.skyblocker.mixins.SlotGroupInvoker;
 import de.hysky.skyblocker.utils.ContainerUtils;
 import de.hysky.skyblocker.utils.ItemUtils;
 import de.hysky.skyblocker.utils.Utils;
@@ -95,8 +97,17 @@ public class AuctionViewScreen extends AbstractCustomHypixelGUI<AuctionHouseScre
 				.build();
 		backButton.setTooltipDelay(Duration.ofSeconds(1));
 		addRenderableWidget(backButton);
+	}
 
-
+	@Override
+	protected void updateSlotWidgets() {
+		super.updateSlotWidgets();
+		ContainerUtils.tryOffsetSection(this, Slot.Section.INVENTORY, 0, 2);
+		ContainerUtils.tryOffsetSection(this, Slot.Section.HOTBAR, 0, 2);
+		ContainerUtils.getGroupOpt(this, Slot.Section.CONTAINER).ifPresent(group -> {
+			group.children().clear();
+			((SlotGroupInvoker) (Object) group).invokeUpdateBounds();
+		});
 	}
 
 	private void changeState(BuyState newState) {
@@ -186,17 +197,13 @@ public class AuctionViewScreen extends AbstractCustomHypixelGUI<AuctionHouseScre
 			}
 		}
 
-		//extractTooltip(graphics, mouseX, mouseY);
-	}
-
-	/*@Override
-	protected void extractTooltip(GuiGraphicsExtractor graphics, int x, int y) {
-		super.extractTooltip(graphics, x, y);
-		if (x > this.leftPos + 75 && x < this.leftPos + 75 + 26 && y > this.topPos + 13 && y < this.topPos + 13 + 26) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		if (mouseX > this.leftPos + 75 && mouseX < this.leftPos + 75 + 26 && mouseY > this.topPos + 13 && mouseY < this.topPos + 13 + 26) {
 			ItemStack itemStack = menu.getSlot(13).getItem();
-			graphics.setTooltipForNextFrame(this.font, itemStack, x, y);
+			graphics.setTooltipForNextFrame(this.font, itemStack, mouseX, mouseY);
 		}
-	}*/
+	}
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {

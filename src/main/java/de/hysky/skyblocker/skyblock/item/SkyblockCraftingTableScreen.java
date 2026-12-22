@@ -2,6 +2,8 @@ package de.hysky.skyblocker.skyblock.item;
 
 import java.time.Duration;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
@@ -41,7 +43,7 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 	private final SkyblockRecipeBookComponent recipeBook = new SkyblockRecipeBookComponent(menu);
 	private boolean narrow;
 	private ImageButton recipeBookButton;
-	private ImageButton moreCraftsButton;
+	private @Nullable ImageButton moreCraftsButton;
 
 	public SkyblockCraftingTableScreen(SkyblockCraftingTableScreenHandler handler, Inventory inventory, Component title) {
 		super(handler, inventory, title);
@@ -52,12 +54,10 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 		super.init();
 		this.narrow = this.width < 379;
 		this.recipeBook.init(this.width, this.height, this.minecraft);
-//		this.recipeBook.setPosition(this.leftPos - this.recipeBook.xOffset, this.topPos);
 		recipeBookButton = new ImageButton(this.leftPos + 5, this.height / 2 - 49, 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
 			this.recipeBook.toggleVisibility();
-//			this.leftPos = this.recipeBook.updateScreenPosition(this.width, this.imageWidth);
+			this.updateScreenPositions();
 			button.setPosition(this.leftPos + 5, this.height / 2 - 49);
-			if (moreCraftsButton != null) moreCraftsButton.setPosition(this.leftPos + 152, this.topPos + 63);
 		});
 		recipeBookButton.setTooltip(Tooltip.create(Component.translatable("narrator.button.recipe_book")));
 		addRenderableWidget(recipeBookButton);
@@ -111,7 +111,19 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 				slotWidget.extractRenderState(graphics);
 			}
 		}
+	}
 
+	@Override
+	public void updateScreenPositions() {
+		if (this.recipeBook.isVisible() && !this.recipeBook.isWidthTooNarrow()) {
+			this.leftPos = 177 + (this.width - this.imageWidth - 200) / 2;
+		} else {
+			this.leftPos = (this.width - this.imageWidth) / 2;
+		}
+		if (moreCraftsButton != null) moreCraftsButton.setPosition(this.leftPos + 152, this.topPos + 63);
+
+
+		super.updateScreenPositions();
 	}
 
 	@Override
@@ -138,8 +150,6 @@ public class SkyblockCraftingTableScreen extends AbstractContainerScreen<Skybloc
 		if (this.narrow && this.recipeBook.isVisible()) {
 			return true;
 		}
-		if (recipeBookButton.mouseClicked(click, doubled)) return true;
-		if (moreCraftsButton.mouseClicked(click, doubled)) return true;
 		return super.mouseClicked(click, doubled);
 	}
 
