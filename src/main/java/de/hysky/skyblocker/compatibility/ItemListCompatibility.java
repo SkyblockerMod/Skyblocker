@@ -16,11 +16,13 @@ import net.minecraft.client.renderer.Rect2i;
 
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
 import de.hysky.skyblocker.mixins.accessors.AbstractContainerScreenAccessor;
+import de.hysky.skyblocker.skyblock.auction.AuctionBrowserScreen;
 import de.hysky.skyblocker.skyblock.garden.GardenPlots;
 import de.hysky.skyblocker.skyblock.garden.visitor.VisitorHelper;
 import de.hysky.skyblocker.skyblock.item.ItemPrice;
 import de.hysky.skyblocker.skyblock.item.wikilookup.WikiLookupManager;
 import de.hysky.skyblocker.skyblock.museum.MuseumManager;
+import de.hysky.skyblocker.skyblock.storageoverlay.StorageOverlayScreen;
 import de.hysky.skyblocker.utils.Utils;
 import de.hysky.skyblocker.utils.hoveredItem.HoveredItemStackUtils;
 
@@ -44,15 +46,15 @@ public class ItemListCompatibility implements Plugin {
 			return VisitorHelper.getExclusionZones();
 		});
 
-		/*zones.addProvider(AuctionBrowserScreen.class, screen -> {
+		zones.addProvider(AuctionBrowserScreen.class, screen -> {
 			AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) screen;
 			return List.of(new Rect2i(accessor.getX() - 31, accessor.getY() + 2, 32, 28 * 6));
-		});*/
+		});
 
-		/*zones.addProvider(StorageOverlayScreen.class, screen -> List.of(
+		zones.addProvider(StorageOverlayScreen.class, screen -> List.of(
 				screen.getMainExclusionZone(),
 				screen.getButtonsExclusionZone()
-		));*/
+		));
 	}
 
 	/*@Override

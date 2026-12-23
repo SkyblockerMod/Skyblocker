@@ -43,6 +43,7 @@ import de.hysky.skyblocker.skyblock.itemlist.recipes.SkyblockForgeRecipe;
 import de.hysky.skyblocker.skyblock.itemlist.recipes.SkyblockKatUpgradeRecipe;
 import de.hysky.skyblocker.skyblock.itemlist.recipes.SkyblockNpcShopRecipe;
 import de.hysky.skyblocker.skyblock.museum.MuseumManager;
+import de.hysky.skyblocker.skyblock.storageoverlay.StorageOverlayScreen;
 import de.hysky.skyblocker.utils.EnchantedBookUtils;
 import de.hysky.skyblocker.utils.FlexibleItemStack;
 import de.hysky.skyblocker.utils.ItemUtils;
@@ -153,10 +154,10 @@ public class SkyblockerREIClientPlugin implements REIClientPlugin {
 					.toList();
 		});
 
-		/*zones.register(StorageOverlayScreen.class, screen -> List.of(
+		zones.register(StorageOverlayScreen.class, screen -> List.of(
 				rectangleFromRectangle(screen.getMainExclusionZone()),
 				rectangleFromRectangle(screen.getButtonsExclusionZone())
-		));*/
+		));
 	}
 
 	public Rectangle rectangleFromRectangle(Rect2i rect2i) {
