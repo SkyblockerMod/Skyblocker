@@ -138,6 +138,8 @@ public class UIAndVisualsConfig {
 
 		public boolean rememberOpened = false;
 
+		public boolean hideItemList = false;
+
 		// present in case we need to patch it out for x or y reason
 		public transient boolean doNotResetCursor = true;
 	}
