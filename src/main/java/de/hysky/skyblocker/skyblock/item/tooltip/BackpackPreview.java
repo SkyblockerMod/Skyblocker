@@ -38,6 +38,7 @@ import net.minecraft.world.item.Items;
 
 import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
+import de.hysky.skyblocker.mixins.accessors.GuiGraphicsExtractorInvoker;
 import de.hysky.skyblocker.skyblock.item.ItemProtection;
 import de.hysky.skyblocker.skyblock.item.background.ItemBackgroundManager;
 import de.hysky.skyblocker.skyblock.item.slottext.SlotTextManager;
@@ -201,16 +202,24 @@ public class BackpackPreview {
 		return storages;
 	}
 
-	public static boolean extractPreview(GuiGraphicsExtractor graphics, Screen screen, int index, int mouseXOverride, int mouseYOverride) {
+	/// Extracts the backpack preview as a deferred tooltip (renders above all other elements on the screen).
+	public static boolean extractPreview(GuiGraphicsExtractor graphics, Screen screen, int index) {
 		if (index >= 9 && index < 18) index -= 9;
 		else if (index >= 27 && index < 45) index -= 18;
 		else return false;
-
 		if (storages[index] == null) return false;
+
+		int index2 = index;
+		((GuiGraphicsExtractorInvoker) graphics).setDeferredTooltip(() -> extractPreviewInternal(graphics, screen, index2));
+
+		return true;
+	}
+
+	private static void extractPreviewInternal(GuiGraphicsExtractor graphics, Screen screen, int index) {
 		int rows = (storages[index].size() - 9) / 9;
 
-		int x = mouseXOverride + 184 >= screen.width ? mouseXOverride - 188 : mouseXOverride + 8;
-		int y = Math.max(0, mouseYOverride - 16);
+		int x = graphics.mouseX() + 184 >= screen.width ? graphics.mouseX() - 188 : graphics.mouseX() + 8;
+		int y = Math.max(0, graphics.mouseY() - 16);
 
 		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, 176, rows * 18 + 17, 256, 256);
 		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y + rows * 18 + 17, 0, 215, 176, 7, 256, 256);
@@ -233,8 +242,6 @@ public class BackpackPreview {
 			graphics.itemDecorations(textRenderer, currentStack, itemX, itemY);
 			SlotTextManager.extractSlotText(graphics, textRenderer, null, currentStack, i, itemX, itemY);
 		}
-
-		return true;
 	}
 
 	public static int getStorageIndexFromTitle(String title) {

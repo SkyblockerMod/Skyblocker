@@ -87,7 +87,7 @@ public abstract class SlotWidgetMixin extends AbstractWidget {
 
 	// Tooltip Hiding
 
-	@Inject(method = "extractTooltipForNextRenderPass", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "extractTooltipForNextRenderPass", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/inventory/SlotWidget;updateTooltip()V"), cancellable = true)
 	private void skyblocker$hideSlotTooltip(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		ItemStack stack = this.slot.getItem();
 
@@ -112,7 +112,7 @@ public abstract class SlotWidgetMixin extends AbstractWidget {
 
 		// Backpack Preview
 		boolean shiftDown = SkyblockerConfigManager.get().uiAndVisuals.backpackPreviewWithoutShift ^ GuiHelper.hasShiftDown();
-		if (shiftDown && screen.getTitle().getString().equals("Storage") && this.slot.container != this.minecraft.player.getInventory() && BackpackPreview.extractPreview(graphics, screen, this.slot.getContainerSlot(), this.getX(), this.getY())) {
+		if (shiftDown && screen.getTitle().getString().equals("Storage") && this.slot.container != this.minecraft.player.getInventory() && BackpackPreview.extractPreview(graphics, screen, this.slot.getContainerSlot())) {
 			ci.cancel();
 			return;
 		}

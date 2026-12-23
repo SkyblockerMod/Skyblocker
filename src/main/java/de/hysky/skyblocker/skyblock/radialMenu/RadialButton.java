@@ -102,7 +102,7 @@ public class RadialButton implements Renderable, GuiEventListener, LayoutElement
 		if (hovered && (GuiHelper.hasShiftDown() || SkyblockerConfigManager.get().uiAndVisuals.radialMenu.tooltipsWithoutShift)) {
 			// Backpack Preview
 			if (CLIENT.gui.screen() != null && CLIENT.gui.screen().getTitle().getString().equals("Storage")) {
-				BackpackPreview.extractPreview(graphics, CLIENT.gui.screen(), linkedSlot, graphics.mouseX(), graphics.mouseY());
+				BackpackPreview.extractPreview(graphics, CLIENT.gui.screen(), linkedSlot);
 			} else {
 				//normal tooltips
 				graphics.setTooltipForNextFrame(CLIENT.font, icon, graphics.mouseX(), graphics.mouseY());
