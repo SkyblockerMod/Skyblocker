@@ -24,26 +24,27 @@ public class FossilSolverTest {
 	}
 	@Test
 	public void testPossibleFossils() {
-		Assertions.assertEquals(287, POSSIBLE_STATES.size());
+		Assertions.assertEquals(204, POSSIBLE_STATES.size());
 	}
 
 	@Test
 	void testPartlyFoundFossil() {
+		//partial Spine fossil
 		TileGrid tileGrid = dummyContainer();
-		tileGrid.updateSlot(0, 2, TileState.FOSSIL);
-		tileGrid.updateSlot(0, 3, TileState.FOSSIL);
-		tileGrid.updateSlot(0, 4, TileState.FOSSIL);
-		tileGrid.updateSlot(0, 5, TileState.FOSSIL);
-		tileGrid.updateSlot(1, 5, TileState.FOSSIL);
-		Assertions.assertEquals(1, getFossilChance(tileGrid, null)[20]);
+		tileGrid.updateSlot(0, 0, TileState.FOSSIL);
+		tileGrid.updateSlot(1, 0, TileState.FOSSIL);
+		tileGrid.updateSlot(2, 0, TileState.FOSSIL);
+		tileGrid.updateSlot(3, 0, TileState.FOSSIL);
+		Assertions.assertEquals(1, getFossilChance(tileGrid, null)[5]);
 	}
 
 	@Test
 	void testPartlyFoundFossilWithPercentage() {
+		//partial Footprint fossil
 		TileGrid tileGrid = dummyContainer();
-		tileGrid.updateSlot(1, 0, TileState.FOSSIL);
-		tileGrid.updateSlot(3, 0, TileState.FOSSIL);
-		tileGrid.updateSlot(0, 1, TileState.FOSSIL);
+		tileGrid.updateSlot(0, 0, TileState.FOSSIL);
+		tileGrid.updateSlot(2, 0, TileState.FOSSIL);
+		tileGrid.updateSlot(4, 0, TileState.FOSSIL);
 		Assertions.assertEquals(1, getFossilChance(tileGrid, "7.7")[29]);
 	}
 

@@ -973,6 +973,16 @@
 			}
 		}
 	],
+	"discord": [
+		{
+			"id": "DISCORD",
+			"name": "Discord",
+			"display": {
+				"text": "⌬",
+				"color": "dark_purple"
+			}
+		}
+	],
 	"special": [
 		{
 			"id": "HYPIXEL",

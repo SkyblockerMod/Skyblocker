@@ -77,6 +77,8 @@ public class DungeonsConfig {
 	public static class DungeonMap {
 		public boolean enableMap = true;
 
+		public boolean showScoreMap = false;
+
 		public boolean fancyMap = true;
 
 		public boolean showSelfHead = true;

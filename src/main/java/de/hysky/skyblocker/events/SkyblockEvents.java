@@ -11,52 +11,23 @@ import de.hysky.skyblocker.utils.purse.PurseChangeCause;
 
 @Environment(EnvType.CLIENT)
 public final class SkyblockEvents {
-	public static final Event<SkyblockJoin> JOIN = EventFactory.createArrayBacked(SkyblockJoin.class, callbacks -> () -> {
-		for (SkyblockEvents.SkyblockJoin callback : callbacks) {
-			callback.onSkyblockJoin();
-		}
-	});
+	public static final Event<SkyblockJoin> JOIN = EventFactory.create(SkyblockJoin.class);
 
-	public static final Event<SkyblockLeave> LEAVE = EventFactory.createArrayBacked(SkyblockLeave.class, callbacks -> () -> {
-		for (SkyblockLeave callback : callbacks) {
-			callback.onSkyblockLeave();
-		}
-	});
+	public static final Event<SkyblockLeave> LEAVE = EventFactory.create(SkyblockLeave.class);
 
-	public static final Event<SkyblockLocationChange> LOCATION_CHANGE = EventFactory.createArrayBacked(SkyblockLocationChange.class, callbacks -> location -> {
-		for (SkyblockLocationChange callback : callbacks) {
-			callback.onSkyblockLocationChange(location);
-		}
-	});
+	public static final Event<SkyblockLocationChange> LOCATION_CHANGE = EventFactory.create(SkyblockLocationChange.class);
 
-	public static final Event<SkyblockAreaChange> AREA_CHANGE = EventFactory.createArrayBacked(SkyblockAreaChange.class, callbacks -> area -> {
-		for (SkyblockAreaChange callback : callbacks) {
-			callback.onSkyblockAreaChange(area);
-		}
-	});
-
+	public static final Event<SkyblockAreaChange> AREA_CHANGE = EventFactory.create(SkyblockAreaChange.class);
 	/**
 	 * Called when the player's Skyblock profile changes.
 	 *
 	 * @implNote This is called upon receiving the chat message for the profile change rather than the exact moment of profile change, so it may be delayed by a few seconds.
 	 */
-	public static final Event<ProfileChange> PROFILE_CHANGE = EventFactory.createArrayBacked(ProfileChange.class, callbacks -> (prev, profile) -> {
-		for (ProfileChange callback : callbacks) {
-			callback.onSkyblockProfileChange(prev, profile);
-		}
-	});
+	public static final Event<ProfileChange> PROFILE_CHANGE = EventFactory.create(ProfileChange.class);
 
-	public static final Event<PurseChange> PURSE_CHANGE = EventFactory.createArrayBacked(PurseChange.class, callbacks -> (diff, cause) -> {
-		for (PurseChange callback : callbacks) {
-			callback.onPurseChange(diff, cause);
-		}
-	});
+	public static final Event<PurseChange> PURSE_CHANGE = EventFactory.create(PurseChange.class);
 
-	public static final Event<MayorChange> MAYOR_CHANGE = EventFactory.createArrayBacked(MayorChange.class, callbacks -> () -> {
-		for (MayorChange callback : callbacks) {
-			callback.onMayorChange();
-		}
-	});
+	public static final Event<MayorChange> MAYOR_CHANGE = EventFactory.create(MayorChange.class);
 
 	@Environment(EnvType.CLIENT)
 	@FunctionalInterface

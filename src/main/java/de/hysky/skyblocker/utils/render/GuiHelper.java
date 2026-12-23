@@ -5,13 +5,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import org.joml.Matrix3x2f;
 import org.joml.Vector2f;
 
@@ -72,9 +72,10 @@ public class GuiHelper {
 
 	/**
 	 * Extracts shape with given vertices. Note the vertices must be in the right or for this to work properly this function does not sort them for you.
+	 *
 	 * @param graphics gui graphics extractor
 	 * @param vertices vertices of shape
-	 * @param color color of shape
+	 * @param color    color of shape
 	 */
 	public static void customShape(GuiGraphicsExtractor graphics, List<Vector2f> vertices, int color) {
 		graphics.guiRenderState.addGuiElement(new GuiCustomShapeRenderState(RenderPipelines.GUI, TextureSetup.noTexture(), new Matrix3x2f(graphics.pose()), vertices, color, graphics.scissorStack.peek()));
@@ -135,6 +136,10 @@ public class GuiHelper {
 		int vertexColour = ARGB.color(radius, 255, 255);
 
 		((GuiGraphicsExtractorInvoker) graphics).invokeInnerFill(SkyblockerRenderPipelines.BLURRED_RECTANGLE, TextureSetup.singleTexture(blitTextureView, sampler), x0, y0, x1, y1, vertexColour, null);
+	}
+
+	public static void onWindowResize() {
+		blitIndexForFrame = -1;
 	}
 
 	public static void updateScreenBlitTexture() {

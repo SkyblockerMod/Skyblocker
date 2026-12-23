@@ -1,3 +1,159 @@
+# Release 6.12.0 (Beta 3)
+
+## Highlight
+* Add NPC Price Only option for Chest Value
+* Add Not Very Moldy Bread to Protected Consumables
+* Improve Enchanted Book Wiki Links
+* Improve sorting of items in the Recipe Book
+* Improve Fancy Tab editing interface
+* Fix Sack Message Price Value using Incorrect Items
+* Fix Golemforge Fairy Soul Trivia Question
+* Fix Room Preview not working on 26.3+
+* Fix name for two Dungeon Rooms
+
+## What's Changed
+* Fix Golemforge fairy souls question by @AzureAaron in https://github.com/SkyblockerMod/Skyblocker/pull/2844
+* fix gl error spam on mac with GLA by @dogfountain in https://github.com/SkyblockerMod/Skyblocker/pull/2834
+* Various Room Preview Fixes by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2847
+* make fancy tab a bit easier to deal with by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2779
+* Add not very moldy bread to protected consumables by @TheTerrariaGuy in https://github.com/SkyblockerMod/Skyblocker/pull/2792
+* improvement: Use generated invokers for the events by @AvrgUser in https://github.com/SkyblockerMod/Skyblocker/pull/2835
+* Sort pets in the item list by type and rarity by @ejerram1 in https://github.com/SkyblockerMod/Skyblocker/pull/2849
+* Fix Bazaar Helper Not Working on Buy Orders With Sackable Items by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2852
+* Fix sack message price ignoring items with duplicate names by @goldkunibert in https://github.com/SkyblockerMod/Skyblocker/pull/2784
+* show sweep details HUD only when holding a foraging axe by @legentpc in https://github.com/SkyblockerMod/Skyblocker/pull/2810
+* Use the repo wiki link for enchanted books by @ejerram1 in https://github.com/SkyblockerMod/Skyblocker/pull/2850
+* NPC price only option for ChestValue by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2781
+
+## New Contributors
+* @dogfountain made their first contribution in https://github.com/SkyblockerMod/Skyblocker/pull/2834
+* @AvrgUser made their first contribution in https://github.com/SkyblockerMod/Skyblocker/pull/2835
+* @ejerram1 made their first contribution in https://github.com/SkyblockerMod/Skyblocker/pull/2849
+* @goldkunibert made their first contribution in https://github.com/SkyblockerMod/Skyblocker/pull/2784
+
+**Full Changelog**: https://github.com/SkyblockerMod/Skyblocker/compare/v6.12.0-beta.2+26.3...v6.12.0-beta.3+26.3
+
+___
+
+# Release 6.12.0 (Beta 2)
+
+## Highlight
+* Dungeon Map now appears as soon as the run starts
+* Dead players no longer mess up Leap Menu ordering
+* Update Quiz Solver minion answer
+* Improve Boulder Solver
+* Add support for Sven T5 Minibosses for highlights
+* Add support for Sven T5 XP in the Slayer HUD
+* Add support for new Golemforge Ores in Pickobulus Helper
+* Add support for new minions in the Fancy HUD
+* Add Giant Killer 7 and Sharpness 7 to Dungeon/Rare Drop Special Effects
+* Update "Gold Mine" to "Golemforge"
+* Update Enchantment Abbreviations for 0.28
+* Change "Unknown" to "Everywhere" in Waypoints screen
+* Remove BBE breaks clause
+* Remove Claw and Helix fossils from Fossil Solver
+* Fix Accessory Helper not tracking accessories
+* Fix Rare Drop Special Effects not detecting some drop messages
+* Fix outdated Bits Helper prices
+* Fix Sweep Overlay warning potentially showing as soon as you join a new server
+* Fix Brass display in Garden Tab Widget
+* Fix Trophy Fish widget in the Crimson Isle having two buttons
+* Fix Upcoming Events toast tooltip spacing
+* Fix items in the Profile Viewer
+* Fix Custom Armor Trim command suggestions
+* Fix Chat Confirmation Prompt Helper not working
+
+## What's Changed
+* Some small fixes for 26.3 by @kevinthegreat1 in https://github.com/SkyblockerMod/Skyblocker/pull/2831
+* RareDropSpecialEffects: log when item can't be found in repo and tweak regex by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2809
+* remove claw and helix fossils from excavator solver by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2824
+* Use Mort's First Message For Dungeon Started Event by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2252
+* remove BBE breaks for recent versions by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2832
+* make it clearer that UNKNOWN is "everywhere" in waypoints screen by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2820
+* Add new ores to PickobulusHelper by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2836
+* Enchantment Abbreviations 0.28 by @Bedrock-Armor in https://github.com/SkyblockerMod/Skyblocker/pull/2839
+* fix sweep overlay warning showing up as soon as you load in by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2788
+* fix #2567 by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2790
+* fix accessory helper after hypixel update by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2811
+* Boulder solver improvements by @kevinthegreat1 in https://github.com/SkyblockerMod/Skyblocker/pull/2752
+* Update unique minions count by @AzureAaron in https://github.com/SkyblockerMod/Skyblocker/pull/2838
+* Fix Chat ConfirmationPromptHelper by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2755
+
+
+**Full Changelog**: https://github.com/SkyblockerMod/Skyblocker/compare/v6.12.0-beta.1+26.3...v6.12.0-beta.2+26.3
+
+___
+
+# Release 6.12.0 (Beta 1)
+
+## Highlight
+* Update to 26.3
+  * Has full support for Improved Transparency (OIT)
+* Fix HTTP sockets not closing
+* Fix NEU repo update problems
+* Fix Looting Enchantment Abbreviation not working
+* Fix Slayer Boss Bar not working
+* Fix McGrubber count updater
+* Fix Item Ability detection
+* Fix Map Blur causing crash when the window gets resized
+
+## What's Changed
+* fix SlayerBossBar regex by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2805
+* looting_new Enchantment Abbreviation by @Bedrock-Armor in https://github.com/SkyblockerMod/Skyblocker/pull/2814
+* Remove Enrichment Swapper from BitsHelper by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2794
+* Fix Phoenix Pet Loading in PV2 by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2816
+* refresh http client every 20 minutes by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2806
+* Fix Ability Name Pattern by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2815
+* redownload repo on JGitInternalException by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2808
+* fix mc grubber updater by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2791
+* Fix Map Blur crash when resizing game window by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2822
+* 26.3 by @AzureAaron in https://github.com/SkyblockerMod/Skyblocker/pull/2828
+
+
+**Full Changelog**: https://github.com/SkyblockerMod/Skyblocker/compare/v6.11.0+26.2...v6.12.0-beta.1+26.3
+
+___
+
+# Release 6.11.0
+
+## Highlight
+* Add outline option to Teleport Overlay
+* Add Rare Crops Chat Filter
+* Add Critter Capsule Helper
+* Add Bazaar Max Item Quantity Helper
+* Fix Storage Overlay not scrolling initialy to the open page
+* Fix Forge widget showing when empty
+* Fix Special and Very Special Phoenix Pet not showing correctly
+* Fix Shortcuts mod incompatibility issue
+* Fix Custom Item Models not working when using Catharsis
+* Fix Animated Custom Heads not being selectable
+* Fix Inventory Search mod incompatibility issue
+* Reorganize Dungeon Messages
+
+## What's Changed
+* make solver handler loop thread safe by @TheTerrariaGuy in https://github.com/SkyblockerMod/Skyblocker/pull/2758
+* Merge dungeon messages into single category by @LJNeon in https://github.com/SkyblockerMod/Skyblocker/pull/2712
+* Add outline options to teleport overlay highlight by @LJNeon in https://github.com/SkyblockerMod/Skyblocker/pull/2701
+* Add rare crops chat filter by @LJNeon in https://github.com/SkyblockerMod/Skyblocker/pull/2542
+* Critter capsule helper by @olim88 in https://github.com/SkyblockerMod/Skyblocker/pull/2669
+* remove hiding an ElementBasedWidget if it's empty by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2750
+* Fix Phoenix Pet ItemStackBuilder issue by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2765
+* New Feature - Galatea Invisibug highlight by @IBeHunting in https://github.com/SkyblockerMod/Skyblocker/pull/2497
+* Bazaar max item amount alias by @TheTerrariaGuy in https://github.com/SkyblockerMod/Skyblocker/pull/2700
+* replace all* formatting codes with components by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2744
+* fix(shortcuts): stop pressed keys list from leaking duplicates on key repeat by @lunaynx in https://github.com/SkyblockerMod/Skyblocker/pull/2764
+* fix custom models not working with catharsis by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2754
+* Scroll storage overlay to the open backpack/ender chest by @CubityFirst in https://github.com/SkyblockerMod/Skyblocker/pull/2771
+* a few bug fixes by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2778
+* Translations update from hysky translate by @Weblate-LifeIsAParadox in https://github.com/SkyblockerMod/Skyblocker/pull/2759
+
+## New Contributors
+* @CubityFirst made their first contribution in https://github.com/SkyblockerMod/Skyblocker/pull/2771
+
+**Full Changelog**: https://github.com/SkyblockerMod/Skyblocker/compare/v6.10.4+26.2...v6.11.0+26.2
+
+___
+
 # Release 6.10.4
 
 ## Highlight

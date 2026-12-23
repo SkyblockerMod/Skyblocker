@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -26,7 +27,7 @@ public class FossilCalculations {
 	 */
 	protected static int minimumTiles;
 
-	protected static String fossilName;
+	protected static @Nullable String fossilName;
 
 	/**
 	 * Returns an array of how likely a slot is to contain a fossil assuming one has to exist
@@ -35,7 +36,7 @@ public class FossilCalculations {
 	 * @return the probability of a fossil being in a tile
 	 */
 
-	protected static double[] getFossilChance(Structures.TileGrid tiles, String percentage) {
+	protected static double[] getFossilChance(Structures.TileGrid tiles, @Nullable String percentage) {
 		int[] total = new int[EXCAVATOR_WIDTH * EXCAVATOR_HEIGHT];
 		minimumTiles = EXCAVATOR_WIDTH * EXCAVATOR_HEIGHT;
 		AtomicInteger fossilCount = new AtomicInteger();

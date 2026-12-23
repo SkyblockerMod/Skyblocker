@@ -142,7 +142,7 @@ public class Room implements Tickable, Renderable {
 		roomsData = DungeonManager.ROOMS_DATA.getOrDefault("catacombs", Collections.emptyMap()).getOrDefault(shape.shape.toLowerCase(Locale.ENGLISH), Collections.emptyMap());
 		roomMatched();
 		matchState = MatchState.MATCHED;
-		DungeonEvents.ROOM_MATCHED.invoker().onRoomMatched(this);
+		postEvent();
 		discard();
 	}
 
@@ -188,6 +188,13 @@ public class Room implements Tickable, Renderable {
 
 	private Shape determineShape(IntSortedSet segmentsX, IntSortedSet segmentsY) {
 		return determineShape(type, segments, segmentsX, segmentsY);
+	}
+
+	private void postEvent() {
+		DungeonEvents.ROOM_MATCHED.invoker().onRoomMatched(this);
+		if (type == Type.PUZZLE) {
+			DungeonEvents.PUZZLE_MATCHED.invoker().onRoomMatched(this);
+		}
 	}
 
 	protected static Shape determineShape(Type type, Set<Vector2ic> segments, IntSortedSet segmentsX, IntSortedSet segmentsY) {
@@ -475,7 +482,7 @@ public class Room implements Tickable, Renderable {
 				assert checkedBlocks != null;
 				DungeonManager.LOGGER.info("[Skyblocker Dungeon Secrets] Room {} confirmed after checking {} block(s) including double checking {} block(s)", name, checkedBlocks.size(), doubleCheckBlocks);
 				RenderHelper.runOnRenderThread(() -> {
-					DungeonEvents.ROOM_MATCHED.invoker().onRoomMatched(this);
+					postEvent();
 					discard();
 				});
 				return true;

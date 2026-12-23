@@ -111,6 +111,7 @@ public class GeneralCategory {
 				//Shortcuts
 				.group(OptionGroup.createBuilder()
 						.name(Component.translatable("skyblocker.config.general.shortcuts"))
+						.tags(CommonTags.KEY_MAPPING)
 						.collapsed(true)
 						.option(Option.<Boolean>createBuilder()
 								.name(Component.translatable("skyblocker.config.general.shortcuts.enableShortcuts"))

@@ -154,7 +154,14 @@ public class DungeonPlayerManager {
 			if (this.dungeonClass == DungeonClass.UNKNOWN && lastGhostTime + 2000 > System.currentTimeMillis()) {
 				return;
 			}
-			this.dungeonClass = dungeonClass;
+
+			// Prevent the player's class being set to unknown when we have a proper value for it.
+			// This prevents a player's death wiping their class information (which also causes the leap overlay order to be messed up which is bad),
+			// so we only want to update the class when its detected as something that isn't unknown,
+			if (dungeonClass != DungeonClass.UNKNOWN) {
+				this.dungeonClass = dungeonClass;
+			}
+
 			alive = dungeonClass != DungeonClass.UNKNOWN;
 		}
 

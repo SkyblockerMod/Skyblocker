@@ -2,6 +2,8 @@ package de.hysky.skyblocker.skyblock.dwarven.fossil;
 
 import java.util.Arrays;
 
+import org.jspecify.annotations.Nullable;
+
 public class Structures {
 	/**
 	 * The three possible states a tile could be in
@@ -75,7 +77,7 @@ public class Structures {
 		 * @param currentState the state of the excavator window
 		 * @return if this screen state can exist depending on found tiles
 		 */
-		boolean isValid(TileGrid currentState, String percentage) {
+		boolean isValid(TileGrid currentState, @Nullable String percentage) {
 			//check the percentage
 			if (percentage != null && !percentage.equals(type.percentage)) {
 				return false;

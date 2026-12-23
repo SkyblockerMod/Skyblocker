@@ -7,11 +7,7 @@ public interface ServerTickCallback {
 	/*
 	 * Called upon receiving a ping packet which indicates the server ticked.
 	 */
-	Event<ServerTickCallback> EVENT = EventFactory.createArrayBacked(ServerTickCallback.class, listeners -> () -> {
-		for (ServerTickCallback listener : listeners) {
-			listener.onTick();
-		}
-	});
+	Event<ServerTickCallback> EVENT = EventFactory.create(ServerTickCallback.class);
 
 	void onTick();
 }

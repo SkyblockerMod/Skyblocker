@@ -45,6 +45,9 @@ public class PickobulusHelper {
 			Blocks.DYED_TERRACOTTA.cyan(),
 			Blocks.WOOL.lightBlue(),
 			Blocks.WOOL.gray(),
+			Blocks.RAW_COPPER_BLOCK,
+			Blocks.RAW_IRON_BLOCK,
+			Blocks.RAW_GOLD_BLOCK,
 			Blocks.LAPIS_BLOCK,
 			Blocks.GOLD_BLOCK,
 			Blocks.IRON_BLOCK,
@@ -53,6 +56,7 @@ public class PickobulusHelper {
 			Blocks.REDSTONE_BLOCK,
 			Blocks.COAL_BLOCK,
 			Blocks.QUARTZ_BLOCK,
+			Blocks.COPPER_ORE,
 			Blocks.GOLD_ORE,
 			Blocks.IRON_ORE,
 			Blocks.COAL_ORE,
@@ -166,7 +170,7 @@ public class PickobulusHelper {
 							|| Utils.getArea() == Area.DwarvenMines.GREAT_GLACITE_LAKE) handleGlaciteTunnels(pos, state, i, j, k);
 					else if (Utils.getArea() == Area.DwarvenMines.GLACITE_MINESHAFTS) handleGlaciteMineshafts(pos, state, i, j, k);
 					else switch (Utils.getLocation()) {
-						case GOLD_MINE, DEEP_CAVERNS, DWARVEN_MINES -> handleConvertIntoBedrock(pos, state, i, j, k);
+						case GOLEMFORGE, DEEP_CAVERNS, DWARVEN_MINES -> handleConvertIntoBedrock(pos, state, i, j, k);
 						case CRYSTAL_HOLLOWS -> handleCrystalHollows(pos, state, i, j, k);
 						case GLACITE_MINESHAFTS -> handleGlaciteMineshafts(pos, state, i, j, k); // This doesn't seem to be actually possible according to the API?
 					}

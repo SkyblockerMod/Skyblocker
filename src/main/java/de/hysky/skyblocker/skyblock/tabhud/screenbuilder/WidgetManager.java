@@ -153,6 +153,7 @@ public class WidgetManager {
 		boolean fancyTab = SkyblockerConfigManager.get().uiAndVisuals.tabHud.tabHudEnabled;
 		if (!fancyTab && hasFancyTab) {
 			SCREEN_BUILDER.clearFancyTab();
+			hasFancyTab = false;
 		} else if (fancyTab) {
 			SCREEN_BUILDER.updateFancyTab();
 			hasFancyTab = true;
@@ -341,6 +342,7 @@ public class WidgetManager {
 		CONFIG.copyTracker().hud().map().clear();
 		CONFIG.copyTracker().tab().map().clear();
 		CONFIG.copyTracker().secondaryTab().map().clear();
+		if (currentLayer != null) SCREEN_BUILDER.get(currentLayer).update();
 	}
 
 	public static void saveConfig() {

@@ -44,11 +44,11 @@ public class EnchantmentAbbreviationAdder extends SimpleSlotTextAdder {
 		ENCHANTMENT_ABBREVIATIONS.put("blast_protection", "BP");
 		ENCHANTMENT_ABBREVIATIONS.put("blessing", "BL");
 		ENCHANTMENT_ABBREVIATIONS.put("bug_blender", "BUG");
+		ENCHANTMENT_ABBREVIATIONS.put("butcher", "BU");
 
 		ENCHANTMENT_ABBREVIATIONS.put("caster", "CAT");
 		ENCHANTMENT_ABBREVIATIONS.put("cayenne", "CAY");
 		ENCHANTMENT_ABBREVIATIONS.put("champion", "CHM");
-		ENCHANTMENT_ABBREVIATIONS.put("chance", "CHN");
 		ENCHANTMENT_ABBREVIATIONS.put("charm", "CHR");
 		ENCHANTMENT_ABBREVIATIONS.put("cleave", "CL");
 		ENCHANTMENT_ABBREVIATIONS.put("compact", "COM");
@@ -62,7 +62,6 @@ public class EnchantmentAbbreviationAdder extends SimpleSlotTextAdder {
 		ENCHANTMENT_ABBREVIATIONS.put("delicate", "DEL");
 
 		ENCHANTMENT_ABBREVIATIONS.put("depth_strider", "DS");
-		ENCHANTMENT_ABBREVIATIONS.put("divine_gift", "DG");
 		ENCHANTMENT_ABBREVIATIONS.put("dragon_hunter", "GV"); // Gravity
 
 		ENCHANTMENT_ABBREVIATIONS.put("efficiency", "EF");
@@ -101,8 +100,7 @@ public class EnchantmentAbbreviationAdder extends SimpleSlotTextAdder {
 		ENCHANTMENT_ABBREVIATIONS.put("lapidary", "LAP");
 		ENCHANTMENT_ABBREVIATIONS.put("lethality", "LE");
 		ENCHANTMENT_ABBREVIATIONS.put("life_steal", "LS");
-		ENCHANTMENT_ABBREVIATIONS.put("looting", "LO");
-		ENCHANTMENT_ABBREVIATIONS.put("luck", "LU");
+		ENCHANTMENT_ABBREVIATIONS.put("looting_new", "LO");
 		ENCHANTMENT_ABBREVIATIONS.put("luck_of_the_sea", "LTS");
 		ENCHANTMENT_ABBREVIATIONS.put("lure", "LR");
 
@@ -142,7 +140,6 @@ public class EnchantmentAbbreviationAdder extends SimpleSlotTextAdder {
 		ENCHANTMENT_ABBREVIATIONS.put("silk_touch", "ST");
 		ENCHANTMENT_ABBREVIATIONS.put("small_brain", "SB");
 		ENCHANTMENT_ABBREVIATIONS.put("smarty_pants", "SP");
-		ENCHANTMENT_ABBREVIATIONS.put("smelting_touch", "SMT");
 		ENCHANTMENT_ABBREVIATIONS.put("smite", "SMI");
 		ENCHANTMENT_ABBREVIATIONS.put("smoldering", "SML");
 		ENCHANTMENT_ABBREVIATIONS.put("snipe", "SN");

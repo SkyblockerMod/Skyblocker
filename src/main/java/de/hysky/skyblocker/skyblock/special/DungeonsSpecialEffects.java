@@ -19,6 +19,7 @@ import de.hysky.skyblocker.utils.Utils;
 
 public class DungeonsSpecialEffects {
 	private static final Logger LOGGER = LogUtils.getLogger();
+	// Singleplayer (in IDE) Test Command: /tellraw @p "\u0020\u0020\u0020RARE REWARD! Recombobulator 3000"
 	private static final Pattern DUNGEON_CHEST_PATTERN = Pattern.compile("^\\s{3,}(?!.*:)(?:RARE REWARD!\\s+)?(?<item>.+)$");
 
 	@Init
@@ -67,6 +68,7 @@ public class DungeonsSpecialEffects {
 			//M6
 			case "Giant's Sword" -> "GIANTS_SWORD";
 			case "Fourth Master Star" -> "FOURTH_MASTER_STAR";
+			case "Enchanted Book (Giant Killer VII)" -> "GIANT_KILLER;7";
 
 			//M7
 			case "Necron Dye" -> "NECRON_DYE";
