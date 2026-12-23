@@ -210,8 +210,8 @@ public class PredictiveSmoothAOTE {
 		List<ItemAbility> abilities = heldItem.skyblocker$getAbilities();
 		if (!abilities.isEmpty() && abilities.getFirst().manaCost().isPresent()) {
 			int manaCost = abilities.getFirst().manaCost().getAsInt();
-			int predictedMana = StatusBarTracker.getMana().value();
-			if (predictedMana < manaCost) {
+			StatusBarTracker.EstimatedResource predictedMana = StatusBarTracker.getMana();
+			if (predictedMana.value() + predictedMana.overflow() < manaCost) {
 				return;
 			}
 		}
