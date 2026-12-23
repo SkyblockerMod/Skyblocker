@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
 import de.hysky.skyblocker.config.configs.MiningConfig;
+import de.hysky.skyblocker.events.SkyblockEvents;
 import de.hysky.skyblocker.skyblock.tabhud.util.PlayerListManager;
 import de.hysky.skyblocker.skyblock.tabhud.widget.CommsWidget;
 import de.hysky.skyblocker.utils.Area;
@@ -40,10 +41,17 @@ public class CommissionLabels {
 	public static void init() {
 		LevelRenderExtractionCallback.EVENT.register(CommissionLabels::extractRendering);
 		Scheduler.INSTANCE.scheduleCyclic(CommissionLabels::tick, 20);
+		SkyblockEvents.AREA_CHANGE.register(_ -> onAreaChange());
 	}
 
 	public static boolean enabled() {
 		return SkyblockerConfigManager.get().mining.commissionWaypoints.mode != MiningConfig.CommissionWaypointMode.OFF;
+	}
+
+	private static void onAreaChange() {
+		if (enabled() && Utils.isInDwarvenMines()) {
+			update(commissions, commissionDone);
+		}
 	}
 
 	private static void tick() {
