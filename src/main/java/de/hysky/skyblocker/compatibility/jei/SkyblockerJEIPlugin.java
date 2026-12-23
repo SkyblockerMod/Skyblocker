@@ -30,6 +30,7 @@ import de.hysky.skyblocker.skyblock.itemlist.recipes.SkyblockForgeRecipe;
 import de.hysky.skyblocker.skyblock.itemlist.recipes.SkyblockKatUpgradeRecipe;
 import de.hysky.skyblocker.skyblock.itemlist.recipes.SkyblockNpcShopRecipe;
 import de.hysky.skyblocker.skyblock.museum.MuseumManager;
+import de.hysky.skyblocker.skyblock.storageoverlay.StorageOverlayScreen;
 import de.hysky.skyblocker.utils.FlexibleItemStack;
 import de.hysky.skyblocker.utils.Utils;
 import de.hysky.skyblocker.utils.datafixer.ItemStackComponentizationFixer;
@@ -74,7 +75,7 @@ public class SkyblockerJEIPlugin implements IModPlugin {
 	public void registerGuiHandlers(IGuiHandlerRegistration registration) {
 		registration.addGuiContainerHandler(ContainerScreen.class, new GenericContainerHandler());
 		registration.addGuiContainerHandler(InventoryScreen.class, new InventoryContainerHandler());
-		//registration.addGuiContainerHandler(StorageOverlayScreen.class, new StorageOverlayHandler());
+		registration.addGuiContainerHandler(StorageOverlayScreen.class, new StorageOverlayHandler());
 		registration.addGlobalGuiHandler(new GlobalHandler());
 	}
 
@@ -104,12 +105,12 @@ public class SkyblockerJEIPlugin implements IModPlugin {
 		}
 	}
 
-	/*private static class StorageOverlayHandler implements IGuiContainerHandler<StorageOverlayScreen> {
+	private static class StorageOverlayHandler implements IGuiContainerHandler<StorageOverlayScreen> {
 		@Override
 		public List<Rect2i> getGuiExtraAreas(StorageOverlayScreen screen) {
 			return List.of(screen.getMainExclusionZone(), screen.getButtonsExclusionZone());
 		}
-	}*/
+	}
 
 	private static class GlobalHandler implements IGlobalGuiHandler {
 		@Override

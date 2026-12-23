@@ -8,7 +8,6 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 import com.google.common.collect.ImmutableList;
-import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.ChatFormatting;
@@ -35,6 +34,7 @@ import de.hysky.skyblocker.utils.EnumUtils;
 import de.hysky.skyblocker.utils.render.GuiHelper;
 
 public class EditBarWidget extends AbstractContainerWidget {
+	private static final int NAME_HEIGHT = 11;
 	private static final int BASE_WIDTH = 100;
 	private static final int DEFAULT_OPTION_HEIGHT = 11;
 
@@ -43,6 +43,7 @@ public class EditBarWidget extends AbstractContainerWidget {
 	private final List<? extends AbstractOption<?>> options;
 
 	private final int contentsWidth;
+	private final LinearLayout layout;
 
 	public EditBarWidget(int x, int y, StatusBarsConfigScreen parent) {
 		super(x, y, BASE_WIDTH, 110, Component.literal("Edit bar"), AbstractScrollArea.defaultSettings(4));
@@ -50,7 +51,7 @@ public class EditBarWidget extends AbstractContainerWidget {
 		Font textRenderer = Minecraft.getInstance().font;
 
 		nameWidget = new StringWidget(Component.empty(), textRenderer);
-		LinearLayout layout = LinearLayout.vertical();
+		layout = LinearLayout.vertical();
 
 		layout.addChild(new EnumCyclingOption<>(Component.translatable("skyblocker.bars.config.icon"), StatusBar.IconPosition.class, StatusBar::getIconPosition, StatusBar::setIconPosition));
 		layout.addChild(new EnumCyclingOption<>(Component.translatable("skyblocker.bars.config.text"), StatusBar.TextPosition.class, StatusBar::getTextPosition, StatusBar::setTextPosition));
@@ -76,7 +77,7 @@ public class EditBarWidget extends AbstractContainerWidget {
 		contentsWidth = options.stream().mapToInt(AbstractOption::expectedWidth).max().orElse(BASE_WIDTH);
 		layout.visitWidgets(w -> w.setWidth(contentsWidth));
 		layout.arrangeElements();
-		layout.setPosition(0, 11);
+		layout.setPosition(getX(), getY() + NAME_HEIGHT);
 	}
 
 	@Override
@@ -97,13 +98,9 @@ public class EditBarWidget extends AbstractContainerWidget {
 			int j = graphics.mouseY() - insideMouseY;
 			if (i * i + j * j > 30 * 30) visible = false;
 		}
-		Matrix3x2fStack matrices = graphics.pose();
-		matrices.pushMatrix();
-		matrices.translate(getX(), getY());
-		TooltipRenderUtil.extractTooltipBackground(graphics, 0, 0, getWidth(), getHeight(), null);
+		TooltipRenderUtil.extractTooltipBackground(graphics, getX(), getY(), getWidth(), getHeight(), null);
 		nameWidget.extractRenderState(graphics);
-		//for (AbstractWidget option : options) option.extractRenderState(graphics, graphics.mouseX() - getX(), graphics.mouseY() - getY());
-		matrices.popMatrix();
+		for (AbstractWidget option : options) option.extractRenderState(graphics);
 	}
 
 	@Override
@@ -114,7 +111,7 @@ public class EditBarWidget extends AbstractContainerWidget {
 	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
 		if (!visible) return false;
 		if (!isHovered()) visible = false;
-		return super.mouseClicked(new MouseButtonEvent(click.x() - getX(), click.y() - getY(), click.buttonInfo()), doubled);
+		return super.mouseClicked(click, doubled);
 	}
 
 	public void setStatusBar(StatusBar statusBar) {
@@ -129,7 +126,20 @@ public class EditBarWidget extends AbstractContainerWidget {
 		super.setWidth(width);
 		for (AbstractWidget option : options) option.setWidth(width);
 		nameWidget.setWidth(width);
+	}
 
+	@Override
+	public void setX(int x) {
+		super.setX(x);
+		layout.setX(getX());
+		nameWidget.setX(getX());
+	}
+
+	@Override
+	public void setY(int y) {
+		super.setY(y);
+		layout.setY(getY() + NAME_HEIGHT);
+		nameWidget.setY(getY());
 	}
 
 	public class RunnableOption extends AbstractOption<Unit> {
@@ -200,7 +210,7 @@ public class EditBarWidget extends AbstractContainerWidget {
 			int valueWidth = extractValue(graphics);
 			Component message = getMessage().copy().withColor(active ? CommonColors.WHITE : CommonColors.GRAY);
 			if (font.width(getMessage()) > getWidth() - valueWidth - 2) {
-				textRenderer.acceptScrollingWithDefaultCenter(message, getX() + 1, getRight() - valueWidth - 1, getY(), getBottom());
+				textRenderer.acceptScrollingWithDefaultCenter(message, getX() + 1, getRight() - valueWidth - 1, getY() - 1, getBottom());
 			} else {
 				textRenderer.accept(getX() + 1, getY() + 1, message);
 			}
@@ -214,7 +224,7 @@ public class EditBarWidget extends AbstractContainerWidget {
 		protected abstract int expectedValueWidth();
 
 		public final int expectedWidth() {
-			return expectedValueWidth() + Minecraft.getInstance().font.width(getMessage()) + 2;
+			return expectedValueWidth() + Minecraft.getInstance().font.width(getMessage()) + 4;
 		}
 
 		@Override
