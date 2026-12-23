@@ -311,6 +311,14 @@ public class UIAndVisualsCategory {
 										newValue -> config.uiAndVisuals.storageOverlay.rememberOpened = newValue)
 								.controller(ConfigUtils.createBooleanController())
 								.build())
+						.option(Option.<Boolean>createBuilder()
+								.name(Component.translatable("skyblocker.config.uiAndVisuals.storageOverlay.hideItemList"))
+								.description(Component.translatable("skyblocker.config.uiAndVisuals.storageOverlay.hideItemList.@Tooltip"))
+								.binding(defaults.uiAndVisuals.storageOverlay.hideItemList,
+										() -> config.uiAndVisuals.storageOverlay.hideItemList,
+										newValue -> config.uiAndVisuals.storageOverlay.hideItemList = newValue)
+								.controller(ConfigUtils.createBooleanController())
+								.build())
 						.build()
 				)
 

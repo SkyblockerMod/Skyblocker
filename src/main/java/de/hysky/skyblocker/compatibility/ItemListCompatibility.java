@@ -63,9 +63,13 @@ public class ItemListCompatibility implements Plugin {
 
 	@Override
 	public void registerExcludedScreens(ExcludedScreensManager manager) {
-		manager.addProvider(StorageOverlayScreen.class, _ -> Optional.of("Skyblocker Storage Overlay"));
+		manager.addProvider(StorageOverlayScreen.class, _ -> {
+			if (!SkyblockerConfigManager.get().uiAndVisuals.storageOverlay.hideItemList) return Optional.empty();
+			return Optional.of("Skyblocker Storage Overlay");
+		});
 	}
 
+	@SuppressWarnings("UnstableApiUsage")
 	@Override
 	public void registerSupportedScreens(SupportedScreenManager manager) {
 		manager.addProvider(StorageOverlayScreen.class, (screen, _, _) -> {
