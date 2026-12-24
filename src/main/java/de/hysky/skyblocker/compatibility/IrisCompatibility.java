@@ -22,18 +22,19 @@ public class IrisCompatibility {
 	private static final MethodHandle GET_IRIS_API = getIrisApiHandle();
 	private static final MethodHandle REGISTER_PIPELINE = getRegisterPipelineHandle();
 	private static final MethodHandle GET_IRIS_PROGRAM = getIrisProgramHandle();
+	private static final MethodHandle IS_SHADER_PACK_IN_USE = getShaderPackInUseHandle();
+	private static boolean loggedShaderPackCheckFailure = false;
 
 	/**
 	 * Assigns all of the mod's needed pipelines to an iris program.
+	 *
+	 * <p>The instanced pipelines are deliberately not assigned since shader packs replace the vertex shaders that read the
+	 * per-instance data, see {@link #isShaderPackInUse()}.
 	 */
 	public static void assignPipelines() {
 		if (IRIS_ENABLED) {
-			assignPipeline(SkyblockerRenderPipelines.FILLED_INSTANCED, "BASIC");
-			assignPipeline(SkyblockerRenderPipelines.FILLED_THROUGH_WALLS_INSTANCED, "BASIC");
 			assignPipeline(RenderPipelines.DEBUG_FILLED_BOX, "BASIC");
 			assignPipeline(SkyblockerRenderPipelines.FILLED_THROUGH_WALLS, "BASIC");
-			assignPipeline(SkyblockerRenderPipelines.OUTLINED_BOX_INSTANCED, "LINES");
-			assignPipeline(SkyblockerRenderPipelines.OUTLINED_BOX_THROUGH_WALLS_INSTANCED, "LINES");
 			assignPipeline(SkyblockerRenderPipelines.LINES_THROUGH_WALLS, "LINES");
 			assignPipeline(SkyblockerRenderPipelines.QUADS_THROUGH_WALLS, "BASIC");
 			assignPipeline(SkyblockerRenderPipelines.TEXTURE, "TEXTURED");
@@ -41,6 +42,31 @@ public class IrisCompatibility {
 			assignPipeline(SkyblockerRenderPipelines.CYLINDER, "BASIC");
 			assignPipeline(SkyblockerRenderPipelines.CIRCLE, "BASIC");
 			assignPipeline(SkyblockerRenderPipelines.CIRCLE_LINES, "BASIC");
+		}
+	}
+
+	/**
+	 * Whether an Iris shader pack is currently active. Pipelines which depend on custom vertex shaders (e.g. for instancing)
+	 * cannot be used while this is the case.
+	 *
+	 * @return {@code true} if a shader pack is active, or if Iris is installed but its state could not be determined.
+	 */
+	public static boolean isShaderPackInUse() {
+		if (!IRIS_ENABLED) return false;
+
+		try {
+			Objects.requireNonNull(GET_IRIS_API, "Iris API handle must be present to check for an active shader pack.");
+			Objects.requireNonNull(IS_SHADER_PACK_IN_USE, "Iris shader pack in use handle must be present to check for an active shader pack.");
+
+			return (boolean) IS_SHADER_PACK_IN_USE.invoke(GET_IRIS_API.invoke());
+		} catch (Throwable e) {
+			// This is called every frame so only log the first failure
+			if (!loggedShaderPackCheckFailure) {
+				loggedShaderPackCheckFailure = true;
+				LOGGER.warn("[Skyblocker Iris Compatibility] Failed to check whether a shader pack is active, instanced rendering will be disabled.", e);
+			}
+
+			return true;
 		}
 	}
 
@@ -84,6 +110,18 @@ public class IrisCompatibility {
 			MethodType type = MethodType.methodType(void.class, RenderPipeline.class, irisProgramClass);
 
 			return lookup.findVirtual(irisApiClass, "assignPipeline", type);
+		} catch (Exception _) {
+			return null;
+		}
+	}
+
+	private static MethodHandle getShaderPackInUseHandle() {
+		try {
+			Class<?> irisApiClass = Class.forName(IRIS_API_CLASS);
+			MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+			MethodType type = MethodType.methodType(boolean.class);
+
+			return lookup.findVirtual(irisApiClass, "isShaderPackInUse", type);
 		} catch (Exception _) {
 			return null;
 		}
