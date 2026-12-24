@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DataResult.Error;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
@@ -17,6 +18,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.Item;
@@ -166,6 +168,18 @@ public final class FlexibleItemStack implements ItemInstance, SkyblockerStack {
 		return this.itemStack == null ? ItemStack.EMPTY : this.itemStack;
 	}
 
+	/// Validates the stack like {@link ItemStack#validateStrict(ItemStack)} did before 26.4, which added a check that
+	/// rejects broken items (damage at or above max damage). SkyBlock items use damage values for their textures, so
+	/// broken items are valid here: the damage is left out of the check but kept on the stack.
+	private static DataResult<ItemStack> validate(ItemStack stack) {
+		if (!stack.isBroken()) return ItemStack.validateStrict(stack);
+
+		ItemStack withoutDamage = stack.copy();
+		withoutDamage.remove(DataComponents.DAMAGE);
+
+		return ItemStack.validateStrict(withoutDamage).map(_ -> stack);
+	}
+
 	private void tryCreateStack() {
 		Holder<Item> typeHolder = this.typeHolder();
 
@@ -174,7 +188,7 @@ public final class FlexibleItemStack implements ItemInstance, SkyblockerStack {
 		} else if (typeHolder.isBound() && typeHolder.areComponentsBound()) {
 			if (this.itemStack == null) {
 				ItemStack result = new ItemStack(this.item, this.count, this.components);
-				Optional<Error<ItemStack>> error = ItemStack.validateStrict(result).error();
+				Optional<Error<ItemStack>> error = validate(result).error();
 
 				if (error.isPresent()) {
 					LOGGER.warn("[Skyblocker Flexible Item Stack] Can't create item stack with properties {}, error: {}", this, error.get().message());
