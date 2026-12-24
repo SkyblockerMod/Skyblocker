@@ -89,8 +89,12 @@ public class TooltipManager {
 
 	@Init
 	public static void init() {
-		ItemTooltipCallback.EVENT.register((stack, _, _, lines) -> {
-			if (Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> handledScreen) {
+		ItemTooltipCallback.EVENT.register((stack, _, flag, lines) -> {
+			// Excludes creative tooltips since as of 26.4 the creative inventory creates a "search tree" of all tooltips
+			// asynchronously and when typing into the creative inventory search bar it causes a concurrent modification exception
+			// when trying to get the highlighted slot (since the creative inventory slot widgets are being updated/added/removed based on
+			// the search query at the same time as the item tooltips are being cached).
+			if (Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> handledScreen && !flag.isCreative()) {
 				SlotWidget slotWidget = ContainerUtils.getHighlightedSlot(handledScreen);
 				addToTooltip(slotWidget != null ? slotWidget.slot() : null, stack, lines);
 			} else {
