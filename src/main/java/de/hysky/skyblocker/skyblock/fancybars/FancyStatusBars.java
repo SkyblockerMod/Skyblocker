@@ -84,35 +84,31 @@ public class FancyStatusBars {
 
 	@SuppressWarnings("deprecation")
 	public void init() {
-		Function<HudElement, HudElement> hideIfFancyStatusBarsEnabled = hudElement -> {
-			if (shouldProcess())
-				return _ -> {};
-			return hudElement;
+		// Fabric API for 26.4 applies a replacer once, when the HUD layer is created, so check the conditions while rendering
+		Function<HudElement, HudElement> hideIfFancyStatusBarsEnabled = hudElement -> graphics -> {
+			if (!shouldProcess()) hudElement.extractRenderState(graphics);
+		};
+		Function<HudElement, HudElement> hideIfExperienceFancyBarEnabled = hudElement -> graphics -> {
+			if (!shouldProcess() || !isExperienceFancyBarEnabled()) hudElement.extractRenderState(graphics);
 		};
 
-		HudElementRegistry.replaceElement(VanillaHudElements.HEALTH_BAR, hudElement -> {
-			if (!shouldProcess()) return hudElement;
-			if (isHealthFancyBarEnabled()) {
-				return _ -> {};
+		HudElementRegistry.replaceElement(VanillaHudElements.HEALTH_BAR, hudElement -> graphics -> {
+			if (!shouldProcess()) {
+				hudElement.extractRenderState(graphics);
+			} else if (isHealthFancyBarEnabled()) {
+				// Hidden, the fancy health bar replaces it
 			} else if (isExperienceFancyBarEnabled()) {
-				return graphics -> {
-					Matrix3x2fStack pose = graphics.pose();
-					pose.pushMatrix();
-					pose.translate(0, 6);
-					hudElement.extractRenderState(graphics);
-					pose.popMatrix();
-				};
+				Matrix3x2fStack pose = graphics.pose();
+				pose.pushMatrix();
+				pose.translate(0, 6);
+				hudElement.extractRenderState(graphics);
+				pose.popMatrix();
+			} else {
+				hudElement.extractRenderState(graphics);
 			}
-			return hudElement;
 		});
-		HudElementRegistry.replaceElement(VanillaHudElements.EXPERIENCE_LEVEL, hudElement -> {
-			if (!shouldProcess() || !isExperienceFancyBarEnabled()) return hudElement;
-			return _ -> {};
-		});
-		HudElementRegistry.replaceElement(VanillaHudElements.INFO_BAR, hudElement -> {
-			if (!shouldProcess() || !isExperienceFancyBarEnabled()) return hudElement;
-			return _ -> {};
-		});
+		HudElementRegistry.replaceElement(VanillaHudElements.EXPERIENCE_LEVEL, hideIfExperienceFancyBarEnabled);
+		HudElementRegistry.replaceElement(VanillaHudElements.INFO_BAR, hideIfExperienceFancyBarEnabled);
 		HudElementRegistry.replaceElement(VanillaHudElements.ARMOR_BAR, hideIfFancyStatusBarsEnabled);
 		HudElementRegistry.replaceElement(VanillaHudElements.MOUNT_HEALTH, hideIfFancyStatusBarsEnabled);
 		HudElementRegistry.replaceElement(VanillaHudElements.FOOD_BAR, hideIfFancyStatusBarsEnabled);

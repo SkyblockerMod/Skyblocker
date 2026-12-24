@@ -55,10 +55,9 @@ public class VanillaStyleManaBar {
 
 	@Init
 	public static void init() {
-		Function<HudElement, HudElement> hideIfVanillaStyleManaBarEnabled = hudElement -> {
-			if (isEnabled())
-				return _ -> {};
-			return hudElement;
+		// Fabric API for 26.4 applies a replacer once, when the HUD layer is created, so check the conditions while rendering
+		Function<HudElement, HudElement> hideIfVanillaStyleManaBarEnabled = hudElement -> graphics -> {
+			if (!isEnabled()) hudElement.extractRenderState(graphics);
 		};
 
 		HudElementRegistry.replaceElement(VanillaHudElements.FOOD_BAR, hideIfVanillaStyleManaBarEnabled);

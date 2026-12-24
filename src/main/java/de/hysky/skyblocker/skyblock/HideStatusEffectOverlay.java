@@ -10,9 +10,9 @@ import de.hysky.skyblocker.utils.Utils;
 public final class HideStatusEffectOverlay {
 	@Init
 	public static void init() {
-		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, hudElement -> {
-			if (Utils.isOnSkyblock() && SkyblockerConfigManager.get().uiAndVisuals.hideStatusEffectOverlay) return _ -> {};
-			return hudElement;
+		// Fabric API for 26.4 applies a replacer once, when the HUD layer is created, so check the conditions while rendering
+		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, hudElement -> graphics -> {
+			if (!Utils.isOnSkyblock() || !SkyblockerConfigManager.get().uiAndVisuals.hideStatusEffectOverlay) hudElement.extractRenderState(graphics);
 		});
 	}
 }

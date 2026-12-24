@@ -30,9 +30,9 @@ public class TabHud {
 						InputConstants.KEY_M,
 						SkyblockerMod.KEYBINDING_CATEGORY));
 
-		HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, hudElement -> {
-			if (!Utils.isOnSkyblock() || TabHud.shouldRenderVanilla() || !WidgetManager.hasFancyTab()) return hudElement;
-			return _ -> {};
+		// Fabric API for 26.4 applies a replacer once, when the HUD layer is created, so check the conditions while rendering
+		HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, hudElement -> graphics -> {
+			if (!Utils.isOnSkyblock() || TabHud.shouldRenderVanilla() || !WidgetManager.hasFancyTab()) hudElement.extractRenderState(graphics);
 		});
 	}
 
