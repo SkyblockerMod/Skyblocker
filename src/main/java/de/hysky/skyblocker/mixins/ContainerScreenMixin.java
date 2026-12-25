@@ -40,6 +40,7 @@ public abstract class ContainerScreenMixin extends AbstractContainerScreen<Chest
 				if (inventoryX < 0) inventoryX = 0;
 			}
 			this.leftPos = inventoryX;
+			this.updateSlotWidgets();
 
 			new MuseumManager(this, this.leftPos, this.topPos, this.imageWidth);
 		}
