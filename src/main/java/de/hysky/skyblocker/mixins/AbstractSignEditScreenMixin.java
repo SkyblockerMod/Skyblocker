@@ -54,8 +54,11 @@ public abstract class AbstractSignEditScreenMixin extends Screen {
 	}
 
 	@ModifyVariable(method = "setMessage", at = @At("HEAD"))
-	private String skyblocker$charTyped(String message, @Local(name = "line") int line) {
-		if (message.charAt(message.length() - 1) == ' ' && Utils.isOnSkyblock()
+	private String skyblocker$lineEdited(String message, @Local(name = "line") int line) {
+		boolean typedNewChar = message.length() > this.messages[line].length();
+		char newestCharTyped = message.length() > 0 ? message.charAt(message.length() - 1) : '\0';
+
+		if (typedNewChar && newestCharTyped == ' ' && Utils.isOnSkyblock()
 				&& SkyblockerConfigManager.get().helpers.bazaar.enableBazaarMax
 				&& this.isInputSign() && this.messages[3].equals("to order")) {
 			String newMessage = BazaarMax.INSTANCE.expandMax(message);
