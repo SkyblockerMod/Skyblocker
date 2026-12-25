@@ -72,7 +72,7 @@ public abstract class AbstractSignEditScreenMixin extends Screen {
 		return message;
 	}
 
-	@Inject(method = "extractBackground", at = @At("HEAD"))
+	@Inject(method = "extractBackground", at = @At("TAIL"))
 	private void skyblocker$extractRenderStateSign(CallbackInfo ci, @Local(name = "graphics") GuiGraphicsExtractor graphics) {
 		if (Utils.isOnSkyblock()) {
 			var config = SkyblockerConfigManager.get();
