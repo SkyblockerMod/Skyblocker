@@ -213,6 +213,7 @@ public class MythologicalRitual {
 		if (echoBurrowDirection[0] == null) {
 			return;
 		}
+		if (echoBurrowDirection[0].distanceToSqr(echoBurrowDirection[1]) < 0.001 * 0.001) return;
 
 		// Save the line of the echo burrow and try to estimate the next burrow
 		Vector3D pos1 = aVec(echoBurrowDirection[0]);
