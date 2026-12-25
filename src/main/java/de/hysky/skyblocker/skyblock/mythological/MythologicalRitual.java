@@ -391,7 +391,7 @@ public class MythologicalRitual {
 	private static void onTick() {
 		if (isActive() && Minecraft.getInstance().level != null) {
 			PendingRayCast rayCast = previousBurrow.pendingRayCast;
-			if (rayCast != null && GRASS_CACHE.hasPositionCached(previousBurrow.pendingRayCast.waitingOn.getMiddleBlockPosition(70))) {
+			if (rayCast != null && GRASS_CACHE.hasPositionCached(previousBurrow.pendingRayCast.waitingOn)) {
 				findNextBurrowOnLine(previousBurrow, rayCast.start, rayCast.end, rayCast.locations);
 				previousBurrow.pendingRayCast = null;
 			}

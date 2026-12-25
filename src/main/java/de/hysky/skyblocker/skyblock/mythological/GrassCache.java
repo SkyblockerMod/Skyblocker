@@ -26,6 +26,10 @@ public class GrassCache {
 		return cache.containsKey(ChunkPos.containing(pos));
 	}
 
+	public boolean hasPositionCached(ChunkPos pos) {
+		return cache.containsKey(pos);
+	}
+
 	public void calculateCache(ChunkAccess chunk) {
 		if (cache.containsKey(chunk.getPos())) return;
 		AtomicReference<byte[]> grassHeight = new AtomicReference<>(null);
