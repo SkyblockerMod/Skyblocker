@@ -1,17 +1,23 @@
-package de.hysky.skyblocker.skyblock.waypoint;
+package de.hysky.skyblocker.skyblock.mythological;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 
 import com.mojang.brigadier.Command;
-import org.apache.commons.math3.geometry.euclidean.twod.Line;
-import org.apache.commons.math3.geometry.euclidean.twod.Vector2D;
-import org.apache.commons.math3.stat.regression.SimpleRegression;
+import it.unimi.dsi.fastutil.ints.IntSet;
+import org.apache.commons.math3.geometry.euclidean.threed.Line;
+import org.apache.commons.math3.geometry.euclidean.threed.Vector3D;
 import org.jspecify.annotations.Nullable;
 
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -19,20 +25,29 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -46,22 +61,37 @@ import de.hysky.skyblocker.utils.Utils;
 import de.hysky.skyblocker.utils.command.argumenttypes.blockpos.ClientBlockPosArgumentType;
 import de.hysky.skyblocker.utils.command.argumenttypes.blockpos.ClientPosArgument;
 import de.hysky.skyblocker.utils.render.LevelRenderExtractionCallback;
+import de.hysky.skyblocker.utils.render.RenderHelper;
 import de.hysky.skyblocker.utils.render.primitive.PrimitiveCollector;
+import de.hysky.skyblocker.utils.scheduler.Scheduler;
 import de.hysky.skyblocker.utils.waypoint.Waypoint;
 
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
 public class MythologicalRitual {
+	private static final Component ESTIMATION_TEXT = Component.literal("ESTIMATED");
+	private static final AABB ISLAND_BOX = new AABB(-285, 30, -210, 210, 150, 205);
 	private static final Pattern GRIFFIN_BURROW_DUG = Pattern.compile("(?<message>You dug out a Griffin Burrow!|You finished the Griffin burrow chain!) \\((?<index>\\d+)/(?<length>\\d+)\\)");
+	private static final IntSet EXPECTED_ARROW_COLORS = IntSet.of(ARGB.color(1, 0, 0), ARGB.color(127, 128, 0), ARGB.color(255, 1, 0));
 	private static final float[] ORANGE_COLOR_COMPONENTS = ColorUtils.getFloatComponents(DyeColor.ORANGE);
 	private static final float[] RED_COLOR_COMPONENTS = ColorUtils.getFloatComponents(DyeColor.RED);
 	private static final Set<String> SPADES = Set.of("ANCESTRAL_SPADE", "ARCHAIC_SPADE", "DEIFIC_SPADE");
+	private static final GrassCache GRASS_CACHE = new GrassCache();
 
 	private static long lastEchoTime;
 	private static final Map<BlockPos, GriffinBurrow> griffinBurrows = new HashMap<>();
 	private static @Nullable BlockPos lastDugBurrowPos;
 	private static GriffinBurrow previousBurrow = new GriffinBurrow(BlockPos.ZERO);
+	/**
+	 * The line in the direction of the next burrow estimated by the echo ability.
+	 */
+	private static org.apache.commons.math3.geometry.euclidean.threed.@Nullable Line echoBurrowLineEstimation;
+	private static Vec3 @Nullable[] echoBurrowLine;
+	/**
+	 * The positions of the last two echo burrow particles.
+	 */
+	private static @Nullable Vec3 @Nullable[] echoBurrowDirection;
 
 	@Init
 	public static void init() {
@@ -84,6 +114,9 @@ public class MythologicalRitual {
 				)
 		)));
 		ParticleEvents.FROM_SERVER.register(MythologicalRitual::onParticle);
+		ClientChunkEvents.CHUNK_LOAD.register(MythologicalRitual::onChunkLoad);
+		// So it's not synced with the 50 other things that are on a 1-second delay
+		Scheduler.INSTANCE.schedule(() -> Scheduler.INSTANCE.scheduleCyclic(MythologicalRitual::onTick, 40), 6);
 
 		// Put a root burrow so echo detection works without a previous burrow
 		previousBurrow.confirmed = TriState.DEFAULT;
@@ -116,39 +149,50 @@ public class MythologicalRitual {
 			griffinBurrows.get(pos).init();
 		}
 	}
+	// 3.922E-3  0.000E+0  0.000E+0
+	// 1.000E+0  3.922E-3  0.000E+0
+	// 4.980E-1  5.020E-1  0.000E+0
 
 	/**
 	 * Updates the regression of the burrow (if a burrow exists), tries to {@link #estimateNextBurrow(GriffinBurrow) estimate the next burrow}, and updates the line in the direction of the next burrow.
 	 */
 	private static void handleNextBurrowParticle(ClientboundLevelParticlesPacket packet) {
-		BlockPos pos = BlockPos.containing(packet.x(), packet.y(), packet.z());
-		BlockPos burrowPos;
-		if (Minecraft.getInstance().level != null) {
-			burrowPos = Minecraft.getInstance().level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, pos);
-		} else {
-			burrowPos = pos.below(2);
-		}
-		GriffinBurrow burrow = griffinBurrows.get(burrowPos);
+		if (lastDugBurrowPos == null) return;
+		GriffinBurrow burrow = griffinBurrows.get(lastDugBurrowPos);
 		if (burrow == null) {
 			return;
 		}
-		burrow.regression.addData(packet.x(), packet.z());
-		double slope = burrow.regression.getSlope();
-		if (Double.isNaN(slope)) {
-			return;
+		Vec3 dugCenter = Vec3.atCenterOf(burrow.pos);
+		double diffX = packet.x() - dugCenter.x();
+		double diffY = packet.y() - dugCenter.y() - 1.5;
+		double diffZ = packet.z() - dugCenter.z();
+		double squaredDistance = diffX * diffX + diffZ * diffZ;
+		if (squaredDistance < 0.01 || squaredDistance > 0.8 || Math.abs(diffY) > 1) return;
+		if (!(packet.particle() instanceof DustParticleOptions dustOptions) || !EXPECTED_ARROW_COLORS.contains(ARGB.colorFromVector3f(dustOptions.getColor()))) return;
+		if (burrow.dustParticle++ > 15) return;
+		burrow.arrowDirection = burrow.arrowDirection.add(diffX, diffY, diffZ);
+
+		Vec3 nextBurrowDirection = burrow.arrowDirection.normalize();
+		Vector3D p1 = aVec(dugCenter);
+		burrow.arrowLine = new Line(p1, p1.add(aVec(nextBurrowDirection)), 0.0001);
+
+		if (burrow.dustParticle == 16) {
+			Vector3D o = burrow.arrowLine.getOrigin();
+			Vector3D d = burrow.arrowLine.getDirection();
+			Vec3 origin = mVec(o);
+			Vec3 direction = mVec(d);
+			Vec3 end = origin.add(direction.scale(400));
+			findNextBurrowOnLine(burrow, origin, end, List.of());
 		}
-		Vec3 nextBurrowDirection = new Vec3(100, 0, slope * 100).normalize();
 
 		// Save the line of the next burrow and try to estimate the next burrow
-		Vector2D pos2D = new Vector2D(pos.getX() + 0.5, pos.getZ() + 0.5);
-		burrow.nextBurrowLineEstimation = new Line(pos2D, pos2D.add(new Vector2D(nextBurrowDirection.x, nextBurrowDirection.z)), 0.0001);
 		estimateNextBurrow(burrow);
 
 		// Fill line in the direction of the next burrow
 		if (burrow.nextBurrowLine == null) {
-			burrow.nextBurrowLine = new Vec3[1001];
+			burrow.nextBurrowLine = new Vec3[400];
 		}
-		fillLine(burrow.nextBurrowLine, Vec3.atCenterOf(pos.above()), nextBurrowDirection);
+		fillLineOneDirection(burrow.nextBurrowLine, dugCenter.add(0, 1.5, 0), nextBurrowDirection);
 	}
 
 	/**
@@ -161,28 +205,31 @@ public class MythologicalRitual {
 		}
 		if (Minecraft.getInstance().level != null && !Minecraft.getInstance().level.getBlockState(BlockPos.containing(packet.x(), packet.y() - 0.25, packet.z())).isAir()) return;
 
-		if (previousBurrow.echoBurrowDirection == null) {
-			previousBurrow.echoBurrowDirection = new Vec3[2];
+		if (echoBurrowDirection == null) {
+			echoBurrowDirection = new Vec3[2];
 		}
-		previousBurrow.echoBurrowDirection[0] = previousBurrow.echoBurrowDirection[1];
-		previousBurrow.echoBurrowDirection[1] = new Vec3(packet.x(), packet.y(), packet.z());
-		if (previousBurrow.echoBurrowDirection[0] == null || previousBurrow.echoBurrowDirection[1] == null) {
+		echoBurrowDirection[0] = echoBurrowDirection[1];
+		echoBurrowDirection[1] = new Vec3(packet.x(), packet.y(), packet.z());
+		if (echoBurrowDirection[0] == null) {
 			return;
 		}
 
 		// Save the line of the echo burrow and try to estimate the next burrow
-		Vector2D pos1 = new Vector2D(previousBurrow.echoBurrowDirection[0].x, previousBurrow.echoBurrowDirection[0].z);
-		Vector2D pos2 = new Vector2D(previousBurrow.echoBurrowDirection[1].x, previousBurrow.echoBurrowDirection[1].z);
-		previousBurrow.echoBurrowLineEstimation = new Line(pos1, pos2, 0.0001);
+		Vector3D pos1 = aVec(echoBurrowDirection[0]);
+		Vector3D pos2 = aVec(echoBurrowDirection[1]);
+		echoBurrowLineEstimation = new Line(pos1, pos2, 0.0001);
 		estimateNextBurrow(previousBurrow);
 
 		// Fill line in the direction of the echo burrow
-		Vec3 echoBurrowDirection = previousBurrow.echoBurrowDirection[1].subtract(previousBurrow.echoBurrowDirection[0]).normalize();
-		if (previousBurrow.echoBurrowLine == null) {
-			previousBurrow.echoBurrowLine = new Vec3[1001];
+		Vec3 direction = echoBurrowDirection[1].subtract(echoBurrowDirection[0]).normalize();
+		if (echoBurrowLine == null) {
+			echoBurrowLine = new Vec3[1001];
 		}
-		fillLine(previousBurrow.echoBurrowLine, previousBurrow.echoBurrowDirection[0], echoBurrowDirection);
+		fillLine(echoBurrowLine, echoBurrowDirection[0], direction);
 	}
+
+	// -285 -210
+	//  210 205
 
 	/**
 	 * Tries to estimate the position of the next burrow
@@ -191,14 +238,78 @@ public class MythologicalRitual {
 	 * @param burrow The burrow to estimate the next burrow for
 	 */
 	private static void estimateNextBurrow(GriffinBurrow burrow) {
-		if (burrow.nextBurrowLineEstimation == null || burrow.echoBurrowLineEstimation == null) {
+		if (burrow.arrowLine == null || echoBurrowLineEstimation == null) {
 			return;
 		}
-		Vector2D intersection = burrow.nextBurrowLineEstimation.intersection(burrow.echoBurrowLineEstimation);
-		if (intersection == null) {
-			return;
+		BlockPos pos;
+		if (burrow.possibleNextBurrows.isEmpty()) {
+			pos = BlockPos.containing(mVec(burrow.arrowLine.closestPoint(echoBurrowLineEstimation)));
+		} else {
+			pos = burrow.possibleNextBurrows.stream().min(Comparator.comparingDouble(block -> echoBurrowLineEstimation.distance(aVec(Vec3.atBottomCenterOf(block))))).orElseThrow();
 		}
-		burrow.nextBurrowEstimatedPos = BlockPos.containing(intersection.getX(), 5, intersection.getY());
+		byte b = GRASS_CACHE.get(pos);
+		if (b == Byte.MAX_VALUE) {
+			burrow.nextBurrowEstimatedPos = pos.atY(0);
+		} else {
+			burrow.nextBurrowEstimatedPos = pos.atY(b - Byte.MIN_VALUE);
+		}
+	}
+
+	private static void findNextBurrowOnLine(GriffinBurrow burrow, Vec3 origin, Vec3 end, Collection<PossibleBurrowLocation> initialLocations) {
+		List<PossibleBurrowLocation> possibleBurrowLocations = new ArrayList<>(initialLocations);
+		TraverseResult result = BlockGetter.traverseBlocks(origin, end, new Object(), (_, pos) -> {
+			Objects.requireNonNull(burrow.arrowLine);
+			Objects.requireNonNull(Minecraft.getInstance().level);
+			if (!ISLAND_BOX.intersects(pos)) return Finished.UNIT;
+			if (burrow.pos.getX() == pos.getX() && burrow.pos.getZ() == pos.getZ()) return null;
+			ChunkPos chunkPos = ChunkPos.containing(pos);
+			if (!GRASS_CACHE.hasPositionCachedOrTryGet(pos, Minecraft.getInstance().level)) {
+				Vec3 center = Vec3.atCenterOf(pos);
+				Vector3D start = burrow.arrowLine.pointAt(burrow.arrowLine.getAbscissa(aVec(center)));
+				return new Continue(mVec(start), chunkPos);
+			}
+			byte b = GRASS_CACHE.get(pos);
+
+			Vec3 pointToCheck = Vec3.atCenterOf(pos);
+			if (pos.getY() + Byte.MIN_VALUE != b) return null;
+
+			double distance = burrow.arrowLine.distance(aVec(pointToCheck));
+			if (distance > 0.015) return null;
+			if (possibleBurrowLocations.isEmpty() || possibleBurrowLocations.removeIf(location -> Mth.equal(distance, 0d) || location.distanceToLine() / distance >= 1.1)) {
+				possibleBurrowLocations.add(new PossibleBurrowLocation(pos.immutable(), distance));
+			}
+
+			return null;
+		}, _ -> Finished.UNIT);
+		switch (result) {
+			case Continue(Vec3 start, ChunkPos waitingOn) -> {
+				if (Minecraft.getInstance().player == null) break;
+				burrow.pendingRayCast = new PendingRayCast(start, end, waitingOn, possibleBurrowLocations);
+				burrow.possibleNextBurrows = possibleBurrowLocations.stream().map(PossibleBurrowLocation::pos).toList();
+				burrow.nextBurrowEstimatedPos = burrow.possibleNextBurrows.isEmpty() ? BlockPos.containing(start) : burrow.possibleNextBurrows.getFirst();
+			}
+			case Finished _ -> {
+				if (Minecraft.getInstance().player == null) break;
+				if (possibleBurrowLocations.isEmpty()) {
+					Minecraft.getInstance().player.sendSystemMessage(Component.literal("Found nothing :("));
+				} else if (possibleBurrowLocations.size() == 1) {
+					burrow.possibleNextBurrows = List.of(possibleBurrowLocations.getFirst().pos());
+					burrow.nextBurrowEstimatedPos = possibleBurrowLocations.getFirst().pos();
+					Minecraft.getInstance().player.sendSystemMessage(Component.literal("Found estimated burrow: " + burrow.nextBurrowEstimatedPos.toShortString()));
+				} else {
+					burrow.possibleNextBurrows = possibleBurrowLocations.stream().map(PossibleBurrowLocation::pos).toList();
+					Minecraft.getInstance().player.sendSystemMessage(Component.literal("Found multiple burrows: " + burrow.possibleNextBurrows.stream().map(Vec3i::toShortString).toList()));
+				}
+			}
+		}
+	}
+
+	private static Vector3D aVec(Vec3 vec3) {
+		return new Vector3D(vec3.x(), vec3.y(), vec3.z());
+	}
+
+	private static Vec3 mVec(Vector3D vector3D) {
+		return new Vec3(vector3D.getX(), vector3D.getY(), vector3D.getZ());
 	}
 
 	/**
@@ -217,8 +328,18 @@ public class MythologicalRitual {
 		}
 	}
 
+	static void fillLineOneDirection(Vec3[] line, Vec3 start, Vec3 direction) {
+		line[0] = start;
+		for (int i = 1; i < line.length; i++) {
+			line[i] = line[i - 1].add(direction);
+		}
+	}
+
 	public static void extractRendering(PrimitiveCollector collector) {
 		if (isActive()) {
+			if (echoBurrowLine != null) {
+				collector.submitLinesFromPoints(echoBurrowLine, ORANGE_COLOR_COMPONENTS, 0.5f, 5f, false);
+			}
 			for (GriffinBurrow burrow : griffinBurrows.values()) {
 				if (burrow.shouldRender()) {
 					burrow.extractRendering(collector);
@@ -227,11 +348,11 @@ public class MythologicalRitual {
 					if (burrow.nextBurrowLine != null) {
 						collector.submitLinesFromPoints(burrow.nextBurrowLine, ORANGE_COLOR_COMPONENTS, 0.5f, 5f, false);
 					}
-					if (burrow.echoBurrowLine != null) {
-						collector.submitLinesFromPoints(burrow.echoBurrowLine, ORANGE_COLOR_COMPONENTS, 0.5f, 5f, false);
-					}
 					if (burrow.nextBurrowEstimatedPos != null && burrow.confirmed == TriState.DEFAULT) {
 						collector.submitFilledBoxWithBeaconBeam(burrow.nextBurrowEstimatedPos, RED_COLOR_COMPONENTS, 0.5f, true);
+						Vec3 pos = Vec3.upFromBottomCenterOf(burrow.nextBurrowEstimatedPos, 1);
+						float scale = Math.max((float) RenderHelper.getCamera().position().distanceTo(pos) / 10, 1);
+						collector.submitText(ESTIMATION_TEXT, pos, scale / 2f, true);
 					}
 				}
 			}
@@ -261,9 +382,32 @@ public class MythologicalRitual {
 		return InteractionResult.PASS;
 	}
 
+	private static void onChunkLoad(ClientLevel level, LevelChunk chunk) {
+		if (isActive() && ISLAND_BOX.intersects(chunkAABB(chunk))) {
+			GRASS_CACHE.calculateCache(chunk);
+		}
+	}
+
+	private static void onTick() {
+		if (isActive() && Minecraft.getInstance().level != null) {
+			PendingRayCast rayCast = previousBurrow.pendingRayCast;
+			if (rayCast != null && GRASS_CACHE.hasPositionCached(previousBurrow.pendingRayCast.waitingOn.getMiddleBlockPosition(70))) {
+				findNextBurrowOnLine(previousBurrow, rayCast.start, rayCast.end, rayCast.locations);
+				previousBurrow.pendingRayCast = null;
+			}
+		}
+	}
+
+	private static AABB chunkAABB(ChunkAccess chunk) {
+		ChunkPos pos = chunk.getPos();
+		return new AABB(pos.getMinBlockX(), chunk.getMinY(), pos.getMinBlockZ(), pos.getMaxBlockX() + 1, chunk.getMaxY(), pos.getMaxBlockZ() + 1);
+	}
+
 	@SuppressWarnings("SameReturnValue")
 	public static boolean onChatMessage(Component message, boolean overlay) {
 		if (isActive() && GRIFFIN_BURROW_DUG.matcher(message.getString()).matches()) {
+			echoBurrowLine = null;
+			echoBurrowLineEstimation = null;
 			previousBurrow.confirmed = TriState.FALSE;
 			if (lastDugBurrowPos == null) return true;
 			previousBurrow = griffinBurrows.get(lastDugBurrowPos);
@@ -278,6 +422,8 @@ public class MythologicalRitual {
 	}
 
 	private static void reset() {
+		echoBurrowLine = null;
+		GRASS_CACHE.clear();
 		griffinBurrows.clear();
 		lastDugBurrowPos = null;
 		previousBurrow = new GriffinBurrow(BlockPos.ZERO);
@@ -290,6 +436,7 @@ public class MythologicalRitual {
 	private static class GriffinBurrow extends Waypoint {
 		private int critParticle;
 		private int enchantParticle;
+		private int dustParticle;
 		/**
 		 * The state of the burrow where {@link TriState#FALSE} means the burrow has been dug, is not the last dug burrow, and should not be rendered,
 		 * {@link TriState#DEFAULT} means the burrow is not confirmed by particles or
@@ -297,22 +444,12 @@ public class MythologicalRitual {
 		 * {@link TriState#TRUE} means the burrow is confirmed by particles and is waiting to be dug.
 		 */
 		private TriState confirmed = TriState.FALSE;
-		private final SimpleRegression regression = new SimpleRegression();
+		private Vec3 arrowDirection = Vec3.ZERO;
 		private Vec3 @Nullable[] nextBurrowLine;
-		/**
-		 * The positions of the last two echo burrow particles.
-		 */
-		private @Nullable Vec3 @Nullable[] echoBurrowDirection;
-		private Vec3 @Nullable[] echoBurrowLine;
 		private @Nullable BlockPos nextBurrowEstimatedPos;
-		/**
-		 * The line in the direction of the next burrow estimated by the previous burrow particles.
-		 */
-		private @Nullable Line nextBurrowLineEstimation;
-		/**
-		 * The line in the direction of the next burrow estimated by the echo ability.
-		 */
-		private @Nullable Line echoBurrowLineEstimation;
+		private List<BlockPos> possibleNextBurrows = List.of();
+		private @Nullable PendingRayCast pendingRayCast = null;
+		private @Nullable Line arrowLine;
 
 		private GriffinBurrow(BlockPos pos) {
 			super(pos, Type.WAYPOINT, ORANGE_COLOR_COMPONENTS, 0.25f);
@@ -320,7 +457,6 @@ public class MythologicalRitual {
 
 		private void init() {
 			confirmed = TriState.TRUE;
-			regression.clear();
 		}
 
 		/**
@@ -331,4 +467,12 @@ public class MythologicalRitual {
 			return super.shouldRender() && confirmed == TriState.TRUE;
 		}
 	}
+
+	private record PossibleBurrowLocation(BlockPos pos, double distanceToLine) {}
+	private sealed interface TraverseResult permits Finished, Continue {}
+	private record Finished() implements TraverseResult {
+		private static final Finished UNIT = new Finished();
+	}
+	private record Continue(Vec3 start, ChunkPos waitingOn) implements TraverseResult {}
+	private record PendingRayCast(Vec3 start, Vec3 end, ChunkPos waitingOn, List<PossibleBurrowLocation> locations) {}
 }
