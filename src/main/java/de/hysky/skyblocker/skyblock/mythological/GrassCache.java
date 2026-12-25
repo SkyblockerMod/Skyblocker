@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 
+/// Caches the y of the grass blocks in a chunk. Byte.MAX_VALUE if no grass block in that column.
 public class GrassCache {
 	private final Map<ChunkPos, byte[]> cache = new Object2ObjectOpenHashMap<>();
 
