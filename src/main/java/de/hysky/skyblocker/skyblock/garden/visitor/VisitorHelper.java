@@ -11,7 +11,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import io.github.moulberry.repo.data.NEUItem;
@@ -325,7 +324,7 @@ public class VisitorHelper extends AbstractWidget {
 					copiedTimestamps.put(itemName, System.currentTimeMillis());
 
 					// Supercraft is only possible with a rank, so the user is locked to just bz if they don't have one
-					if (InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) && RankType.compare(Utils.getRank(), PackageRank.VIP) >= 0) {
+					if (Minecraft.getInstance().hasShiftDown() && RankType.compare(Utils.getRank(), PackageRank.VIP) >= 0) {
 						NEURepoManager.getItemByName(itemName.getString())
 								.stream()
 								.findFirst()
