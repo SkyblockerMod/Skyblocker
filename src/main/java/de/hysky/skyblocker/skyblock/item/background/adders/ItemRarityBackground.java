@@ -8,13 +8,17 @@ import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
+import de.hysky.skyblocker.skyblock.dungeon.SalvageHelper;
 import de.hysky.skyblocker.skyblock.item.SkyblockItemRarity;
 import de.hysky.skyblocker.skyblock.item.background.ColoredItemBackground;
+import de.hysky.skyblocker.utils.container.ContainerSolverManager;
 
 public class ItemRarityBackground extends ColoredItemBackground<SkyblockItemRarity> {
 	@Override
 	public boolean isEnabled() {
-		return SkyblockerConfigManager.get().general.itemInfoDisplay.itemRarityBackgrounds;
+		// The salvage helper colors salvageable items by rarity, so backgrounds on other items would be confusing
+		return SkyblockerConfigManager.get().general.itemInfoDisplay.itemRarityBackgrounds
+				&& !(ContainerSolverManager.getCurrentSolver() instanceof SalvageHelper);
 	}
 
 	@Override
