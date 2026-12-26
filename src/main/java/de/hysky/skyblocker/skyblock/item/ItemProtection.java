@@ -100,9 +100,9 @@ public class ItemProtection {
 
 	/**
 	 * Handles item protection key press for a given slot or item stack.
-	 * @param either An Either containing either a {@link Slot} or an {@link ItemStack}.
+	 * @param either An {@link Either} containing either a {@link Slot} or an {@link ItemStack}.
 	 * @param input The {@link KeyEvent} representing the key press.
-	 * @return `true` if the key press was handled, `false` otherwise.
+	 * @return {@code true} if the key press was handled, {@code false} otherwise.
 	 */
 	public static boolean handleItemProtection(Either<Slot, ItemStack> either, KeyEvent input) {
 		if (itemProtection.matches(input)) {
