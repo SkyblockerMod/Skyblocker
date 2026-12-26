@@ -329,7 +329,8 @@ public class VisitorHelper extends AbstractWidget {
 								.stream()
 								.findFirst()
 								.ifPresent(item -> MessageScheduler.INSTANCE.sendMessageAfterCooldown("/viewrecipe " + item.getSkyblockItemId(), true));
-					} else {
+					} else if (!Utils.isOnIronman() && !Utils.isOnBingo() && !Utils.isOnStranded())) {
+						// These game modes can't buy any items from the bazaar, so we don't need to show "buy booster cookie to use this" for a useless command
 						MessageScheduler.INSTANCE.sendMessageAfterCooldown("/bz " + itemName.getString(), true);
 					}
 
