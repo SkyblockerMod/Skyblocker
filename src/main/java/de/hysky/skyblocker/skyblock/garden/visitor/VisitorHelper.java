@@ -11,6 +11,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import io.github.moulberry.repo.data.NEUItem;
@@ -19,6 +20,8 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 
+import net.azureaaron.hmapi.data.rank.PackageRank;
+import net.azureaaron.hmapi.data.rank.RankType;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -317,10 +320,19 @@ public class VisitorHelper extends AbstractWidget {
 						: name.append(" x" + totalAmount);
 
 				if (isMouseOverText(textRenderer, itemText, textX, yPosition, click.x(), click.y())) {
+					// Copying is unconditional, as the user might need the amount in both bazaar buy amount and supercraft amount
 					Minecraft.getInstance().keyboardHandler.setClipboard(String.valueOf(totalAmount));
 					copiedTimestamps.put(itemName, System.currentTimeMillis());
 
-					MessageScheduler.INSTANCE.sendMessageAfterCooldown("/bz " + itemName.getString(), true);
+					// Supercraft is only possible with a rank, so the user is locked to just bz if they don't have one
+					if (InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) && RankType.compare(Utils.getRank(), PackageRank.VIP) >= 0) {
+						NEURepoManager.getItemByName(itemName.getString())
+								.stream()
+								.findFirst()
+								.ifPresent(item -> MessageScheduler.INSTANCE.sendMessageAfterCooldown("/viewrecipe " + item.getSkyblockItemId(), true));
+					} else {
+						MessageScheduler.INSTANCE.sendMessageAfterCooldown("/bz " + itemName.getString(), true);
+					}
 
 					return;
 				}
