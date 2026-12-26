@@ -13,6 +13,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import de.hysky.skyblocker.skyblock.item.PetInfo;
+import de.hysky.skyblocker.skyblock.itemlist.ItemRepository;
 
 public class PetItemLookup implements WikiLookup {
 	private static final Pattern PET_ITEM_NAME = Pattern.compile("^\\[Lvl \\d+] (?<name>.+)$");
@@ -29,6 +30,13 @@ public class PetItemLookup implements WikiLookup {
 
 	@Override
 	public void open(ItemStack itemStack, Player player) {
+		// Prefer the repo's wiki link (e.g. GRIFFIN;4 -> /w/Griffin_Pet), since item list pets are named "[Lvl {LVL}] <Name>" and don't match PET_ITEM_NAME
+		String wikiLink = ItemRepository.getWikiLink(itemStack.getNeuName());
+		if (wikiLink != null) {
+			WikiLookupManager.openWikiLink(wikiLink, player);
+			return;
+		}
+
 		String itemName = itemStack.getHoverName().getString();
 		PetInfo petInfo = itemStack.getPetInfo();
 
