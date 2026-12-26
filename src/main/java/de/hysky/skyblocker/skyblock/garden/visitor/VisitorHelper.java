@@ -303,6 +303,8 @@ public class VisitorHelper extends AbstractWidget {
 
 		for (Object2IntMap.Entry<Component> entry : groupedItems.object2IntEntrySet()) {
 			Component itemName = entry.getKey();
+			// TODO: This should ideally calculate the remaining amount of items needed after subtracting the amount the player already has across the player's inventory, sacks, ender chest & backpacks
+			//       and render the current amount the player already has alongside the total amount needed while only using remaining amount when copying to clipboard.
 			int totalAmount = entry.getIntValue();
 			List<Visitor> visitors = visitorsByItem.get(itemName);
 
