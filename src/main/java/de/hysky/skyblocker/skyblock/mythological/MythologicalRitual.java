@@ -177,12 +177,10 @@ public class MythologicalRitual {
 		burrow.arrowLine = new Line(p1, p1.add(aVec(nextBurrowDirection)), 0.0001);
 
 		if (burrow.dustParticle == 16) {
-			Vector3D o = burrow.arrowLine.getOrigin();
 			Vector3D d = burrow.arrowLine.getDirection();
-			Vec3 origin = mVec(o);
 			Vec3 direction = mVec(d);
-			Vec3 end = origin.add(direction.scale(400));
-			findNextBurrowOnLine(burrow, origin, end, List.of());
+			Vec3 end = dugCenter.add(direction.scale(400));
+			findNextBurrowOnLine(burrow, dugCenter, end, List.of());
 		}
 
 		// Save the line of the next burrow and try to estimate the next burrow
@@ -275,7 +273,7 @@ public class MythologicalRitual {
 			if (pos.getY() + Byte.MIN_VALUE != b) return null;
 
 			double distance = burrow.arrowLine.distance(aVec(pointToCheck));
-			if (distance > 0.015) return null;
+			if (distance > 0.01) return null;
 			if (possibleBurrowLocations.isEmpty() || possibleBurrowLocations.removeIf(location -> Mth.equal(distance, 0d) || location.distanceToLine() / distance >= 1.1)) {
 				possibleBurrowLocations.add(new PossibleBurrowLocation(pos.immutable(), distance));
 			}
