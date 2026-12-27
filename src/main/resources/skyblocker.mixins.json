@@ -16,6 +16,7 @@
 		"ClientLevelMixin",
 		"ClientPacketListenerMixin",
 		"ClientTooltipComponentMixin",
+		"ConnectionMixin",
 		"ContainerScreenMixin",
 		"DataComponentHolderMixin",
 		"DyedItemColorMixin",

@@ -14,7 +14,7 @@ public abstract class SimpleChatFilter extends ChatPatternListener {
 	}
 
 	@Override
-	protected final boolean onMatch(Component message, Matcher matcher) {
+	protected boolean onMatch(Component message, Matcher matcher) {
 		return true;
 	}
 }
