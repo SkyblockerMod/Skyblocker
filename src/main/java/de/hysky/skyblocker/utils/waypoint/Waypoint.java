@@ -221,19 +221,7 @@ public class Waypoint implements Renderable {
 		float[] colorComponents = getRenderColorComponents();
 		boolean throughWalls = shouldRenderThroughWalls();
 
-		switch (getRenderType()) {
-			case WAYPOINT -> collector.submitFilledBoxWithBeaconBeam(box, colorComponents, alpha, throughWalls);
-			case OUTLINED_WAYPOINT -> {
-				collector.submitFilledBoxWithBeaconBeam(box, colorComponents, alpha, throughWalls);
-				collector.submitOutlinedBox(box, colorComponents, lineWidth, throughWalls);
-			}
-			case HIGHLIGHT -> collector.submitFilledBox(box, colorComponents, alpha, throughWalls);
-			case OUTLINED_HIGHLIGHT -> {
-				collector.submitFilledBox(box, colorComponents, alpha, throughWalls);
-				collector.submitOutlinedBox(box, colorComponents, lineWidth, throughWalls);
-			}
-			case OUTLINE -> collector.submitOutlinedBox(box, colorComponents, lineWidth, throughWalls);
-		}
+		getRenderType().render(collector, box, colorComponents, alpha, lineWidth, throughWalls);
 	}
 	// endregion
 
@@ -255,6 +243,26 @@ public class Waypoint implements Renderable {
 		OUTLINE;
 
 		public static final Codec<Type> CODEC = StringRepresentable.fromEnum(Type::values);
+
+		public void render(PrimitiveCollector collector, AABB box, float[] colorComponents, boolean throughWalls) {
+			render(collector, box, colorComponents, DEFAULT_HIGHLIGHT_ALPHA, DEFAULT_LINE_WIDTH, throughWalls);
+		}
+
+		public void render(PrimitiveCollector collector, AABB box, float[] colorComponents, float alpha, float lineWidth, boolean throughWalls) {
+			switch (this) {
+				case WAYPOINT -> collector.submitFilledBoxWithBeaconBeam(box, colorComponents, alpha, throughWalls);
+				case OUTLINED_WAYPOINT -> {
+					collector.submitFilledBoxWithBeaconBeam(box, colorComponents, alpha, throughWalls);
+					collector.submitOutlinedBox(box, colorComponents, lineWidth, throughWalls);
+				}
+				case HIGHLIGHT -> collector.submitFilledBox(box, colorComponents, alpha, throughWalls);
+				case OUTLINED_HIGHLIGHT -> {
+					collector.submitFilledBox(box, colorComponents, alpha, throughWalls);
+					collector.submitOutlinedBox(box, colorComponents, lineWidth, throughWalls);
+				}
+				case OUTLINE -> collector.submitOutlinedBox(box, colorComponents, lineWidth, throughWalls);
+			}
+		}
 
 		@Override
 		public String getSerializedName() {

@@ -4,6 +4,9 @@ import java.util.Iterator;
 import java.util.Objects;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
+
+import de.hysky.skyblocker.utils.waypoint.Waypoint;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -33,6 +36,7 @@ public abstract class AbstractBlockHighlighter {
 	protected final float[] colour;
 	protected final BiPredicate<ClientLevel, BlockPos> posPredicate;
 	protected final Predicate<BlockState> statePredicate;
+	protected final Supplier<Waypoint.Type> typeSupplier;
 
 	/**
 	 * Convenience constructor for highlighting a specific block type.
@@ -58,8 +62,19 @@ public abstract class AbstractBlockHighlighter {
 	 * @param colour colour to use for highlighting.
 	 */
 	protected AbstractBlockHighlighter(BiPredicate<ClientLevel, BlockPos> posPredicate, Predicate<BlockState> statePredicate, float[] colour) {
+		this(posPredicate, statePredicate, () -> Waypoint.Type.HIGHLIGHT, colour);
+	}
+
+	/**
+	 * @param posPredicate predicate that the block position must match to be highlighted.
+	 * @param statePredicate predicate that the block state must match to be highlighted.
+	 * @param colour colour to use for highlighting.
+	 * @param typeSupplier supplier for the waypoint type to use for highlighting.
+	 */
+	protected AbstractBlockHighlighter(BiPredicate<ClientLevel, BlockPos> posPredicate, Predicate<BlockState> statePredicate, Supplier<Waypoint.Type> typeSupplier, float[] colour) {
 		this.posPredicate = posPredicate;
 		this.statePredicate = statePredicate;
+		this.typeSupplier = typeSupplier;
 		this.colour = colour;
 	}
 
@@ -117,10 +132,10 @@ public abstract class AbstractBlockHighlighter {
 		if (!shouldProcess() || client.level == null) return;
 
 		for (BlockPos highlight : this.highlightedBlocks.iterateMut()) {
-			AABB outline = RenderHelper.getBlockBoundingBox(client.level, highlight);
+			AABB box = RenderHelper.getBlockBoundingBox(client.level, highlight);
 
-			if (outline != null) {
-				collector.submitFilledBox(outline, this.colour, 0.4f, false);
+			if (box != null) {
+				this.typeSupplier.get().render(collector, box, this.colour, false);
 			}
 		}
 	}
