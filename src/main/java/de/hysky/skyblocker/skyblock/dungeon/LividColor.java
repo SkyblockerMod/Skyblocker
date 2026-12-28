@@ -2,16 +2,25 @@ package de.hysky.skyblocker.skyblock.dungeon;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeSet;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
+
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.ints.IntSet;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
@@ -56,8 +65,8 @@ public class LividColor {
 	/**
 	 * The correct livid may change color in M5, so we use the entity id to track the correct original livid.
 	 */
-	private static boolean correctLividIdFound = false;
 	private static int correctLividId = 0;
+	private static final IntSet INCORRECT_LIVID_ENTITY_IDS = new IntOpenHashSet();
 	private static final long OFFSET_DURATION = 2000;
 	private static long toggleTime = 0;
 
@@ -69,35 +78,66 @@ public class LividColor {
 
 	private static void update(PrimitiveCollector collector) {
 		DungeonsConfig.Livid config = SkyblockerConfigManager.get().dungeons.livid;
-		if (!(config.enableLividColorText || config.enableLividColorTitle || config.enableLividColorGlow || config.enableLividColorBoundingBox)) return;
+		if (!(config.enableLividColorText || config.enableLividColorTitle || config.enableLividColorGlow || config.enableLividColorBoundingBox || config.hideIncorrectLivids)) return;
 
 		Minecraft client = Minecraft.getInstance();
 
 		if (!(Utils.isInDungeons() && DungeonManager.isInBoss() && client.player != null && client.level != null)) return;
 
 		Block currentColor = client.level.getBlockState(new BlockPos(5, 110, 42)).getBlock();
-		if (!(WOOL_TO_FORMATTING.containsKey(currentColor) && !currentColor.equals(lastColor))) return;
+		if (!WOOL_TO_FORMATTING.containsKey(currentColor)) return;
+		if (currentColor.equals(lastColor)) {
+			// Retry if the correct livid wasn't loaded yet
+			if (correctLividId == 0) findCorrectLivid(client.level);
+			return;
+		}
 
 		if (!isInitialized && client.player.hasEffect(MobEffects.BLINDNESS)) {
 			toggleTime = System.currentTimeMillis();
 			isInitialized = true;
 		} else if (isInitialized && System.currentTimeMillis() - toggleTime >= OFFSET_DURATION) {
 			onLividColorFound(client, currentColor);
-			if (!correctLividIdFound) {
-				String lividName = LIVID_TO_FORMATTING.entrySet().stream()
-						.filter(entry -> entry.getValue() == color)
-						.map(Map.Entry::getKey)
-						.findFirst()
-						.orElse("unknown");
-				client.level.players().stream()
-						.filter(entity -> entity.getName().getString().equals(lividName))
-						.findFirst()
-						.ifPresent(entity -> correctLividId = entity.getId());
-				correctLividIdFound = true;
-			}
+			if (correctLividId == 0) findCorrectLivid(client.level);
 			lastColor = currentColor;
 		}
 
+	}
+
+	private static void findCorrectLivid(ClientLevel level) {
+		String lividName = LIVID_TO_FORMATTING.entrySet().stream()
+				.filter(entry -> entry.getValue() == color)
+				.map(Map.Entry::getKey)
+				.findFirst()
+				.orElse("unknown");
+		level.players().stream()
+				.filter(entity -> entity.getName().getString().equals(lividName))
+				.findFirst()
+				.ifPresent(entity -> {
+					correctLividId = entity.getId();
+					groupIncorrectLivids(level);
+				});
+	}
+
+	/**
+	 * Name tags are separate armor stands spawned after their livid, so each belongs to the livid with the closest lower entity id.
+	 */
+	private static void groupIncorrectLivids(ClientLevel level) {
+		TreeSet<Integer> lividIds = level.players().stream()
+				.filter(player -> LIVID_TO_FORMATTING.containsKey(player.getName().getString()))
+				.map(Entity::getId)
+				.collect(Collectors.toCollection(TreeSet::new));
+
+		for (Entity entity : level.entitiesForRendering()) {
+			if (!lividIds.contains(entity.getId()) && !isLividNameTag(entity)) continue;
+			Integer lividId = lividIds.floor(entity.getId());
+			if (lividId != null && lividId != correctLividId) INCORRECT_LIVID_ENTITY_IDS.add(entity.getId());
+		}
+	}
+
+	private static boolean isLividNameTag(Entity entity) {
+		if (!(entity instanceof ArmorStand && entity.getCustomName() instanceof Component customName)) return false;
+		String name = ChatFormatting.stripFormatting(customName.getString()).trim();
+		return name.equals("BOSS") || name.contains("Livid ");
 	}
 
 	private static void onLividColorFound(Minecraft client, Block color) {
@@ -126,6 +166,14 @@ public class LividColor {
 		return SkyblockerConfigManager.get().dungeons.livid.enableLividColorBoundingBox && color == LIVID_TO_FORMATTING.get(name);
 	}
 
+	public static boolean shouldHide(Entity entity) {
+		return SkyblockerConfigManager.get().dungeons.livid.hideIncorrectLivids
+				&& INCORRECT_LIVID_ENTITY_IDS.contains(entity.getId())
+				// Show everything if the tracked livid is gone or no longer matches the color, so the real boss is never hidden
+				&& entity.level().getEntity(correctLividId) instanceof Player correctLivid
+				&& LIVID_TO_FORMATTING.get(correctLivid.getName().getString()) == color;
+	}
+
 	@SuppressWarnings("DataFlowIssue")
 	public static int getGlowColor(String name) {
 		if (SkyblockerConfigManager.get().dungeons.livid.enableSolidColor) return SkyblockerConfigManager.get().dungeons.livid.customColor.getRGB();
@@ -141,8 +189,8 @@ public class LividColor {
 		lastColor = Blocks.AIR;
 		toggleTime = 0;
 		isInitialized = false;
-		correctLividIdFound = false;
 		correctLividId = 0;
+		INCORRECT_LIVID_ENTITY_IDS.clear();
 		color = ChatFormatting.AQUA;
 	}
 }
