@@ -154,9 +154,9 @@ public class DungeonsConfig {
 
 		public Color customColor = Color.RED;
 
-		public boolean enableLividColorGlow = false;
+		public boolean enableLividColorGlow = true;
 
-		public boolean enableLividColorBoundingBox = true;
+		public boolean enableLividColorBoundingBox = false;
 
 		public boolean enableLividColorText = false;
 
