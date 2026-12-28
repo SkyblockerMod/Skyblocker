@@ -136,7 +136,7 @@ public class EggFinder {
 
 	private static void handleLocationChange(Location location) {
 		clearEggs();
-		if (!isSpring || !LOCATIONS.contains(location) || !SkyblockerConfigManager.get().helpers.chocolateFactory.enableEggFinder) return;
+		if (!isSpring || !LOCATIONS.contains(location)) return;
 		WsStateManager.subscribeIsland(Service.EGG_WAYPOINTS, Optional.empty());
 	}
 
@@ -157,7 +157,7 @@ public class EggFinder {
 	}
 
 	private static void extractRendering(PrimitiveCollector collector) {
-		if (!isSpring || !SkyblockerConfigManager.get().helpers.chocolateFactory.enableEggFinder || !SkyblockerConfigManager.get().helpers.chocolateFactory.renderEggWaypoints) return;
+		if (!isSpring || !SkyblockerConfigManager.get().helpers.chocolateFactory.renderEggWaypoints) return;
 		for (EggType type : EggType.entries) {
 			Egg egg = type.egg;
 			if (egg != null) egg.extractRendering(collector);
@@ -166,7 +166,7 @@ public class EggFinder {
 
 	@SuppressWarnings("SameReturnValue")
 	private static boolean onChatMessage(Component text, boolean overlay) {
-		if (overlay || !isSpring || !SkyblockerConfigManager.get().helpers.chocolateFactory.enableEggFinder) return true;
+		if (overlay || !isSpring) return true;
 		Matcher matcher = NO_EGGS_PATTERN.matcher(text.getString());
 		if (matcher.matches()) {
 			for (EggType type : EggType.entries) {
@@ -208,6 +208,7 @@ public class EggFinder {
 				LOGGER.info("[Skyblocker Egg Finder] Not sharing this egg to the WebSocket - matches previous location");
 				return true;
 			}
+			if (!SkyblockerConfigManager.get().helpers.chocolateFactory.enableEggFinder) return true;
 			WsMessageHandler.sendLocationMessage(Service.EGG_WAYPOINTS,
 					new EggWaypointMessage(eggType, eggType.egg.pos, Optional.empty()));
 		} catch (IllegalArgumentException e) {
@@ -255,12 +256,13 @@ public class EggFinder {
 		public void onEggReceived() {
 			if (collected) {
 				egg.setFound();
-			} else if (SkyblockerConfigManager.get().helpers.chocolateFactory.sendEggFoundMessages) {
+			} else {
 				sendEggMessage();
 			}
 		}
 
 		public void sendEggMessage() {
+			if (!SkyblockerConfigManager.get().helpers.chocolateFactory.sendEggFoundMessages) return;
 			MutableComponent eggName = Component.translatable("skyblocker.helpers.hoppitysHunt.chocolateEgg", this.name).withColor(color);
 			Minecraft.getInstance().player.sendSystemMessage(
 					Constants.PREFIX.get().append(Component.translatable("skyblocker.helpers.hoppitysHunt.newEggDiscovered", eggName, egg.pos.toShortString())
