@@ -134,9 +134,13 @@ public class EggFinder {
 		}
 	}
 
+	private static boolean shouldCollectEggs() {
+		return SkyblockerConfigManager.get().helpers.chocolateFactory.enableEggFinder || SkyblockerConfigManager.get().helpers.chocolateFactory.renderEggWaypoints;
+	}
+
 	private static void handleLocationChange(Location location) {
 		clearEggs();
-		if (!isSpring || !LOCATIONS.contains(location)) return;
+		if (!isSpring || !LOCATIONS.contains(location) || !shouldCollectEggs()) return;
 		WsStateManager.subscribeIsland(Service.EGG_WAYPOINTS, Optional.empty());
 	}
 
@@ -166,7 +170,7 @@ public class EggFinder {
 
 	@SuppressWarnings("SameReturnValue")
 	private static boolean onChatMessage(Component text, boolean overlay) {
-		if (overlay || !isSpring) return true;
+		if (overlay || !isSpring || !shouldCollectEggs()) return true;
 		Matcher matcher = NO_EGGS_PATTERN.matcher(text.getString());
 		if (matcher.matches()) {
 			for (EggType type : EggType.entries) {
