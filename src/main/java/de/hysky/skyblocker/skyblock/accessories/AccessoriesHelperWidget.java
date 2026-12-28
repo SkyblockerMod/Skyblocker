@@ -102,6 +102,7 @@ class AccessoriesHelperWidget extends AbstractContainerWidget implements Hovered
 			widget.visible = open = toggled;
 			int x = toggled ? previousX + offset : previousX;
 			((AbstractContainerScreenAccessor) screen).setX(x);
+			((AbstractContainerScreenAccessor) screen).invokeUpdateSlotWidgets();
 			widget.setX(x - widget.getWidth() - 2);
 			button.setX((toggled ? widget.getX() : x) - button.getWidth() + 5);
 			button.setY((toggled ? widget.getY() : ((AbstractContainerScreenAccessor) screen).getY()) + 8);
