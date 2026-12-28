@@ -207,12 +207,12 @@ public class EggFinder {
 			eggType.egg = new Egg(entities.getFirst().blockPosition().above(2), eggType);
 			eggType.egg.setFound();
 			eggType.sendEggMessage();
+			if (!SkyblockerConfigManager.get().helpers.chocolateFactory.enableEggFinder) return true;
 			//noinspection DataFlowIssue
 			if (eggType.egg.equals(eggType.prevEgg)) {
 				LOGGER.info("[Skyblocker Egg Finder] Not sharing this egg to the WebSocket - matches previous location");
 				return true;
 			}
-			if (!SkyblockerConfigManager.get().helpers.chocolateFactory.enableEggFinder) return true;
 			WsMessageHandler.sendLocationMessage(Service.EGG_WAYPOINTS,
 					new EggWaypointMessage(eggType, eggType.egg.pos, Optional.empty()));
 		} catch (IllegalArgumentException e) {
