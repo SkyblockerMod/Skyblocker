@@ -157,7 +157,7 @@ public class EggFinder {
 	}
 
 	private static void extractRendering(PrimitiveCollector collector) {
-		if (!isSpring || !SkyblockerConfigManager.get().helpers.chocolateFactory.enableEggFinder) return;
+		if (!isSpring || !SkyblockerConfigManager.get().helpers.chocolateFactory.enableEggFinder || !SkyblockerConfigManager.get().helpers.chocolateFactory.renderEggWaypoints) return;
 		for (EggType type : EggType.entries) {
 			Egg egg = type.egg;
 			if (egg != null) egg.extractRendering(collector);

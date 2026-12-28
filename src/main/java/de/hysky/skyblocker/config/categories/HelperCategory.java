@@ -399,6 +399,14 @@ public class HelperCategory {
 								.controller(ConfigUtils.createBooleanController())
 								.build())
 						.option(Option.<Boolean>createBuilder()
+								.name(Component.translatable("skyblocker.config.helpers.hoppitysHunt.renderEggWaypoints"))
+								.description(Component.translatable("skyblocker.config.helpers.hoppitysHunt.renderEggWaypoints.@Tooltip"))
+								.binding(defaults.helpers.chocolateFactory.renderEggWaypoints,
+										() -> config.helpers.chocolateFactory.renderEggWaypoints,
+										newValue -> config.helpers.chocolateFactory.renderEggWaypoints = newValue)
+								.controller(ConfigUtils.createBooleanController())
+								.build())
+						.option(Option.<Boolean>createBuilder()
 								.name(Component.translatable("skyblocker.config.helpers.hoppitysHunt.sendEggFoundMessages"))
 								.description(Component.translatable("skyblocker.config.helpers.hoppitysHunt.sendEggFoundMessages.@Tooltip"))
 								.tags(CommonTags.ADDED_IN_5_9_0)
