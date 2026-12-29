@@ -10,8 +10,6 @@ import de.hysky.skyblocker.utils.chat.ChatFilterResult;
 public class SlayersConfig {
 	public HighlightSlayerEntities highlightMinis = HighlightSlayerEntities.GLOW;
 
-	public HighlightSlayerEntities highlightBosses = HighlightSlayerEntities.GLOW;
-
 	public Color highlightColor = new Color(0xFFFF4800, true);
 
 	public boolean displayBossbar = true;

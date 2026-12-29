@@ -73,7 +73,7 @@ public class SlayerManager {
 	private static final Minecraft CLIENT = Minecraft.getInstance();
 	private static final Pattern SLAYER_PATTERN = Pattern.compile("\\b(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend|Bloodfiend)(?:\\s+(V|IV|III|II|I))?\\b");
 	private static final Pattern XP_NEEDED_PATTERN = Pattern.compile("\\s*(Wolf|Zombie|Spider|Enderman|Blaze|Vampire) Slayer LVL ([0-9]) - (?:Next LVL in ([\\d,]+) XP!|LVL MAXED OUT!)\\s*");
-	private static final Pattern LVL_UP_PATTERN = Pattern.compile("\\s*LVL UP! ➜ (Wolf|Zombie|Spider|Enderman|Blaze|Vampire) Slayer LVL [1-9]\\s*");
+	private static final Pattern LVL_UP_PATTERN = Pattern.compile("\\s*LVL UP! ➜ (Wolf|Zombie|Spider|Enderman|Blaze|Vampire) Slayer LVL [1-9]!\\s*");
 	private static final Pattern MINIBOSS_SPAWN_PATTERN = Pattern.compile("^MINIBOSS! A .+ spawned!$");
 	private static final Pattern BOSS_SPAWN_PATTERN = Pattern.compile("^SLAYER BOSS! The .+ spawned!$");
 	private static final Title BOSS_SPAWN = new Title(Component.translatable("skyblocker.slayer.bossSpawnAlert").withStyle(ChatFormatting.RED));
@@ -372,11 +372,10 @@ public class SlayerManager {
 	}
 
 	/**
-	 * Returns whether the given entity is a slayer miniboss or boss and should be highlighted based on the given highlight type.
+	 * Returns whether the given entity should be highlighted based on the given highlight type.
 	 */
 	public static boolean shouldGlow(Entity entity, SlayersConfig.HighlightSlayerEntities highlightType) {
-		if (SkyblockerConfigManager.get().slayers.highlightMinis == highlightType && isInSlayerQuest() && slayerQuest.minibosses.contains(entity)) return true;
-		return SkyblockerConfigManager.get().slayers.highlightBosses == highlightType && isSelectedBoss(entity.getUUID());
+		return SkyblockerConfigManager.get().slayers.highlightMinis == highlightType && isInSlayerQuest() && slayerQuest.minibosses.contains(entity);
 	}
 
 	/**
