@@ -233,7 +233,7 @@
     "skyblocker.waypoints.throughWalls": "Ver a través de paredes",
     "skyblocker.config.chat.chatRules.screen.new": "Crear nueva Regla de Chat",
     "skyblocker.config.chat.chatRules.screen.ruleEnabled": "Habilitado",
-		"skyblocker.config.slayer.highlightMinis.OFF": "Apagado",
+    "skyblocker.config.slayer.highlightMinis.OFF": "Apagado",
     "skyblocker.config.general.itemTooltip.craft.OFF": "Apagado",
     "skyblocker.config.slayer.blazeSlayer.enableFirePillarAnnouncer.mode.OFF": "Apagado",
     "skyblocker.bars.config.textColor": "Color de Texto",
