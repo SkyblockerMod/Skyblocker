@@ -36,7 +36,7 @@ public class SlayersConfig {
 
 	public boolean enableHud = true;
 
-	public ChatFilterResult hideSlayerMinibossSpawn = ChatFilterResult.PASS;
+	public ChatFilterResult hideSlayerSpawnMessage = ChatFilterResult.PASS;
 
 	public boolean highlightUnclaimedRewards = true;
 

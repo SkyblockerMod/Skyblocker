@@ -104,11 +104,11 @@ public class SlayersCategory {
 						.controller(ConfigUtils.createBooleanController())
 						.build())
 				.option(Option.<ChatFilterResult>createBuilder()
-						.name(Component.translatable("skyblocker.config.slayer.hideSlayerMinibossSpawn"))
+						.name(Component.translatable("skyblocker.config.slayer.hideSlayerSpawnMessage"))
 						.tags(CommonTags.ADDED_IN_6_0_0)
-						.binding(defaults.slayers.hideSlayerMinibossSpawn,
-								() -> config.slayers.hideSlayerMinibossSpawn,
-								newValue -> config.slayers.hideSlayerMinibossSpawn = newValue)
+						.binding(defaults.slayers.hideSlayerSpawnMessage,
+								() -> config.slayers.hideSlayerSpawnMessage,
+								newValue -> config.slayers.hideSlayerSpawnMessage = newValue)
 						.controller(ConfigUtils.createEnumController())
 						.build())
 				.option(Option.<Boolean>createBuilder()

@@ -4,13 +4,13 @@ import de.hysky.skyblocker.config.SkyblockerConfigManager;
 import de.hysky.skyblocker.skyblock.chat.filters.SimpleChatFilter;
 import de.hysky.skyblocker.utils.chat.ChatFilterResult;
 
-public class SlayerMinibossSpawnFilter extends SimpleChatFilter {
-	public SlayerMinibossSpawnFilter() {
-		super("^SLAYER MINI-BOSS .+ has spawned!$");
+public class SlayerSpawnMessageFilter extends SimpleChatFilter {
+	public SlayerSpawnMessageFilter() {
+		super("^(?:SLAYER BOSS! The|MINIBOSS! A) .+ spawned!$");
 	}
 
 	@Override
 	protected ChatFilterResult state() {
-		return SkyblockerConfigManager.get().slayers.hideSlayerMinibossSpawn;
+		return SkyblockerConfigManager.get().slayers.hideSlayerSpawnMessage;
 	}
 }
