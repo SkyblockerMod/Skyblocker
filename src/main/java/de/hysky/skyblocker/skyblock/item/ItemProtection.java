@@ -3,6 +3,7 @@ package de.hysky.skyblocker.skyblock.item;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.datafixers.util.Either;
 import org.jspecify.annotations.Nullable;
 
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -14,6 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.commands.CommandBuildContext;
@@ -96,6 +98,21 @@ public class ItemProtection {
 		return Command.SINGLE_SUCCESS;
 	}
 
+	/**
+	 * Handles item protection key press for a given slot or item stack.
+	 * @param either An {@link Either} containing either a {@link Slot} or an {@link ItemStack}.
+	 * @param input The {@link KeyEvent} representing the key press.
+	 * @return {@code true} if the key press was handled, {@code false} otherwise.
+	 */
+	public static boolean handleItemProtection(Either<Slot, ItemStack> either, KeyEvent input) {
+		if (itemProtection.matches(input)) {
+			ItemStack item = Either.unwrap(either.mapLeft(Slot::getItem));
+			handleKeyPressed(item);
+			return true;
+		}
+		return false;
+	}
+
 	public static void handleKeyPressed(ItemStack heldItem) {
 		boolean notifyConfiguration = SkyblockerConfigManager.get().general.itemProtection.displayChatNotification;
 
@@ -114,21 +131,21 @@ public class ItemProtection {
 		}
 
 		String itemUuid = heldItem.getUuid();
-		if (!itemUuid.isEmpty()) {
+		if (itemUuid.isEmpty()) {
+			playerEntity.sendSystemMessage(Constants.PREFIX.get().append(NO_UUID_TEXT));
+			return;
+		}
 
-			if (!SkyblockerConfigManager.get().general.protectedItems.contains(itemUuid)) {
-				SkyblockerConfigManager.update(config -> config.general.protectedItems.add(itemUuid));
-				if (notifyConfiguration) {
-					playerEntity.sendSystemMessage(Constants.PREFIX.get().append(getAddedMessage(heldItem)));
-				}
-			} else {
-				SkyblockerConfigManager.update(config -> config.general.protectedItems.remove(itemUuid));
-				if (notifyConfiguration) {
-					playerEntity.sendSystemMessage(Constants.PREFIX.get().append(Component.translatable("skyblocker.itemProtection.removed", heldItem.getHoverName())));
-				}
+		if (!SkyblockerConfigManager.get().general.protectedItems.contains(itemUuid)) {
+			SkyblockerConfigManager.update(config -> config.general.protectedItems.add(itemUuid));
+			if (notifyConfiguration) {
+				playerEntity.sendSystemMessage(Constants.PREFIX.get().append(getAddedMessage(heldItem)));
 			}
 		} else {
-			playerEntity.sendSystemMessage(Constants.PREFIX.get().append(NO_UUID_TEXT));
+			SkyblockerConfigManager.update(config -> config.general.protectedItems.remove(itemUuid));
+			if (notifyConfiguration) {
+				playerEntity.sendSystemMessage(Constants.PREFIX.get().append(Component.translatable("skyblocker.itemProtection.removed", heldItem.getHoverName())));
+			}
 		}
 	}
 
