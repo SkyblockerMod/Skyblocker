@@ -20,7 +20,7 @@ public class SlayersConfig {
 
 		@Override
 		public String toString() {
-			return I18n.get("skyblocker.config.slayer.highlightBosses." + name());
+			return I18n.get("skyblocker.config.slayer.highlightMinis." + name());
 		}
 	}
 
