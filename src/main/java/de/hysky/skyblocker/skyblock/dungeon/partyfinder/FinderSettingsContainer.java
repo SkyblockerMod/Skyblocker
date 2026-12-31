@@ -219,8 +219,9 @@ public class FinderSettingsContainer extends AbstractContainerWidget {
 		} else if (lowerCase.contains("min")) {
 			state = RangedValueWidget.State.MODIFYING_MIN;
 		} else return false;
-		valueWidget.setState(state);
+		// Focusing a widget again clears the focus of its children, so the text field has to be focused last
 		this.setFocused(valueWidget);
+		valueWidget.setState(state);
 		return true;
 	}
 

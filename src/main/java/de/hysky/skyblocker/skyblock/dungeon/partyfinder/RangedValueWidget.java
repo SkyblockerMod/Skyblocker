@@ -135,15 +135,17 @@ public class RangedValueWidget extends AbstractContainerWidget {
 		switch (state) {
 			case CLOSED, OPEN -> {
 				this.input.setVisible(false);
-				this.input.setFocused(false);
 				this.okButton.visible = false;
-				this.okButton.setFocused(false);
+				this.setFocused(null);
 			}
 			case MODIFYING_MIN, MODIFYING_MAX -> {
 				this.input.setVisible(true);
-				this.input.moveCursorTo(0, false);
 				this.input.setValue(String.valueOf(state == State.MODIFYING_MIN ? min : max));
-				this.input.setFocused(true);
+				// Select the old value so typing replaces it
+				this.input.moveCursorToEnd(false);
+				this.input.setHighlightPos(0);
+				// Focusing only the text field itself would not send it any key presses
+				this.setFocused(this.input);
 				this.okButton.visible = true;
 			}
 		}

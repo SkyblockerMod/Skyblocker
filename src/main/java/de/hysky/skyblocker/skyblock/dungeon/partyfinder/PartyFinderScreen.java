@@ -376,6 +376,7 @@ public class PartyFinderScreen extends Screen {
 		signTextSlot = slot;
 		this.sign = sign;
 		waitingForServer = false;
+		setFocused(settingsContainer);
 		if (!settingsContainer.handleSign(sign, slot)) abort();
 	}
 
@@ -523,7 +524,10 @@ public class PartyFinderScreen extends Screen {
 		if (settingsContainer != null && settingsContainer.hasOpenOption()) {
 			return settingsContainer.mouseClicked(click, doubled);
 		}
-		return super.mouseClicked(click, doubled);
+		boolean handled = super.mouseClicked(click, doubled);
+		// Focused buttons are highlighted, which looks like the last clicked button is still pressed
+		if (getFocused() instanceof Button) setFocused(null);
+		return handled;
 	}
 
 	public void clickAndWaitForServer(int slotID) {
