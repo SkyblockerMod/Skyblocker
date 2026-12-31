@@ -121,6 +121,7 @@ public class FinderSettingsContainer extends AbstractContainerWidget {
 			}
 		}
 		if (nameLowerCase.contains("search settings")) {
+			updateSelectedValues(handler);
 			if (floorSelector != null) floorSelector.close();
 			if (dungeonTypeSelector != null) dungeonTypeSelector.close();
 			if (sortGroupsSelector != null) sortGroupsSelector.close();
@@ -158,6 +159,29 @@ public class FinderSettingsContainer extends AbstractContainerWidget {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * The server decides what is selected, so the clicked values are replaced with the ones it reports.
+	 */
+	private void updateSelectedValues(ChestMenu handler) {
+		for (Slot slot : handler.slots) {
+			if (slot.index > handler.getRowCount() * 9 - 1) break;
+			if (!slot.hasItem()) continue;
+			ItemStack stack = slot.getItem();
+			String name = stack.getHoverName().getString().toLowerCase(Locale.ENGLISH);
+			if (name.contains("floor")) {
+				if (floorSelector != null) setSelectedElementFromTooltip(slot, stack, floorSelector);
+			} else if (name.contains("dungeon type")) {
+				if (dungeonTypeSelector != null) setSelectedElementFromTooltip(slot, stack, dungeonTypeSelector);
+			} else if (name.contains("groups")) {
+				if (sortGroupsSelector != null) setSelectedElementFromTooltip(slot, stack, sortGroupsSelector);
+			} else if (name.contains("class level")) {
+				if (classLevelRange != null) setRangeFromTooltip(stack, classLevelRange);
+			} else if (name.contains("dungeon level")) {
+				if (dungeonLevelRange != null) setRangeFromTooltip(stack, dungeonLevelRange);
+			}
+		}
 	}
 
 	private int findBackSlotId(ChestMenu handler) {
