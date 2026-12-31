@@ -1060,7 +1060,7 @@
     "skyblocker.gardenPlots": "花园地皮",
     "skyblocker.gardenPlots.plot": "地皮 - %s",
     "skyblocker.config.dungeons.spiritLeapOverlay": "Spirit Leap覆盖层",
-    "skyblocker.config.general.itemProtection.protectValuableConsumables.@Tooltip": "阻止玩家使用尚未完成进阶的Bottles of Jyrre、Dark Cacao Truffles、Discrite、Moby Ducks、Rosewater Flasks。",
+    "skyblocker.config.general.itemProtection.protectValuableConsumables.@Tooltip": "阻止玩家使用尚未完成进阶的Bottles of Jyrre、Dark Cacao Truffles、Discrite、Moby Ducks、Rosewater Flasks、Not Very Moldy Bread。",
     "skyblocker.config.helpers.carnival.zombieShootoutHelper.@Tooltip": "为发光的红石灯加上边框，并根据僵尸的类型附加对应颜色的发光效果。",
     "skyblocker.config.mining.crystalHollows.enablePowderTracker": "挖粉追踪器",
     "skyblocker.config.mining.crystalHollows.enablePowderTracker.@Tooltip": "追踪你在水晶洞窟挖粉时从宝箱获得的奖励。",
@@ -1923,5 +1923,13 @@
     "skyblocker.config.hunting.safari.critterCapsuleHelperColor": "Critter Capsule助手高亮颜色",
     "skyblocker.config.hunting.torrhusMobs": "Torrhus 生物",
     "skyblocker.config.uiAndVisuals.bars.riftHealthHP": "裂域生命值显示替换",
-    "skyblocker.config.uiAndVisuals.bars.riftHealthHP.@Tooltip": "启用后，在裂隙中玩家的生命值将以血量形式（0, 1, 2, 3, ..., 20）显示而不是红心数形式（0, 0.5, 1, ..., 10）"
+    "skyblocker.config.uiAndVisuals.bars.riftHealthHP.@Tooltip": "启用后，在裂隙中玩家的生命值将以血量形式（0, 1, 2, 3, ..., 20）显示而不是红心数形式（0, 0.5, 1, ..., 10）",
+    "skyblocker.config.hud.widget.hide": "隐藏",
+    "skyblocker.config.hud.widget.unlock": "解锁",
+    "skyblocker.config.uiAndVisuals.chestValue.useNpcPriceOnly": "仅使用NPC价格",
+    "skyblocker.config.uiAndVisuals.teleportOverlay.highlightType": "覆盖层高亮类型",
+    "skyblocker.config.uiAndVisuals.teleportOverlay.highlightType.HIGHLIGHT": "高亮",
+    "skyblocker.config.uiAndVisuals.teleportOverlay.highlightType.OUTLINE": "边框",
+    "skyblocker.config.uiAndVisuals.teleportOverlay.highlightType.OUTLINED_HIGHLIGHT": "边框+高亮",
+    "skyblocker.config.uiAndVisuals.teleportOverlay.highlightType.@Tooltip": "高亮：仅显示高亮。\n\n边框+高亮：显示高亮和边框。\n\n边框：仅显示边框。"
 }
