@@ -41,6 +41,14 @@ public class DungeonsCategory {
 						.controller(ConfigUtils.createBooleanController())
 						.build())
 				.option(Option.<Boolean>createBuilder()
+						.name(Component.translatable("skyblocker.config.dungeons.markTakenClass"))
+						.description(Component.translatable("skyblocker.config.dungeons.markTakenClass.@Tooltip"))
+						.binding(defaults.dungeons.markTakenClass,
+								() -> config.dungeons.markTakenClass,
+								newValue -> config.dungeons.markTakenClass = newValue)
+						.controller(ConfigUtils.createBooleanController())
+						.build())
+				.option(Option.<Boolean>createBuilder()
 						.name(Component.translatable("skyblocker.config.dungeons.croesusHelper"))
 						.description(Component.translatable("skyblocker.config.dungeons.croesusHelper.@Tooltip"))
 						.binding(defaults.dungeons.croesusHelper,

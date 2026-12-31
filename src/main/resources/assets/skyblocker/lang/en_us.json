@@ -353,6 +353,9 @@
   "skyblocker.config.dungeons.map.showSelfHead": "Show Self Head",
   "skyblocker.config.dungeons.map.showSelfHead.@Tooltip": "This feature will not work if a user uses /nick, making it hard to determine their identity.",
 
+  "skyblocker.config.dungeons.markTakenClass": "Mark Parties With Your Class",
+  "skyblocker.config.dungeons.markTakenClass.@Tooltip": "Marks parties in the Fancy Party Finder that already have a player with your class and moves them below the other parties. You can still join them.",
+
   "skyblocker.config.dungeons.mimicMessage.sendMimicMessage": "Enable Mimic Message",
   "skyblocker.config.dungeons.mimicMessage.sendMimicMessage.@Tooltip": "Sends a message in the chat upon killing a Mimic for other players' score calculation mods.",
 
@@ -2021,11 +2024,14 @@
   "skyblocker.partyFinder.join": "Click to join",
   "skyblocker.partyFinder.loadingError": "If you see this for more than 5 seconds, something probably went wrong...",
   "skyblocker.partyFinder.noParties": "No parties found. Big sad :(",
+  "skyblocker.partyFinder.partyCard.classTaken": "%s is already taken!",
   "skyblocker.partyFinder.partyCard.minClassLevel": "Min class level required: %s",
   "skyblocker.partyFinder.partyCard.minDungeonLevel": "Min dungeon level required: %s",
+  "skyblocker.partyFinder.refresh": "Refresh",
   "skyblocker.partyFinder.tabs.createParty": "Create Party",
   "skyblocker.partyFinder.tabs.partyFinder": "Party Finder",
   "skyblocker.partyFinder.tabs.searchSettings": "Search Filters",
+  "skyblocker.partyFinder.unknownClass": "Your dungeon class is unknown, so parties with your class can't be marked. Enable the Dungeons widget in /widgets or select your class again.",
   "skyblocker.partyFinder.yourParty": "Your party",
 
   "skyblocker.powderTracker": "Powder Mining Tracker",

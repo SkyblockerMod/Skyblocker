@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.PropertyMap;
@@ -37,11 +38,19 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
 
 import de.hysky.skyblocker.SkyblockerMod;
+import de.hysky.skyblocker.skyblock.dungeon.DungeonClass;
+import de.hysky.skyblocker.utils.RomanNumerals;
 
 public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 	private static final Identifier PARTY_CARD_TEXTURE = SkyblockerMod.id("textures/gui/party_card.png");
 	private static final Identifier PARTY_CARD_TEXTURE_HOVER = SkyblockerMod.id("textures/gui/party_card_hover.png");
 	private static final Map<String, ResolvableProfile> SKULL_CACHE = new Object2ObjectOpenHashMap<>();
+	private static final int CARD_WIDTH = 336;
+	private static final int CARD_HEIGHT = 64;
+	private static final int MASTER_MODE_TEXT_COLOR = 0xFFAA0000;
+	private static final int LOCKED_OVERLAY_COLOR = 0x90000000;
+	private static final int CLASS_TAKEN_OVERLAY_COLOR = 0xA0200038;
+	private static final int CLASS_TAKEN_TEXT_COLOR = 0xFFC77DFF;
 	private static final Pattern NUMBERS_PATTERN = Pattern.compile("\\d+$");
 
 	public static final Component JOIN_TEXT = Component.translatable("skyblocker.partyFinder.join");
@@ -65,6 +74,39 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 
 	boolean isLocked = false;
 	Component lockReason = Component.empty();
+	private DungeonClass takenClass = DungeonClass.UNKNOWN;
+
+	/**
+	 * @return whether the class of the player is already in this party. The party can still be joined.
+	 */
+	public boolean isClassTaken() {
+		return takenClass != DungeonClass.UNKNOWN;
+	}
+
+	/**
+	 * Marks this party if it already has a player with the given class.
+	 * Parties which can't be joined are left alone because their lock reason is more important.
+	 *
+	 * @param ownClass the class the player has selected, {@link DungeonClass#UNKNOWN} never marks the party
+	 */
+	void markIfClassTaken(DungeonClass ownClass) {
+		if (isLocked) return;
+		if (getPlayers().anyMatch(player -> player.dungeonClass == ownClass)) takenClass = ownClass;
+	}
+
+	/**
+	 * @return the leader and members, nobody if this isn't a real party such as {@link NoParties}
+	 */
+	private Stream<Player> getPlayers() {
+		return Stream.concat(Stream.of(partyMembers), Stream.ofNullable(partyLeader)).filter(Objects::nonNull);
+	}
+
+	/**
+	 * Hypixel uses the same floor names in both modes.
+	 */
+	private boolean isMasterMode() {
+		return dungeon.contains("Master Mode");
+	}
 
 
 	public PartyEntry(Component title, List<Component> tooltips, PartyFinderScreen screen, int slotID) {
@@ -149,7 +191,7 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 				int classLevel = -1;
 				Matcher matcher = Pattern.compile("\\((\\d+)\\)").matcher(parts[1]);
 				if (matcher.find()) classLevel = Integer.parseInt(matcher.group(1));
-				Player player = new Player(playerName, className, classLevel);
+				Player player = new Player(playerName, DungeonClass.from(className), classLevel);
 
 				client.playerSkinRenderCache().lookup(ResolvableProfile.createUnresolved(playerNameTrim)).thenAccept(
 						gameProfile -> gameProfile.ifPresent(entry -> player.skinTexture = entry.playerSkin().body().texturePath()));
@@ -173,7 +215,7 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 			}
 		}
 		if (partyLeader == null) {
-			partyLeader = new Player(Component.literal("Error"), "Error", -1);
+			partyLeader = new Player(Component.literal("Error"), DungeonClass.UNKNOWN, -1);
 		}
 
 		client.playerSkinRenderCache().lookup(ResolvableProfile.createUnresolved(partyLeader.name.getString())).thenAccept(
@@ -194,8 +236,6 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 	public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
 		int x = this.getX();
 		int y = this.getY();
-		int entryWidth = this.getWidth();
-		int entryHeight = this.getHeight();
 		Matrix3x2fStack matrices = graphics.pose();
 		matrices.pushMatrix();
 		matrices.translate(x, y);
@@ -208,7 +248,7 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 		int mouseXLocal = mouseX - x;
 		int mouseYLocal = mouseY - y;
 
-		graphics.text(textRenderer, this.partyLeader.toText(), 18, 6, CommonColors.WHITE, true);
+		partyLeader.extractText(graphics, textRenderer, 18, 6);
 
 		if (PartyFinderScreen.DEBUG) {
 			graphics.text(textRenderer, String.valueOf(slotID), 166, 6, CommonColors.WHITE, true);
@@ -220,7 +260,7 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 		for (int i = 0; i < partyMembers.length; i++) {
 			Player partyMember = partyMembers[i];
 			if (partyMember == null) continue;
-			graphics.text(textRenderer, partyMember.toText(), 17 + 136 * (i % 2), 24 + 14 * (i / 2), CommonColors.WHITE);
+			partyMember.extractText(graphics, textRenderer, 17 + 136 * (i % 2), 24 + 14 * (i / 2));
 			PlayerFaceExtractor.extractRenderState(graphics, partyMember.skinTexture, 6 + 136 * (i % 2), 24 + 14 * (i / 2), 8, true, false, -1);
 		}
 
@@ -241,28 +281,38 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 		stack.set(DataComponents.PROFILE, SKULL_CACHE.computeIfAbsent("SkyblockerCustomPFSkull" + dungeon + floor, name -> ResolvableProfile.createResolved(new GameProfile(UUID.randomUUID(), name, floorSkullProperties))));
 		graphics.item(stack, 317, 3);
 
-		int textWidth = textRenderer.width(floor);
-		graphics.text(textRenderer, floor, 314 - textWidth, 7, 0xA0000000, false);
+		String floorText = isMasterMode() ? "M" + RomanNumerals.romanToDecimal(floor.replace("Floor ", "")) : floor;
+		int textWidth = textRenderer.width(floorText);
+		graphics.text(textRenderer, floorText, 314 - textWidth, 7, isMasterMode() ? MASTER_MODE_TEXT_COLOR : 0xA0000000, false);
 
 		graphics.text(textRenderer, note, 5, 52, CommonColors.WHITE, true);
 
 		if (isLocked) {
-			graphics.fill(0, 0, entryWidth, entryHeight, 0x90000000); // darken
-			matrices.pushMatrix();
-			matrices.translate((float) entryWidth / 2, (float) entryHeight / 2);
-
-			int lockWidth = textRenderer.width(lockReason) + 6; // 3 px padding on both sides
-			int textHeight = textRenderer.lineHeight;
-
-			// The locked text can sometimes overlap with player names, so a background is drawn to make keep it visible.
-			graphics.fill(-lockWidth / 2, -2, lockWidth / 2, textHeight, 0x7F000000); // Colors.BLACK with 1/2 alpha
-			graphics.centeredText(textRenderer, lockReason, 0, 0, CommonColors.SOFT_RED);
-
-			matrices.popMatrix();
+			extractOverlay(graphics, textRenderer, lockReason, LOCKED_OVERLAY_COLOR, CommonColors.SOFT_RED);
+		} else if (!hovered && isClassTaken()) { // These parties can still be joined, so they are shown normally when hovered
+			extractOverlay(graphics, textRenderer, Component.translatable("skyblocker.partyFinder.partyCard.classTaken", takenClass.displayName()), CLASS_TAKEN_OVERLAY_COLOR, CLASS_TAKEN_TEXT_COLOR);
 		}
 
 		matrices.popMatrix();
 
+	}
+
+	/**
+	 * Darkens the party card and draws a message in the center.
+	 */
+	private void extractOverlay(GuiGraphicsExtractor graphics, Font textRenderer, Component message, int overlayColor, int textColor) {
+		graphics.fill(0, 0, CARD_WIDTH, CARD_HEIGHT, overlayColor);
+		Matrix3x2fStack matrices = graphics.pose();
+		matrices.pushMatrix();
+		matrices.translate((float) CARD_WIDTH / 2, (float) CARD_HEIGHT / 2);
+
+		int messageWidth = textRenderer.width(message) + 6; // 3 px padding on both sides
+
+		// The message can sometimes overlap with player names, so a background is drawn to keep it visible.
+		graphics.fill(-messageWidth / 2, -2, messageWidth / 2, textRenderer.lineHeight, 0x7F000000); // Colors.BLACK with 1/2 alpha
+		graphics.centeredText(textRenderer, message, 0, 0, textColor);
+
+		matrices.popMatrix();
 	}
 
 	@Override
@@ -280,19 +330,23 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 
 	public static class Player {
 		public final Component name;
-		public final String dungeonClass;
+		public final DungeonClass dungeonClass;
 		public final int classLevel;
 		public Identifier skinTexture = DefaultPlayerSkin.getDefaultTexture();
 
-		Player(Component name, String dungeonClass, int classLevel) {
+		Player(Component name, DungeonClass dungeonClass, int classLevel) {
 			this.name = name;
 			this.dungeonClass = dungeonClass;
 			this.classLevel = classLevel;
 		}
 
-		public Component toText() {
-			char dClass = dungeonClass.isEmpty() ? '?' : dungeonClass.charAt(0);
-			return name.copy().append(Component.literal(" " + dClass + " " + classLevel).withStyle(ChatFormatting.YELLOW));
+		/**
+		 * Draws the name, class and class level in the color of the class.
+		 */
+		void extractText(GuiGraphicsExtractor graphics, Font textRenderer, int x, int y) {
+			char classLetter = dungeonClass == DungeonClass.UNKNOWN ? '?' : dungeonClass.displayName().charAt(0);
+			int color = dungeonClass == DungeonClass.UNKNOWN ? CommonColors.WHITE : dungeonClass.color();
+			graphics.text(textRenderer, name.getString() + " " + classLetter + " " + classLevel, x, y, color, true);
 		}
 	}
 

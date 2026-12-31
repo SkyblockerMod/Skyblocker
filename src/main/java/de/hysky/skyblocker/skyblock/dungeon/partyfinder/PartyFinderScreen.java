@@ -22,12 +22,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.SpriteIconButton;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
@@ -46,6 +49,9 @@ import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
 import de.hysky.skyblocker.debug.Debug;
+import de.hysky.skyblocker.skyblock.dungeon.DungeonClass;
+import de.hysky.skyblocker.skyblock.dungeon.SelectedDungeonClass;
+import de.hysky.skyblocker.utils.Constants;
 import de.hysky.skyblocker.utils.ContainerUtils;
 import de.hysky.skyblocker.utils.ItemUtils;
 import de.hysky.skyblocker.utils.Utils;
@@ -57,8 +63,10 @@ public class PartyFinderScreen extends Screen {
 			SkyblockerMod.id("party_finder/background"),
 			Identifier.withDefaultNamespace("social_interactions/background"));
 	protected static final Identifier SEARCH_ICON_TEXTURE = Identifier.withDefaultNamespace("icon/search");
+	private static final WidgetSprites REFRESH_SPRITES = new WidgetSprites(SkyblockerMod.id("party_finder/refresh"), SkyblockerMod.id("party_finder/refresh_disabled"), SkyblockerMod.id("party_finder/refresh"));
 	protected static final Component SEARCH_TEXT = Component.translatable("gui.socialInteractions.search_hint").withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.GRAY);
 	public static boolean isInKuudraPartyFinder = false;
+	private static boolean askedForClass = false;
 
 	public static boolean DEBUG = false;
 	public static final List<String> possibleInventoryNames = List.of(
@@ -169,14 +177,15 @@ public class PartyFinderScreen extends Screen {
 		searchField.setHint(SEARCH_TEXT);
 		searchField.setResponder(s -> partyEntryListWidget.setSearch(s));
 		// Refresh button
-		refreshButton = Button.builder(Component.literal("⟳").setStyle(Style.EMPTY.withColor(ChatFormatting.GREEN)), _ -> {
+		refreshButton = SpriteIconButton.builder(Component.translatable("skyblocker.partyFinder.refresh"), _ -> {
 					if (refreshSlotId != -1) {
 						clickAndWaitForServer(refreshSlotId);
 						resetScroll = true;
 					}
-				})
-				.pos(searchField.getX() + searchField.getWidth() + 12 * 2, searchField.getY())
-				.size(12, 12).build();
+				}, true)
+				.size(12, 12)
+				.sprite(REFRESH_SPRITES, 8, 8).build();
+		refreshButton.setPosition(searchField.getX() + searchField.getWidth() + 12 * 2, searchField.getY());
 		refreshButton.active = false;
 
 		// Prev and next page buttons
@@ -477,11 +486,26 @@ public class PartyFinderScreen extends Screen {
 					&& party.partyLeader.name.getString().equals((playerName)));
 			parties.add(new PartyEntry.YourParty(title, ItemUtils.getLore(yourPartyStack), this, deListSlotId));
 		}
+		if (SkyblockerConfigManager.get().dungeons.markTakenClass) markTakenClass(parties);
 		this.partyEntryListWidget.setEntries(parties);
 
 		if (resetScroll) {
 			resetScroll = false;
 			partyEntryListWidget.setScrollAmount(0);
+		}
+	}
+
+	private void markTakenClass(List<PartyEntry> parties) {
+		DungeonClass ownClass = SelectedDungeonClass.get();
+		if (ownClass == DungeonClass.UNKNOWN) {
+			if (askedForClass) return;
+			askedForClass = true;
+			minecraft.player.sendSystemMessage(Constants.PREFIX.get().append(Component.translatable("skyblocker.partyFinder.unknownClass")
+					.withStyle(style -> style.withClickEvent(new ClickEvent.RunCommand("/widgets")))));
+			return;
+		}
+		for (PartyEntry party : parties) {
+			if (!(party instanceof PartyEntry.YourParty)) party.markIfClassTaken(ownClass);
 		}
 	}
 

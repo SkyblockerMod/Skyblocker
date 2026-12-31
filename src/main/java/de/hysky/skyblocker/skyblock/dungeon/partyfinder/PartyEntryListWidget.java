@@ -57,7 +57,7 @@ public class PartyEntryListWidget extends ContainerObjectSelectionList<PartyEntr
 	public void updateDisplay() {
 		List<PartyEntry> entries = new ArrayList<>(partyEntries);
 		entries.removeIf(partyEntry -> !partyEntry.note.toLowerCase(Locale.ENGLISH).contains(search) && !(partyEntry instanceof PartyEntry.YourParty));
-		entries.sort(Comparator.comparing(PartyEntry::isLocked));
+		entries.sort(Comparator.comparing(PartyEntry::isLocked).thenComparing(PartyEntry::isClassTaken));
 		entries.sort(Comparator.comparing(partyEntry -> !(partyEntry instanceof PartyEntry.YourParty)));
 		if (entries.isEmpty() && !partyEntries.isEmpty()) {
 			entries.add(new PartyEntry.NoParties());
