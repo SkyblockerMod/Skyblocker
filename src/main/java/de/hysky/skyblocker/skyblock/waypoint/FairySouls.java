@@ -5,7 +5,7 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
-import java.util.Comparator;
+import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,21 +27,34 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.EntityHitResult;
 
 import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
 import de.hysky.skyblocker.config.configs.HelperConfig;
+import de.hysky.skyblocker.skyblock.item.HeadTextures;
 import de.hysky.skyblocker.utils.BlockPosSet;
 import de.hysky.skyblocker.utils.ColorUtils;
 import de.hysky.skyblocker.utils.Constants;
+import de.hysky.skyblocker.utils.ItemUtils;
 import de.hysky.skyblocker.utils.NEURepoManager;
 import de.hysky.skyblocker.utils.PosUtils;
 import de.hysky.skyblocker.utils.Utils;
@@ -60,6 +73,16 @@ public class FairySouls {
 	private static CompletableFuture<Void> fairySoulsLoaded;
 	private static int maxSouls = 0;
 	private static final Map<String, Map<BlockPos, ProfileAwareWaypoint>> fairySouls = new HashMap<>();
+
+	/**
+	 * The max number of unique entity interactions awaiting a server response before the queue starts dropping old interactions.
+	 */
+	private static final int INTERACTION_CAPACITY = 4;
+
+	/**
+	 * A queue of interactions with fairy souls that have not yet been confirmed by the server. This is used to ensure the correct fairy soul is marked as found when the server responds.
+	 */
+	private static final ArrayDeque<BlockPos> interactionQueue = new ArrayDeque<>(INTERACTION_CAPACITY);
 
 	@SuppressWarnings("UnusedReturnValue")
 	public static CompletableFuture<Void> runAsyncAfterFairySoulsLoad(Runnable runnable) {
@@ -88,6 +111,31 @@ public class FairySouls {
 		ClientCommandRegistrationCallback.EVENT.register(FairySouls::registerCommands);
 		LevelRenderExtractionCallback.EVENT.register(FairySouls::extractRendering);
 		ClientReceiveMessageEvents.ALLOW_GAME.register(FairySouls::onChatMessage);
+		ClientPlayConnectionEvents.INIT.register((_, _) -> interactionQueue.clear());
+		UseEntityCallback.EVENT.register(FairySouls::onEntityInteract);
+		AttackEntityCallback.EVENT.register(FairySouls::onEntityInteract);
+	}
+
+	private static InteractionResult onEntityInteract(Player player, Level level, InteractionHand interactionHand, Entity entity, @Nullable EntityHitResult entityHitResult) {
+		// Don't check if souls are loaded here just in case they load after the interaction but before the server's response, however unlikely that is.
+		// That case is handled in the chat message listener instead.
+		if (!(entity instanceof ArmorStand armorStand) || !armorStand.isInvisible()) return InteractionResult.PASS;
+
+		ItemStack head = armorStand.getItemBySlot(EquipmentSlot.HEAD);
+		if (!HeadTextures.FAIRY_SOUL.equals(ItemUtils.getHeadTexture(head))) return InteractionResult.PASS;
+		if (!interactionQueue.isEmpty() && interactionQueue.contains(armorStand.blockPosition())) return InteractionResult.PASS;
+
+		if (interactionQueue.size() >= INTERACTION_CAPACITY) {
+			BlockPos old = interactionQueue.removeFirst();
+			LOGGER.warn("[Skyblocker] Fairy soul interaction queue is full, ignoring old interaction with fairy soul at {}", old);
+		}
+		// Offset by 2 in y as the fairy soul locations are for the head of the armor stand, which is 2 blocks above the feet of the armor stand which is where the entity's block position is.
+		BlockPos soulPos = armorStand.blockPosition().offset(0, 2, 0);
+
+		LOGGER.debug("[Skyblocker] Adding interaction with fairy soul at {}", soulPos);
+		interactionQueue.addLast(soulPos);
+
+		return InteractionResult.PASS;
 	}
 
 	private static void loadFairySouls() {
@@ -187,34 +235,37 @@ public class FairySouls {
 	}
 
 	private static boolean onChatMessage(Component text, boolean overlay) {
+		if (overlay) return true;
+
 		String message = ChatFormatting.stripFormatting(text.getString());
 		if (message.equals("You have already found that Fairy Soul!") || message.equals("SOUL! You found a Fairy Soul!")) {
-			markClosestFairyFound();
+			BlockPos pos = interactionQueue.pollFirst();
+			if (pos == null) {
+				// This isn't considered an error as there are non-waypoint fairy souls that can be found in the game, such as fishing or garden visitors.
+				return true;
+			}
+
+			if (!fairySoulsLoaded.isDone()) {
+				LOGGER.error("[Skyblocker] Received fairy soul found message but fairy souls have not finished loading yet.");
+				return true;
+			}
+
+			Map<BlockPos, ProfileAwareWaypoint> fairiesOnCurrentIsland = fairySouls.get(Utils.getLocationRaw());
+			if (fairiesOnCurrentIsland == null) {
+				LOGGER.error("[Skyblocker] Received fairy soul found message but there are no fairy souls loaded on the current island. NEU repo probably failed to load.");
+				return true;
+			}
+
+			ProfileAwareWaypoint fairySoul = fairiesOnCurrentIsland.get(pos);
+			if (fairySoul == null) {
+				LOGGER.error("[Skyblocker] Received fairy soul found message but there is no fairy soul at {}.", pos);
+				return true;
+			}
+			LOGGER.debug("[Skyblocker] Marking fairy soul at {} as found", pos);
+			fairySoul.setFound();
 		}
 
 		return true;
-	}
-
-	private static void markClosestFairyFound() {
-		if (!fairySoulsLoaded.isDone()) return;
-
-		Player player = Minecraft.getInstance().player;
-		if (player == null) {
-			LOGGER.warn("[Skyblocker] Failed to mark closest fairy soul as found because player is null");
-			return;
-		}
-
-		Map<BlockPos, ProfileAwareWaypoint> fairiesOnCurrentIsland = fairySouls.get(Utils.getLocationRaw());
-		if (fairiesOnCurrentIsland == null) {
-			LOGGER.warn("[Skyblocker] Failed to mark closest fairy soul as found because there are no fairy souls loaded on the current island. NEU repo probably failed to load.");
-			return;
-		}
-
-		fairiesOnCurrentIsland.values().stream()
-				.filter(Waypoint::shouldRender)
-				.min(Comparator.comparingDouble(fairySoul -> fairySoul.pos.distToCenterSqr(player.position())))
-				.filter(fairySoul -> fairySoul.pos.distToCenterSqr(player.position()) <= 16)
-				.ifPresent(Waypoint::setFound);
 	}
 
 	public static void markAllFairiesOnCurrentIslandFound() {
