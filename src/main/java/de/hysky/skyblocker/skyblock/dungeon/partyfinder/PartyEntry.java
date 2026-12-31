@@ -43,7 +43,6 @@ import net.minecraft.world.item.component.ResolvableProfile;
 import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
 import de.hysky.skyblocker.skyblock.dungeon.DungeonClass;
-import de.hysky.skyblocker.utils.RomanNumerals;
 
 public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 	private static final Identifier PARTY_CARD_TEXTURE = SkyblockerMod.id("textures/gui/party_card.png");
@@ -65,6 +64,10 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 	Player partyLeader;
 	String floor = "???";
 	String dungeon = "???";
+	/**
+	 * {@code null} if this isn't a real party or the floor is unknown.
+	 */
+	@Nullable DungeonFloor dungeonFloor = null;
 	String note = "";
 	PropertyMap floorSkullProperties = PropertyMap.EMPTY;
 	Identifier partyLeaderSkin = DefaultPlayerSkin.getDefaultTexture();
@@ -124,25 +127,18 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 	 * Parties which are already below the others are skipped to save requests.
 	 */
 	void checkRequirements() {
-		if (requirementCheck != null || slotID == -1 || isLocked || isClassTaken()) return;
-		int floorNumber = floor.equals("Entrance") ? 0 : RomanNumerals.romanToDecimal(floor.replace("Floor ", ""));
+		DungeonFloor floor = dungeonFloor;
+		if (requirementCheck != null || slotID == -1 || isLocked || isClassTaken() || floor == null) return;
 		requirementCheck = CompletableFuture.allOf(getPlayers()
 				.map(player -> player.uuid
-						// Players that Mojang doesn't know get an offline uuid, which has another version
-						.thenCompose(uuid -> uuid.filter(id -> id.version() == 4).map(DungeonStats::load).orElseGet(() -> CompletableFuture.completedFuture(Optional.empty())))
+						.thenCompose(uuid -> uuid.map(id -> DungeonStats.load(id, DungeonStats.CACHE_TIME)).orElseGet(() -> CompletableFuture.completedFuture(Optional.empty())))
 						.thenAcceptAsync(stats -> {
 							// Unknown stats don't count as an unmet requirement
 							if (stats.isEmpty() || unmetRequirement != null) return;
-							unmetRequirement = stats.get().getUnmetRequirement(player.name.getString(), floorNumber, isMasterMode(), SkyblockerConfigManager.get().dungeons.partyRequirements);
+							DungeonStats.UnmetRequirement unmet = stats.get().getUnmetRequirement(player.name.getString(), floor, SkyblockerConfigManager.get().dungeons.partyRequirements);
+							if (unmet != null) unmetRequirement = unmet.message();
 						}, Minecraft.getInstance()))
 				.toArray(CompletableFuture[]::new));
-	}
-
-	/**
-	 * Hypixel uses the same floor names in both modes.
-	 */
-	private boolean isMasterMode() {
-		return dungeon.contains("Master Mode");
 	}
 
 	/**
@@ -213,6 +209,8 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 				}
 			}
 		}
+
+		dungeonFloor = DungeonFloor.parse(dungeon, floor);
 
 		if (membersIndex != -1) {
 			for (int i = membersIndex, j = 0; i < membersIndex + 5; i++, j++) {
@@ -330,9 +328,11 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 		stack.set(DataComponents.PROFILE, SKULL_CACHE.computeIfAbsent("SkyblockerCustomPFSkull" + dungeon + floor, name -> ResolvableProfile.createResolved(new GameProfile(UUID.randomUUID(), name, floorSkullProperties))));
 		graphics.item(stack, 317, 3);
 
-		String floorText = isMasterMode() ? "M" + RomanNumerals.romanToDecimal(floor.replace("Floor ", "")) : floor;
+		// Hypixel uses the same floor names in both modes
+		boolean masterMode = dungeonFloor != null && dungeonFloor.masterMode();
+		String floorText = masterMode ? dungeonFloor.toString() : floor;
 		int textWidth = textRenderer.width(floorText);
-		graphics.text(textRenderer, floorText, 314 - textWidth, 7, isMasterMode() ? MASTER_MODE_TEXT_COLOR : 0xA0000000, false);
+		graphics.text(textRenderer, floorText, 314 - textWidth, 7, masterMode ? MASTER_MODE_TEXT_COLOR : 0xA0000000, false);
 
 		graphics.text(textRenderer, note, 5, 52, CommonColors.WHITE, true);
 

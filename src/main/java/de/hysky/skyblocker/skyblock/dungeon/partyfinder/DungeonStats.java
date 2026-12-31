@@ -16,47 +16,65 @@ import com.mojang.util.UndashedUuid;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.component.ResolvableProfile;
 
 import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.config.configs.DungeonsConfig;
 import de.hysky.skyblocker.utils.Http;
 
 /**
- * The floor completions and personal bests of a player.
+ * The floor completions, personal bests and magical power of a player.
  *
  * <p>{@link de.hysky.skyblocker.utils.ProfileUtils} isn't used because it keeps the whole profiles in memory,
  * which is too much for every player in the party finder.</p>
+ *
+ * @param magicalPower the highest magical power the player ever had, {@code null} if it is unknown
  */
-record DungeonStats(@Nullable Floors catacombs, @SerializedName("master_catacombs") @Nullable Floors masterCatacombs) {
+record DungeonStats(@Nullable Floors catacombs, @Nullable Floors masterCatacombs, @Nullable Integer magicalPower) {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	/**
 	 * The time limit is off when it's set to this value.
 	 */
 	static final int NO_TIME_LIMIT = 900;
+	static final Duration CACHE_TIME = Duration.ofHours(1L);
 	private static final int MAX_CONCURRENT_REQUESTS = 8;
 	private static final long RATE_LIMIT_PAUSE = Duration.ofMinutes(1L).toMillis();
 	private static final Semaphore REQUESTS = new Semaphore(MAX_CONCURRENT_REQUESTS);
-	private static final Cache<UUID, CompletableFuture<Optional<DungeonStats>>> CACHE = CacheBuilder.newBuilder()
-			.expireAfterWrite(Duration.ofHours(1L))
+	private static final Cache<UUID, CachedStats> CACHE = CacheBuilder.newBuilder()
+			.expireAfterWrite(CACHE_TIME)
 			.build();
 	private static volatile long pausedUntil = 0;
 
 	/**
 	 * Loads the stats from the currently selected profile of a player.
 	 *
+	 * @param maxAge how old stats from the cache can be
 	 * @return the stats, or empty if they are unknown. Failed requests are tried again the next time.
 	 */
-	static CompletableFuture<Optional<DungeonStats>> load(UUID uuid) {
-		CompletableFuture<Optional<DungeonStats>> cached = CACHE.getIfPresent(uuid);
-		if (cached != null) return cached;
+	static CompletableFuture<Optional<DungeonStats>> load(UUID uuid, Duration maxAge) {
+		// Players that Mojang doesn't know get an offline uuid, which has another version
+		if (uuid.version() != 4) return CompletableFuture.completedFuture(Optional.empty());
+		CachedStats cached = CACHE.getIfPresent(uuid);
+		if (cached != null && System.currentTimeMillis() - cached.time < maxAge.toMillis()) return cached.stats;
 
-		CompletableFuture<Optional<DungeonStats>> future = CompletableFuture.supplyAsync(() -> request(uuid), SkyblockerMod.VIRTUAL_THREAD_EXECUTOR);
-		CACHE.put(uuid, future);
-		future.thenAccept(stats -> {
-			if (stats.isEmpty()) CACHE.invalidate(uuid);
+		CachedStats loading = new CachedStats(CompletableFuture.supplyAsync(() -> request(uuid), SkyblockerMod.VIRTUAL_THREAD_EXECUTOR), System.currentTimeMillis());
+		CACHE.put(uuid, loading);
+		loading.stats.thenAccept(stats -> {
+			if (stats.isEmpty()) CACHE.asMap().remove(uuid, loading);
 		});
-		return future;
+		return loading.stats;
+	}
+
+	/**
+	 * @see #load(UUID, Duration)
+	 */
+	static CompletableFuture<Optional<DungeonStats>> load(String playerName, Duration maxAge) {
+		return Minecraft.getInstance().playerSkinRenderCache().lookup(ResolvableProfile.createUnresolved(playerName))
+				.thenCompose(profile -> profile
+						.map(entry -> load(entry.gameProfile().id(), maxAge))
+						.orElseGet(() -> CompletableFuture.completedFuture(Optional.empty())));
 	}
 
 	private static Optional<DungeonStats> request(UUID uuid) {
@@ -87,34 +105,52 @@ record DungeonStats(@Nullable Floors catacombs, @SerializedName("master_catacomb
 				.filter(profile -> profile.selected && profile.members != null)
 				.findFirst()
 				.map(profile -> profile.members.get(undashedUuid))
-				.map(Member::dungeons)
-				.map(Dungeons::stats);
+				.filter(member -> member.dungeons != null && member.dungeons.types != null)
+				.map(member -> new DungeonStats(member.dungeons.types.catacombs, member.dungeons.types.masterCatacombs,
+						member.accessoryBag == null ? null : member.accessoryBag.highestMagicalPower));
 	}
 
 	/**
-	 * Compares the stats with the requirements from the config.
+	 * Compares the stats with the requirements from the config. Unknown magical power doesn't count as unmet.
 	 *
-	 * @param floor the floor number, 0 for the entrance
 	 * @return the first requirement which isn't met, or {@code null} if all of them are
 	 */
-	@Nullable Component getUnmetRequirement(String playerName, int floor, boolean masterMode, DungeonsConfig.PartyRequirements requirements) {
+	@Nullable UnmetRequirement getUnmetRequirement(String playerName, DungeonFloor floor, DungeonsConfig.PartyRequirements requirements) {
+		UnmetRequirement unmetCompletion = getUnmetCompletion(playerName, floor, requirements);
+		if (unmetCompletion != null) return unmetCompletion;
+
+		if (magicalPower != null && magicalPower < requirements.minimumMagicalPower) {
+			return new UnmetRequirement(Component.translatable("skyblocker.partyFinder.partyCard.notEnoughMagicalPower", playerName, magicalPower, requirements.minimumMagicalPower),
+					"MP (%d/%d)".formatted(magicalPower, requirements.minimumMagicalPower));
+		}
+		return null;
+	}
+
+	private @Nullable UnmetRequirement getUnmetCompletion(String playerName, DungeonFloor floor, DungeonsConfig.PartyRequirements requirements) {
 		DungeonsConfig.MinimumCompletion minimum = requirements.minimumCompletion;
 		if (minimum == DungeonsConfig.MinimumCompletion.NONE) return null;
 
-		String floorName = floor == 0 ? "E" : (masterMode ? "M" : "F") + floor;
-		Floors floors = masterMode ? masterCatacombs : catacombs;
-		String key = String.valueOf(floor);
-		if (floors == null || getValue(floors.completions, key) == 0) return Component.translatable("skyblocker.partyFinder.partyCard.notCompleted", playerName, floorName);
+		Floors floors = floor.masterMode() ? masterCatacombs : catacombs;
+		String key = String.valueOf(floor.number());
+		if (floors == null || getValue(floors.completions, key) == 0) {
+			return new UnmetRequirement(Component.translatable("skyblocker.partyFinder.partyCard.notCompleted", playerName, floor.toString()), "No completion on " + floor);
+		}
 		if (minimum == DungeonsConfig.MinimumCompletion.COMPLETED) return null;
 
+		String score = minimum == DungeonsConfig.MinimumCompletion.S ? "S" : "S+";
 		double time = getValue(floors.fastestTimeSPlus, key);
 		if (minimum == DungeonsConfig.MinimumCompletion.S) {
 			double sTime = getValue(floors.fastestTimeS, key);
 			if (time == 0 || sTime != 0 && sTime < time) time = sTime;
 		}
-		if (time == 0) return Component.translatable("skyblocker.partyFinder.partyCard.noScore", playerName, minimum.toString(), floorName);
+		if (time == 0) {
+			return new UnmetRequirement(Component.translatable("skyblocker.partyFinder.partyCard.noScore", playerName, score, floor.toString()), "No %s on %s".formatted(score, floor));
+		}
 		if (requirements.maximumTime < NO_TIME_LIMIT && time > requirements.maximumTime * 1000d) {
-			return Component.translatable("skyblocker.partyFinder.partyCard.tooSlow", playerName, minimum.toString(), formatTime((int) (time / 1000)), formatTime(requirements.maximumTime));
+			String playerTime = formatTime((int) (time / 1000));
+			String limit = formatTime(requirements.maximumTime);
+			return new UnmetRequirement(Component.translatable("skyblocker.partyFinder.partyCard.tooSlow", playerName, score, playerTime, limit),
+					"%s on %s (%s/%s)".formatted(score, floor, playerTime, limit));
 		}
 		return null;
 	}
@@ -128,17 +164,29 @@ record DungeonStats(@Nullable Floors catacombs, @SerializedName("master_catacomb
 	}
 
 	/**
+	 * @param message the translated message for the player
+	 * @param reason  a short reason for the party chat, which isn't translated since the others may use another language
+	 */
+	record UnmetRequirement(Component message, String reason) {}
+
+	/**
 	 * Times are in milliseconds and the keys are floor numbers.
 	 */
 	record Floors(@SerializedName("tier_completions") @Nullable Map<String, Double> completions,
 				@SerializedName("fastest_time_s") @Nullable Map<String, Double> fastestTimeS,
 				@SerializedName("fastest_time_s_plus") @Nullable Map<String, Double> fastestTimeSPlus) {}
 
+	private record CachedStats(CompletableFuture<Optional<DungeonStats>> stats, long time) {}
+
 	private record Profiles(@Nullable List<Profile> profiles) {}
 
 	private record Profile(boolean selected, @Nullable Map<String, Member> members) {}
 
-	private record Member(@Nullable Dungeons dungeons) {}
+	private record Member(@Nullable Dungeons dungeons, @SerializedName("accessory_bag_storage") @Nullable AccessoryBag accessoryBag) {}
 
-	private record Dungeons(@SerializedName("dungeon_types") @Nullable DungeonStats stats) {}
+	private record Dungeons(@SerializedName("dungeon_types") @Nullable DungeonTypes types) {}
+
+	private record DungeonTypes(@Nullable Floors catacombs, @SerializedName("master_catacombs") @Nullable Floors masterCatacombs) {}
+
+	private record AccessoryBag(@SerializedName("highest_magical_power") @Nullable Integer highestMagicalPower) {}
 }

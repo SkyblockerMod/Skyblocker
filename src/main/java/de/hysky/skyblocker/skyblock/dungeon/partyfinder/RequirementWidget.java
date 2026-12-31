@@ -75,35 +75,31 @@ abstract class RequirementWidget extends AbstractWidget {
 		}
 	}
 
-	static class MaximumTime extends RequirementWidget {
-		private static final int MIN = 120;
-		private static final int STEP = 5;
-		private int value = getRequirements().maximumTime;
+	/**
+	 * The config is only saved when the mouse is released.
+	 */
+	private abstract static class Slider extends RequirementWidget {
+		private final int min;
+		private final int max;
+		private final int step;
+		protected int value;
 
-		MaximumTime(int x, int y, int width) {
-			super(x, y, width, "skyblocker.config.dungeons.partyRequirements.maximumTime");
-		}
-
-		@Override
-		protected String getValueText() {
-			return value >= DungeonStats.NO_TIME_LIMIT ? Component.translatable("skyblocker.partyFinder.noTimeLimit").getString() : DungeonStats.formatTime(value);
+		private Slider(int x, int y, int width, String translationKey, int min, int max, int step, int value) {
+			super(x, y, width, translationKey);
+			this.min = min;
+			this.max = max;
+			this.step = step;
+			this.value = value;
 		}
 
 		@Override
 		protected float getFill() {
-			return (float) (value - MIN) / (DungeonStats.NO_TIME_LIMIT - MIN);
-		}
-
-		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-			// Only S and S+ runs have a time
-			active = getRequirements().minimumCompletion.compareTo(DungeonsConfig.MinimumCompletion.S) >= 0;
-			super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+			return (float) (value - min) / (max - min);
 		}
 
 		private void setFromMouse(double mouseX) {
 			double progress = Mth.clamp((mouseX - getX()) / width, 0, 1);
-			value = MIN + (int) Math.round(progress * (DungeonStats.NO_TIME_LIMIT - MIN) / STEP) * STEP;
+			value = min + (int) Math.round(progress * (max - min) / step) * step;
 		}
 
 		@Override
@@ -115,10 +111,44 @@ abstract class RequirementWidget extends AbstractWidget {
 		protected void onDrag(MouseButtonEvent click, double offsetX, double offsetY) {
 			setFromMouse(click.x());
 		}
+	}
+
+	static class MaximumTime extends Slider {
+		MaximumTime(int x, int y, int width) {
+			super(x, y, width, "skyblocker.config.dungeons.partyRequirements.maximumTime", 120, DungeonStats.NO_TIME_LIMIT, 5, getRequirements().maximumTime);
+		}
+
+		@Override
+		protected String getValueText() {
+			return value >= DungeonStats.NO_TIME_LIMIT ? Component.translatable("skyblocker.partyFinder.noTimeLimit").getString() : DungeonStats.formatTime(value);
+		}
+
+		@Override
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+			// Only S and S+ runs have a time
+			active = getRequirements().minimumCompletion.compareTo(DungeonsConfig.MinimumCompletion.S) >= 0;
+			super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+		}
 
 		@Override
 		public void onRelease(MouseButtonEvent click) {
 			SkyblockerConfigManager.update(config -> config.dungeons.partyRequirements.maximumTime = value);
+		}
+	}
+
+	static class MinimumMagicalPower extends Slider {
+		MinimumMagicalPower(int x, int y, int width) {
+			super(x, y, width, "skyblocker.config.dungeons.partyRequirements.minimumMagicalPower", 0, 2000, 10, getRequirements().minimumMagicalPower);
+		}
+
+		@Override
+		protected String getValueText() {
+			return value == 0 ? Component.translatable("skyblocker.partyFinder.noMinimum").getString() : String.valueOf(value);
+		}
+
+		@Override
+		public void onRelease(MouseButtonEvent click) {
+			SkyblockerConfigManager.update(config -> config.dungeons.partyRequirements.minimumMagicalPower = value);
 		}
 	}
 }

@@ -32,10 +32,11 @@ public class FinderSettingsContainer extends AbstractContainerWidget {
 
 	private @Nullable AbstractContainerWidget currentlyOpenedOption = null;
 
-	private final RequirementWidget minimumCompletion = new RequirementWidget.MinimumCompletion(0, 0, 140);
-	private final RequirementWidget maximumTime = new RequirementWidget.MaximumTime(0, 0, 140);
+	private final RequirementWidget minimumCompletion = new RequirementWidget.MinimumCompletion(0, 0, 104);
+	private final RequirementWidget maximumTime = new RequirementWidget.MaximumTime(0, 0, 104);
+	private final RequirementWidget minimumMagicalPower = new RequirementWidget.MinimumMagicalPower(0, 0, 104);
 
-	private final List<AbstractWidget> initializedWidgets = new ArrayList<>(List.of(minimumCompletion, maximumTime));
+	private final List<AbstractWidget> initializedWidgets = new ArrayList<>(List.of(minimumCompletion, maximumTime, minimumMagicalPower));
 
 
 	public FinderSettingsContainer(int x, int y, int height) {
@@ -55,8 +56,10 @@ public class FinderSettingsContainer extends AbstractContainerWidget {
 	}
 
 	private void positionRequirements() {
-		minimumCompletion.setPosition(getX() + getWidth() / 4 - 70, getY() + 170);
-		maximumTime.setPosition(getX() + 3 * getWidth() / 4 - 70, getY() + 170);
+		int middle = getX() + getWidth() / 2 - 52;
+		minimumCompletion.setPosition(middle - 110, getY() + 170);
+		maximumTime.setPosition(middle, getY() + 170);
+		minimumMagicalPower.setPosition(middle + 110, getY() + 170);
 	}
 
 	/**
@@ -271,6 +274,7 @@ public class FinderSettingsContainer extends AbstractContainerWidget {
 		this.visible = visible;
 		this.minimumCompletion.visible = visible;
 		this.maximumTime.visible = visible;
+		this.minimumMagicalPower.visible = visible;
 		if (floorSelector != null) this.floorSelector.visible = visible;
 		if (dungeonTypeSelector != null) this.dungeonTypeSelector.visible = visible;
 		if (classLevelRange != null) this.classLevelRange.visible = visible;
@@ -302,6 +306,7 @@ public class FinderSettingsContainer extends AbstractContainerWidget {
 
 		this.minimumCompletion.extractRenderState(graphics, mouseX, mouseY, a);
 		this.maximumTime.extractRenderState(graphics, mouseX, mouseY, a);
+		this.minimumMagicalPower.extractRenderState(graphics, mouseX, mouseY, a);
 
 		// Render the dropdowns last to fix overlap issue.
 		if (this.sortGroupsSelector != null) this.sortGroupsSelector.extractRenderState(graphics, mouseX, mouseY, a);

@@ -48,7 +48,6 @@ import net.minecraft.world.level.block.entity.SignTextSlot;
 import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
-import de.hysky.skyblocker.config.configs.DungeonsConfig;
 import de.hysky.skyblocker.debug.Debug;
 import de.hysky.skyblocker.skyblock.dungeon.DungeonClass;
 import de.hysky.skyblocker.skyblock.dungeon.SelectedDungeonClass;
@@ -489,7 +488,9 @@ public class PartyFinderScreen extends Screen {
 			// Remove the party if it's already in the list from the search results
 			parties.removeIf(party -> party.partyLeader != null
 					&& party.partyLeader.name.getString().equals((playerName)));
-			parties.add(new PartyEntry.YourParty(title, ItemUtils.getLore(yourPartyStack), this, deListSlotId));
+			PartyEntry yourParty = new PartyEntry.YourParty(title, ItemUtils.getLore(yourPartyStack), this, deListSlotId);
+			FinderGroup.setFloor(yourParty.dungeonFloor);
+			parties.add(yourParty);
 		}
 		if (SkyblockerConfigManager.get().dungeons.markTakenClass) markTakenClass(parties);
 		this.partyEntryListWidget.setEntries(parties);
@@ -509,7 +510,7 @@ public class PartyFinderScreen extends Screen {
 	 * so the list doesn't move with every loaded player.
 	 */
 	private void tickRequirements() {
-		if (currentPage != Page.FINDER || SkyblockerConfigManager.get().dungeons.partyRequirements.minimumCompletion == DungeonsConfig.MinimumCompletion.NONE) return;
+		if (currentPage != Page.FINDER || SkyblockerConfigManager.get().dungeons.partyRequirements.isEmpty()) return;
 		boolean checking = partyEntryListWidget.checkRequirements();
 		long now = System.currentTimeMillis();
 		if (checking && !checkingRequirements) checkStart = now;
@@ -527,15 +528,22 @@ public class PartyFinderScreen extends Screen {
 	private void markTakenClass(List<PartyEntry> parties) {
 		DungeonClass ownClass = SelectedDungeonClass.get();
 		if (ownClass == DungeonClass.UNKNOWN) {
-			if (askedForClass) return;
-			askedForClass = true;
-			minecraft.player.sendSystemMessage(Constants.PREFIX.get().append(Component.translatable("skyblocker.partyFinder.unknownClass")
-					.withStyle(style -> style.withClickEvent(new ClickEvent.RunCommand("/widgets")))));
+			askForClass();
 			return;
 		}
 		for (PartyEntry party : parties) {
 			if (!(party instanceof PartyEntry.YourParty)) party.markIfClassTaken(ownClass);
 		}
+	}
+
+	/**
+	 * Tells the player once how to make the selected class known.
+	 */
+	static void askForClass() {
+		if (askedForClass) return;
+		askedForClass = true;
+		Minecraft.getInstance().player.sendSystemMessage(Constants.PREFIX.get().append(Component.translatable("skyblocker.partyFinder.unknownClass")
+				.withStyle(style -> style.withClickEvent(new ClickEvent.RunCommand("/widgets")))));
 	}
 
 	private boolean aborted = false;
