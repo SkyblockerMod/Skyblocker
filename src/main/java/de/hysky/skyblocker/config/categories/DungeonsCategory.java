@@ -151,6 +151,28 @@ public class DungeonsCategory {
 						.controller(ConfigUtils.createBooleanController())
 						.build())
 
+				// Party Finder Requirements
+				.group(OptionGroup.createBuilder()
+						.name(Component.translatable("skyblocker.config.dungeons.partyRequirements"))
+						.collapsed(true)
+						.option(Option.<DungeonsConfig.MinimumCompletion>createBuilder()
+								.name(Component.translatable("skyblocker.config.dungeons.partyRequirements.minimumCompletion"))
+								.description(Component.translatable("skyblocker.config.dungeons.partyRequirements.minimumCompletion.@Tooltip"))
+								.binding(defaults.dungeons.partyRequirements.minimumCompletion,
+										() -> config.dungeons.partyRequirements.minimumCompletion,
+										newValue -> config.dungeons.partyRequirements.minimumCompletion = newValue)
+								.controller(ConfigUtils.createEnumController())
+								.build())
+						.option(Option.<Integer>createBuilder()
+								.name(Component.translatable("skyblocker.config.dungeons.partyRequirements.maximumTime"))
+								.description(Component.translatable("skyblocker.config.dungeons.partyRequirements.maximumTime.@Tooltip"))
+								.binding(defaults.dungeons.partyRequirements.maximumTime,
+										() -> config.dungeons.partyRequirements.maximumTime,
+										newValue -> config.dungeons.partyRequirements.maximumTime = newValue)
+								.controller(IntegerController.createBuilder().range(120, 900).slider(5).build())
+								.build())
+						.build())
+
 				// Map
 				.group(OptionGroup.createBuilder()
 						.name(Component.translatable("skyblocker.config.dungeons.map"))

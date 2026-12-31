@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractScrollArea;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -31,11 +32,15 @@ public class FinderSettingsContainer extends AbstractContainerWidget {
 
 	private @Nullable AbstractContainerWidget currentlyOpenedOption = null;
 
-	private final List<AbstractContainerWidget> initializedWidgets = new ArrayList<>();
+	private final RequirementWidget minimumCompletion = new RequirementWidget.MinimumCompletion(0, 0, 140);
+	private final RequirementWidget maximumTime = new RequirementWidget.MaximumTime(0, 0, 140);
+
+	private final List<AbstractWidget> initializedWidgets = new ArrayList<>(List.of(minimumCompletion, maximumTime));
 
 
 	public FinderSettingsContainer(int x, int y, int height) {
 		super(x, y, 336, height, Component.empty(), AbstractScrollArea.defaultSettings(4));
+		positionRequirements();
 	}
 
 	@Override
@@ -46,7 +51,12 @@ public class FinderSettingsContainer extends AbstractContainerWidget {
 		if (this.sortGroupsSelector != null) sortGroupsSelector.setPosition(x + width / 2 - 70, y + 120);
 		if (this.classLevelRange != null) classLevelRange.setPosition(x + width / 4 - 50, y + 70);
 		if (this.dungeonLevelRange != null) dungeonLevelRange.setPosition(x + 3 * width / 4 - 50, y + 70);
+		positionRequirements();
+	}
 
+	private void positionRequirements() {
+		minimumCompletion.setPosition(getX() + getWidth() / 4 - 70, getY() + 170);
+		maximumTime.setPosition(getX() + 3 * getWidth() / 4 - 70, getY() + 170);
 	}
 
 	/**
@@ -259,6 +269,8 @@ public class FinderSettingsContainer extends AbstractContainerWidget {
 
 	public void setVisible(boolean visible) {
 		this.visible = visible;
+		this.minimumCompletion.visible = visible;
+		this.maximumTime.visible = visible;
 		if (floorSelector != null) this.floorSelector.visible = visible;
 		if (dungeonTypeSelector != null) this.dungeonTypeSelector.visible = visible;
 		if (classLevelRange != null) this.classLevelRange.visible = visible;
@@ -287,6 +299,9 @@ public class FinderSettingsContainer extends AbstractContainerWidget {
 		if (!visible || !isInitialized) return;
 		if (this.classLevelRange != null) this.classLevelRange.extractRenderState(graphics, mouseX, mouseY, a);
 		if (this.dungeonLevelRange != null) this.dungeonLevelRange.extractRenderState(graphics, mouseX, mouseY, a);
+
+		this.minimumCompletion.extractRenderState(graphics, mouseX, mouseY, a);
+		this.maximumTime.extractRenderState(graphics, mouseX, mouseY, a);
 
 		// Render the dropdowns last to fix overlap issue.
 		if (this.sortGroupsSelector != null) this.sortGroupsSelector.extractRenderState(graphics, mouseX, mouseY, a);

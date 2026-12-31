@@ -5,7 +5,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -15,6 +17,7 @@ import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.blaze3d.platform.InputConstants;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.joml.Matrix3x2fStack;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -38,6 +41,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
 
 import de.hysky.skyblocker.SkyblockerMod;
+import de.hysky.skyblocker.config.SkyblockerConfigManager;
 import de.hysky.skyblocker.skyblock.dungeon.DungeonClass;
 import de.hysky.skyblocker.utils.RomanNumerals;
 
@@ -49,6 +53,7 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 	private static final int CARD_HEIGHT = 64;
 	private static final int MASTER_MODE_TEXT_COLOR = 0xFFAA0000;
 	private static final int LOCKED_OVERLAY_COLOR = 0x90000000;
+	private static final int UNMET_REQUIREMENT_TEXT_COLOR = 0xFFFFAA00;
 	private static final int CLASS_TAKEN_OVERLAY_COLOR = 0xA0200038;
 	private static final int CLASS_TAKEN_TEXT_COLOR = 0xFFC77DFF;
 	private static final Pattern NUMBERS_PATTERN = Pattern.compile("\\d+$");
@@ -75,6 +80,8 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 	boolean isLocked = false;
 	Component lockReason = Component.empty();
 	private DungeonClass takenClass = DungeonClass.UNKNOWN;
+	private @Nullable Component unmetRequirement = null;
+	private @Nullable CompletableFuture<Void> requirementCheck = null;
 
 	/**
 	 * @return whether the class of the player is already in this party. The party can still be joined.
@@ -102,10 +109,47 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 	}
 
 	/**
+	 * @return whether a player is known to not meet the requirements from the config. The party can still be joined.
+	 */
+	public boolean hasUnmetRequirement() {
+		return unmetRequirement != null;
+	}
+
+	boolean isCheckingRequirements() {
+		return requirementCheck != null && !requirementCheck.isDone();
+	}
+
+	/**
+	 * Loads the stats of all players and compares them with the requirements. Does nothing if this was already done.
+	 * Parties which are already below the others are skipped to save requests.
+	 */
+	void checkRequirements() {
+		if (requirementCheck != null || slotID == -1 || isLocked || isClassTaken()) return;
+		int floorNumber = floor.equals("Entrance") ? 0 : RomanNumerals.romanToDecimal(floor.replace("Floor ", ""));
+		requirementCheck = CompletableFuture.allOf(getPlayers()
+				.map(player -> player.uuid
+						// Players that Mojang doesn't know get an offline uuid, which has another version
+						.thenCompose(uuid -> uuid.filter(id -> id.version() == 4).map(DungeonStats::load).orElseGet(() -> CompletableFuture.completedFuture(Optional.empty())))
+						.thenAcceptAsync(stats -> {
+							// Unknown stats don't count as an unmet requirement
+							if (stats.isEmpty() || unmetRequirement != null) return;
+							unmetRequirement = stats.get().getUnmetRequirement(player.name.getString(), floorNumber, isMasterMode(), SkyblockerConfigManager.get().dungeons.partyRequirements);
+						}, Minecraft.getInstance()))
+				.toArray(CompletableFuture[]::new));
+	}
+
+	/**
 	 * Hypixel uses the same floor names in both modes.
 	 */
 	private boolean isMasterMode() {
 		return dungeon.contains("Master Mode");
+	}
+
+	/**
+	 * @return whether both parties are for the same floor and mode
+	 */
+	boolean isSameFloor(PartyEntry other) {
+		return floor.equals(other.floor) && dungeon.equals(other.dungeon);
 	}
 
 
@@ -193,8 +237,11 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 				if (matcher.find()) classLevel = Integer.parseInt(matcher.group(1));
 				Player player = new Player(playerName, DungeonClass.from(className), classLevel);
 
-				client.playerSkinRenderCache().lookup(ResolvableProfile.createUnresolved(playerNameTrim)).thenAccept(
-						gameProfile -> gameProfile.ifPresent(entry -> player.skinTexture = entry.playerSkin().body().texturePath()));
+				player.uuid = client.playerSkinRenderCache().lookup(ResolvableProfile.createUnresolved(playerNameTrim)).thenApply(
+						gameProfile -> gameProfile.map(entry -> {
+							player.skinTexture = entry.playerSkin().body().texturePath();
+							return entry.gameProfile().id();
+						}));
 
 				if (playerNameTrim.equals(partyHost)) {
 					partyLeader = player;
@@ -249,6 +296,8 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 		int mouseYLocal = mouseY - y;
 
 		partyLeader.extractText(graphics, textRenderer, 18, 6);
+		// The overlay isn't shown when hovered
+		if (hovered && !isLocked && unmetRequirement != null) graphics.setTooltipForNextFrame(textRenderer, unmetRequirement, mouseX, mouseY);
 
 		if (PartyFinderScreen.DEBUG) {
 			graphics.text(textRenderer, String.valueOf(slotID), 166, 6, CommonColors.WHITE, true);
@@ -289,7 +338,9 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 
 		if (isLocked) {
 			extractOverlay(graphics, textRenderer, lockReason, LOCKED_OVERLAY_COLOR, CommonColors.SOFT_RED);
-		} else if (!hovered && isClassTaken()) { // These parties can still be joined, so they are shown normally when hovered
+		} else if (!hovered && unmetRequirement != null) { // These parties can still be joined, so they are shown normally when hovered
+			extractOverlay(graphics, textRenderer, unmetRequirement, LOCKED_OVERLAY_COLOR, UNMET_REQUIREMENT_TEXT_COLOR);
+		} else if (!hovered && isClassTaken()) {
 			extractOverlay(graphics, textRenderer, Component.translatable("skyblocker.partyFinder.partyCard.classTaken", takenClass.displayName()), CLASS_TAKEN_OVERLAY_COLOR, CLASS_TAKEN_TEXT_COLOR);
 		}
 
@@ -333,6 +384,7 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 		public final DungeonClass dungeonClass;
 		public final int classLevel;
 		public Identifier skinTexture = DefaultPlayerSkin.getDefaultTexture();
+		private CompletableFuture<Optional<UUID>> uuid = CompletableFuture.completedFuture(Optional.empty());
 
 		Player(Component name, DungeonClass dungeonClass, int classLevel) {
 			this.name = name;

@@ -48,6 +48,7 @@ import net.minecraft.world.level.block.entity.SignTextSlot;
 import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
+import de.hysky.skyblocker.config.configs.DungeonsConfig;
 import de.hysky.skyblocker.debug.Debug;
 import de.hysky.skyblocker.skyblock.dungeon.DungeonClass;
 import de.hysky.skyblocker.skyblock.dungeon.SelectedDungeonClass;
@@ -67,6 +68,10 @@ public class PartyFinderScreen extends Screen {
 	protected static final Component SEARCH_TEXT = Component.translatable("gui.socialInteractions.search_hint").withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.GRAY);
 	public static boolean isInKuudraPartyFinder = false;
 	private static boolean askedForClass = false;
+	/**
+	 * How long to wait for slow stats before the parties are sorted without them.
+	 */
+	private static final long MAX_CHECK_TIME = 5000;
 
 	public static boolean DEBUG = false;
 	public static final List<String> possibleInventoryNames = List.of(
@@ -298,8 +303,8 @@ public class PartyFinderScreen extends Screen {
 				graphics.text(font, String.valueOf(settingsButtonSlotId), settingsButton.getX() + settingsButton.getWidth() / 2, Math.max(0, settingsButton.getY() - 8), CommonColors.WHITE, true);
 			}
 		}
-		if (isWaitingForServer()) {
-			String s = "Waiting for server...";
+		if (isWaitingForServer() || checkingRequirements) {
+			String s = isWaitingForServer() ? "Waiting for server..." : "Checking players...";
 			graphics.text(font, s, this.width - font.width(s) - 5, this.height - font.lineHeight - 2, CommonColors.WHITE, true);
 		}
 	}
@@ -495,6 +500,30 @@ public class PartyFinderScreen extends Screen {
 		}
 	}
 
+	private boolean checkingRequirements = false;
+	private long checkStart;
+	private long lastSort;
+
+	/**
+	 * Checks the players against the requirements and moves the parties which don't meet them down once all of them are known,
+	 * so the list doesn't move with every loaded player.
+	 */
+	private void tickRequirements() {
+		if (currentPage != Page.FINDER || SkyblockerConfigManager.get().dungeons.partyRequirements.minimumCompletion == DungeonsConfig.MinimumCompletion.NONE) return;
+		boolean checking = partyEntryListWidget.checkRequirements();
+		long now = System.currentTimeMillis();
+		if (checking && !checkingRequirements) checkStart = now;
+		if (checkingRequirements && (!checking || now - checkStart > MAX_CHECK_TIME)) {
+			checkStart = now;
+			// Otherwise the party under the mouse would move away
+			if (partyEntryListWidget.isSingleFloor()) {
+				partyEntryListWidget.updateDisplay();
+				lastSort = now;
+			}
+		}
+		checkingRequirements = checking;
+	}
+
 	private void markTakenClass(List<PartyEntry> parties) {
 		DungeonClass ownClass = SelectedDungeonClass.get();
 		if (ownClass == DungeonClass.UNKNOWN) {
@@ -537,6 +566,7 @@ public class PartyFinderScreen extends Screen {
 		super.tick();
 		// Slight delay to make sure all slots are received, because they are most of the time sent one at a time
 		if (dirty && System.currentTimeMillis() - dirtiedTime > 60) update();
+		tickRequirements();
 		assert this.minecraft.player != null;
 		if (!this.minecraft.player.isAlive() || this.minecraft.player.isRemoved() && currentPage != Page.SIGN) {
 			this.minecraft.player.closeContainer();
@@ -545,6 +575,8 @@ public class PartyFinderScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+		// The party under the mouse might have just changed
+		if (currentPage == Page.FINDER && System.currentTimeMillis() - lastSort < 300) return true;
 		if (settingsContainer != null && settingsContainer.hasOpenOption()) {
 			return settingsContainer.mouseClicked(click, doubled);
 		}

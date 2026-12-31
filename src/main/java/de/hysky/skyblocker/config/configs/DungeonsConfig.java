@@ -13,6 +13,8 @@ public class DungeonsConfig {
 
 	public boolean markTakenClass = true;
 
+	public PartyRequirements partyRequirements = new PartyRequirements();
+
 	public boolean croesusHelper = true;
 
 	public boolean salvageHelper = true;
@@ -75,6 +77,27 @@ public class DungeonsConfig {
 	public DungeonScore dungeonScore = new DungeonScore();
 
 	public DungeonChestProfit dungeonChestProfit = new DungeonChestProfit();
+
+	public static class PartyRequirements {
+		public MinimumCompletion minimumCompletion = MinimumCompletion.NONE;
+
+		/**
+		 * In seconds, 900 means there is no limit.
+		 */
+		public int maximumTime = 900;
+	}
+
+	public enum MinimumCompletion {
+		NONE,
+		COMPLETED,
+		S,
+		S_PLUS;
+
+		@Override
+		public String toString() {
+			return I18n.get("skyblocker.config.dungeons.partyRequirements.minimumCompletion." + name());
+		}
+	}
 
 	public static class DungeonMap {
 		public boolean enableMap = true;
