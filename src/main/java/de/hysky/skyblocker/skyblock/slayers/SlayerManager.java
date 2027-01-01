@@ -40,6 +40,7 @@ import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
 import de.hysky.skyblocker.config.configs.SlayersConfig;
 import de.hysky.skyblocker.events.SkyblockEvents;
+import de.hysky.skyblocker.skyblock.slayers.boss.sven.SvenHud;
 import de.hysky.skyblocker.skyblock.slayers.boss.vampire.ManiaIndicator;
 import de.hysky.skyblocker.skyblock.slayers.boss.vampire.StakeIndicator;
 import de.hysky.skyblocker.skyblock.slayers.boss.vampire.TwinClawsIndicator;
@@ -233,6 +234,7 @@ public class SlayerManager {
 	 * @param armorStand an armor stand to inspect
 	 */
 	public static void checkSlayerBoss(ArmorStand armorStand) {
+		if (SvenHud.onEntityUpdate(armorStand)) return;
 		if (!armorStand.hasCustomName() || !isInSlayerQuest() || isSlayerArmorStandAlive()) return;
 		String entityName = armorStand.getName().getString();
 
@@ -337,14 +339,20 @@ public class SlayerManager {
 	 * Gets nearby {@link ArmorStand} instances with custom names around the given entity.
 	 *
 	 * @param entity  the entity to search around
-	 * @param expandY how much to expand the search bounding box vertically (Y axis)
+	 * @param expandX how much to expand the search bounding box (X axis)
+	 * @param expandY how much to expand the search bounding box (Y axis)
+	 * @param expandZ how much to expand the search bounding box (Z axis)
 	 * @return a list of nearby custom-named armor stands
 	 */
-	public static List<ArmorStand> getEntityArmorStands(Entity entity, float expandY) {
-		return entity.level().getEntities(entity, entity.getBoundingBox().inflate(0.1f, expandY, 0.1f), x -> x instanceof ArmorStand && x.hasCustomName())
+	public static List<ArmorStand> getEntityArmorStands(Entity entity, float expandX, float expandY, float expandZ) {
+		return entity.level().getEntities(entity, entity.getBoundingBox().inflate(expandX, expandY, expandZ), x -> x instanceof ArmorStand && x.hasCustomName())
 				.stream()
 				.map(e -> (ArmorStand) e)
 				.toList();
+	}
+
+	public static List<ArmorStand> getEntityArmorStands(Entity entity, float expandY) {
+		return getEntityArmorStands(entity, 0.1f, expandY, 0.1f);
 	}
 
 	/**

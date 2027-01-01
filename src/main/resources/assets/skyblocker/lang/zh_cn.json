@@ -1539,7 +1539,6 @@
     "skyblocker.config.slayer.spiderSlayer.muteSpiderSounds.@Tooltip": "消除蜘蛛、蝙蝠、蠹虫、骷髅的音效。",
     "skyblocker.config.slayer.wolfSlayer": "狼猎手",
     "skyblocker.config.slayer.wolfSlayer.muteWolfSounds": "消除狼音效",
-    "skyblocker.config.slayer.wolfSlayer.hideSvenPupNametag": "隐藏Sven Pup的名称",
     "skyblocker.farming.visitorHelper.command.removedVisitor": "移除了%s！",
     "skyblocker.config.slayer.alertOtherMinibosses": "为其他玩家的小型Boss发出提醒",
     "skyblocker.config.slayer.alertOtherMinibosses.@Tooltip": "是否在其他玩家生成猎手小型Boss时显示提醒。\n\n需要启用“小型Boss生成提醒”选项。",

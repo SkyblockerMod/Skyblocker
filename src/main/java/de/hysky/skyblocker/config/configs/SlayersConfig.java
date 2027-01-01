@@ -16,16 +16,6 @@ public class SlayersConfig {
 
 	public boolean displayBossbar = true;
 
-	public enum HighlightSlayerEntities {
-		@EnumDisabledValue
-		OFF, GLOW, HITBOX;
-
-		@Override
-		public String toString() {
-			return I18n.get("skyblocker.config.slayer.highlightBosses." + name());
-		}
-	}
-
 	public boolean bossSpawnAlert = true;
 
 	public boolean miniBossSpawnAlert = true;
@@ -35,8 +25,6 @@ public class SlayersConfig {
 	public boolean showMiniBossNameInAlert = false;
 
 	public boolean slainTime = true;
-
-	public boolean enableHud = true;
 
 	public ChatFilterResult hideSlayerMinibossSpawn = ChatFilterResult.PASS;
 
@@ -54,6 +42,16 @@ public class SlayersConfig {
 
 	public SpiderSlayer spiderSlayer = new SpiderSlayer();
 
+	public enum HighlightSlayerEntities {
+		@EnumDisabledValue
+		OFF, GLOW, HITBOX;
+
+		@Override
+		public String toString() {
+			return I18n.get("skyblocker.config.slayer.highlightBosses." + name());
+		}
+	}
+
 	public static class CallMaddox {
 		public boolean sendMessageOnFail = true;
 
@@ -66,8 +64,6 @@ public class SlayersConfig {
 
 	public static class WolfSlayer {
 		public boolean muteWolfSounds = false;
-
-		public boolean hideSvenPupNametag = true;
 	}
 
 	public static class EndermanSlayer {
@@ -127,5 +123,4 @@ public class SlayersConfig {
 			}
 		}
 	}
-
 }

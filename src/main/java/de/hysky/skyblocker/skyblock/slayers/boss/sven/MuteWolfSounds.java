@@ -14,7 +14,7 @@ public class MuteWolfSounds {
 	}
 
 	private static boolean onSound(SoundEvent sound) {
-		if (SkyblockerConfigManager.get().slayers.wolfSlayer.muteWolfSounds && (Utils.isInPark() || Utils.isInHub())) {
+		if (SkyblockerConfigManager.get().slayers.wolfSlayer.muteWolfSounds && (SvenHud.AVAILABLE_LOCATIONS.contains(Utils.getLocation()))) {
 			return !sound.location().toString().contains("minecraft:entity.wolf.");
 		}
 		return true;
