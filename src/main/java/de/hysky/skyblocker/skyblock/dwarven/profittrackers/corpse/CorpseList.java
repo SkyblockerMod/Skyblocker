@@ -53,7 +53,7 @@ public class CorpseList extends ContainerObjectSelectionList<RewardList.Abstract
 				else addEntry(new CorpseList.MultiEntry(itemName, reward.amount(), reward.pricePerUnit()));
 			}
 
-			if (type != CorpseType.LAPIS && type != CorpseType.UNKNOWN) {
+			if (!loot.keySaved() && type != CorpseType.LAPIS && type != CorpseType.UNKNOWN) {
 				addEntry(new CorpseList.MultiEntry(type.getKeyPrice(), true));
 			}
 

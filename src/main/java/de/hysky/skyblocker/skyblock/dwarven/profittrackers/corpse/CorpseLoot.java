@@ -17,7 +17,8 @@ public final class CorpseLoot {
 			CorpseType.CODEC.fieldOf("corpseType").forGetter(CorpseLoot::corpseType),
 			Reward.CODEC.listOf().fieldOf("rewards").forGetter(CorpseLoot::rewards),
 			Codec.LONG.xmap(Instant::ofEpochMilli, Instant::toEpochMilli).fieldOf("timestamp").forGetter(CorpseLoot::timestamp),
-			Codec.DOUBLE.fieldOf("profit").forGetter(CorpseLoot::profit)
+			Codec.DOUBLE.fieldOf("profit").forGetter(CorpseLoot::profit),
+			Codec.BOOL.optionalFieldOf("keySaved", false).forGetter(CorpseLoot::keySaved)
 	).apply(instance, CorpseLoot::new));
 	public static final Logger LOGGER = LoggerFactory.getLogger(CorpseLoot.class);
 
@@ -25,17 +26,19 @@ public final class CorpseLoot {
 	private final List<Reward> rewards;
 	private final Instant timestamp;
 	private double profit;
+	private final boolean keySaved;
 	private boolean isPriceDataComplete = true;
 
-	CorpseLoot(CorpseType corpseType, List<Reward> rewards, Instant timestamp, double profit) {
+	CorpseLoot(CorpseType corpseType, List<Reward> rewards, Instant timestamp, double profit, boolean keySaved) {
 		this.corpseType = corpseType;
 		this.rewards = rewards;
 		this.timestamp = timestamp;
 		this.profit = profit;
+		this.keySaved = keySaved;
 	}
 
-	CorpseLoot(CorpseType corpseType, List<Reward> rewards, Instant timestamp) {
-		this(corpseType, rewards, timestamp, 0);
+	CorpseLoot(CorpseType corpseType, List<Reward> rewards, Instant timestamp, boolean keySaved) {
+		this(corpseType, rewards, timestamp, 0, keySaved);
 	}
 
 	public CorpseType corpseType() { return corpseType; }
@@ -43,6 +46,10 @@ public final class CorpseLoot {
 	public List<Reward> rewards() { return rewards; }
 
 	public Instant timestamp() { return timestamp; }
+
+	public boolean keySaved() { return keySaved; }
+
+	public double keyPrice() { return keySaved ? 0 : corpseType.getKeyPrice(); }
 
 	public double profit() { return profit; }
 
