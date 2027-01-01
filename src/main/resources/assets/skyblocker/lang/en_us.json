@@ -1271,22 +1271,19 @@
   "skyblocker.config.slayer.endermanSlayer.highlightNukekubiHeads": "Nukekubi Head Highlighting",
   "skyblocker.config.slayer.endermanSlayer.lazerTimer": "Lazer Timer",
 
-  "skyblocker.config.slayer.hideSlayerMinibossSpawn": "Hide Slayer Miniboss Spawn Messages",
+  "skyblocker.config.slayer.hideMiniBossSpawnMessage": "Hide Slayer Miniboss Spawn Messages",
 
-  "skyblocker.config.slayer.highlightBosses": "Highlight Bosses",
-  "skyblocker.config.slayer.highlightBosses.@Tooltip[0]": "\nOFF: Do not highlight Slayer Bosses.",
-  "skyblocker.config.slayer.highlightBosses.@Tooltip[1]": "\nGLOW: Creates a glow effect on Slayer Bosses.",
-  "skyblocker.config.slayer.highlightBosses.@Tooltip[2]": "\nHITBOX: Display a Hitbox around the Slayer Boss.",
-  "skyblocker.config.slayer.highlightBosses.GLOW": "Glow",
-  "skyblocker.config.slayer.highlightBosses.HITBOX": "Hitbox",
-  "skyblocker.config.slayer.highlightBosses.OFF": "Off",
+  "skyblocker.config.slayer.hideSlayerSpawnMessage": "Hide Slayer Boss Spawn Messages",
 
-  "skyblocker.config.slayer.highlightColor": "Boss/Miniboss Highlight Color",
+  "skyblocker.config.slayer.highlightColor": "Miniboss Highlight Color",
 
   "skyblocker.config.slayer.highlightMinis": "Highlight Minibosses",
   "skyblocker.config.slayer.highlightMinis.@Tooltip[0]": "\nOFF: Do not highlight Slayer Minibosses.",
   "skyblocker.config.slayer.highlightMinis.@Tooltip[1]": "\nGLOW: Creates a glow effect on Slayer Minibosses.",
   "skyblocker.config.slayer.highlightMinis.@Tooltip[2]": "\nHITBOX: Display a Hitbox around Slayer Minibosses.",
+  "skyblocker.config.slayer.highlightMinis.GLOW": "Glow",
+  "skyblocker.config.slayer.highlightMinis.HITBOX": "Hitbox",
+  "skyblocker.config.slayer.highlightMinis.OFF": "Off",
 
   "skyblocker.config.slayer.highlightUnclaimedRewards": "Highlight Unclaimed Rewards",
   "skyblocker.config.slayer.highlightUnclaimedRewards.@Tooltip": "Highlights unclaimed slayer level rewards.",

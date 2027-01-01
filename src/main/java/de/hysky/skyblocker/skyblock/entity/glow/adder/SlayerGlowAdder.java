@@ -37,7 +37,7 @@ public class SlayerGlowAdder extends MobGlowAdder {
 			if (color != MobGlow.NO_GLOW) return color;
 		}
 
-		// Slayer Boss/Miniboss
+		// Slayer Miniboss
 		if (SlayerManager.shouldGlow(entity, SlayersConfig.HighlightSlayerEntities.GLOW)) {
 			return SkyblockerConfigManager.get().slayers.highlightColor.getRGB();
 		}

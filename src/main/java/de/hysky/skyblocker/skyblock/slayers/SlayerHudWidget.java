@@ -22,7 +22,7 @@ import de.hysky.skyblocker.utils.Location;
 
 @RegisterWidget
 public class SlayerHudWidget extends ElementBasedWidget {
-	private static final Set<Location> AVAILABLE_LOCATIONS = EnumSet.of(Location.CRIMSON_ISLE, Location.HUB, Location.SPIDERS_DEN, Location.THE_END, Location.THE_PARK, Location.THE_RIFT);
+	private static final Set<Location> AVAILABLE_LOCATIONS = EnumSet.of(Location.CRIMSON_ISLE, Location.HUB, Location.SPIDERS_DEN, Location.THE_END, Location.THE_PARK, Location.THE_RIFT, Location.GALATEA);
 	private static final Minecraft CLIENT = Minecraft.getInstance();
 	private static final int TEXTURE_SIZE = 16;
 	private static @Nullable SlayerHudWidget instance;
@@ -82,6 +82,5 @@ public class SlayerHudWidget extends ElementBasedWidget {
 		collector.addElement(new TextureTextElement(slayerName, slayerType.texture, TEXTURE_SIZE, TEXTURE_SIZE));
 		collector.addSimpleIcoText(Ico.EXPERIENCE_BOTTLE, "XP: ", ChatFormatting.LIGHT_PURPLE, "100,000/400,000");
 		collector.addElement(Elements.iconTextComponent(Ico.NETHER_STAR, Component.translatable("skyblocker.slayer.hud.levelUpIn", Component.literal("200").withStyle(ChatFormatting.LIGHT_PURPLE))));
-
 	}
 }

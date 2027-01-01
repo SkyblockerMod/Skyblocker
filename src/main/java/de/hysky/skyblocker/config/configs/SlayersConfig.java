@@ -10,7 +10,8 @@ import de.hysky.skyblocker.utils.chat.ChatFilterResult;
 public class SlayersConfig {
 	public HighlightSlayerEntities highlightMinis = HighlightSlayerEntities.GLOW;
 
-	public HighlightSlayerEntities highlightBosses = HighlightSlayerEntities.GLOW;
+	@Deprecated
+	public transient HighlightSlayerEntities highlightBosses = HighlightSlayerEntities.GLOW;
 
 	public Color highlightColor = new Color(0xFFFF4800, true);
 
@@ -22,7 +23,7 @@ public class SlayersConfig {
 
 		@Override
 		public String toString() {
-			return I18n.get("skyblocker.config.slayer.highlightBosses." + name());
+			return I18n.get("skyblocker.config.slayer.highlightMinis." + name());
 		}
 	}
 
@@ -38,7 +39,12 @@ public class SlayersConfig {
 
 	public boolean enableHud = true;
 
-	public ChatFilterResult hideSlayerMinibossSpawn = ChatFilterResult.PASS;
+	public ChatFilterResult hideSlayerSpawnMessage = ChatFilterResult.PASS;
+
+	public ChatFilterResult hideMiniBossSpawnMessage = ChatFilterResult.PASS;
+
+	@Deprecated
+	public transient ChatFilterResult hideSlayerMinibossSpawn = ChatFilterResult.PASS;
 
 	public boolean highlightUnclaimedRewards = true;
 

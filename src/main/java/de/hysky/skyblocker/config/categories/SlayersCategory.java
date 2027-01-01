@@ -39,16 +39,6 @@ public class SlayersCategory {
 								newValue -> config.slayers.highlightMinis = newValue)
 						.controller(ConfigUtils.createEnumController())
 						.build())
-				.option(Option.<SlayersConfig.HighlightSlayerEntities>createBuilder()
-						.name(Component.translatable("skyblocker.config.slayer.highlightBosses"))
-						.description(Component.translatable("skyblocker.config.slayer.highlightBosses.@Tooltip[0]"),
-								Component.translatable("skyblocker.config.slayer.highlightBosses.@Tooltip[1]"),
-								Component.translatable("skyblocker.config.slayer.highlightBosses.@Tooltip[2]"))
-						.binding(defaults.slayers.highlightBosses,
-								() -> config.slayers.highlightBosses,
-								newValue -> config.slayers.highlightBosses = newValue)
-						.controller(ConfigUtils.createEnumController())
-						.build())
 				.option(Option.<Color>createBuilder()
 						.name(Component.translatable("skyblocker.config.slayer.highlightColor"))
 						.tags(CommonTags.ADDED_IN_6_0_0)
@@ -114,11 +104,17 @@ public class SlayersCategory {
 						.controller(ConfigUtils.createBooleanController())
 						.build())
 				.option(Option.<ChatFilterResult>createBuilder()
-						.name(Component.translatable("skyblocker.config.slayer.hideSlayerMinibossSpawn"))
-						.tags(CommonTags.ADDED_IN_6_0_0)
-						.binding(defaults.slayers.hideSlayerMinibossSpawn,
-								() -> config.slayers.hideSlayerMinibossSpawn,
-								newValue -> config.slayers.hideSlayerMinibossSpawn = newValue)
+						.name(Component.translatable("skyblocker.config.slayer.hideSlayerSpawnMessage"))
+						.binding(defaults.slayers.hideSlayerSpawnMessage,
+								() -> config.slayers.hideSlayerSpawnMessage,
+								newValue -> config.slayers.hideSlayerSpawnMessage = newValue)
+						.controller(ConfigUtils.createEnumController())
+						.build())
+				.option(Option.<ChatFilterResult>createBuilder()
+						.name(Component.translatable("skyblocker.config.slayer.hideMiniBossSpawnMessage"))
+						.binding(defaults.slayers.hideMiniBossSpawnMessage,
+								() -> config.slayers.hideMiniBossSpawnMessage,
+								newValue -> config.slayers.hideMiniBossSpawnMessage = newValue)
 						.controller(ConfigUtils.createEnumController())
 						.build())
 				.option(Option.<Boolean>createBuilder()

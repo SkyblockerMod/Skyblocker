@@ -39,7 +39,8 @@ import de.hysky.skyblocker.skyblock.dwarven.RedialOnBadSignal;
 import de.hysky.skyblocker.skyblock.dwarven.fossil.FossilMuncher;
 import de.hysky.skyblocker.skyblock.foraging.galatea.SweepDetailsListener;
 import de.hysky.skyblocker.skyblock.slayers.boss.demonlord.HellionShieldFilter;
-import de.hysky.skyblocker.skyblock.slayers.features.SlayerMinibossSpawnFilter;
+import de.hysky.skyblocker.skyblock.slayers.features.MiniBossSpawnMessageFilter;
+import de.hysky.skyblocker.skyblock.slayers.features.SlayerSpawnMessageFilter;
 import de.hysky.skyblocker.utils.Utils;
 import de.hysky.skyblocker.utils.render.gui.BasicToast;
 
@@ -89,7 +90,8 @@ public interface ChatMessageListener {
 				new MimicFilter(),
 				new DeathFilter(),
 				new DungeonBreakerFilter(),
-				new SlayerMinibossSpawnFilter(),
+				new SlayerSpawnMessageFilter(),
+				new MiniBossSpawnMessageFilter(),
 				new HellionShieldFilter(),
 		};
 

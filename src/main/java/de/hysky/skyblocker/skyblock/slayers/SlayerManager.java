@@ -71,7 +71,9 @@ public class SlayerManager {
 	private static final Minecraft CLIENT = Minecraft.getInstance();
 	private static final Pattern SLAYER_PATTERN = Pattern.compile("\\b(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend|Bloodfiend)(?:\\s+(V|IV|III|II|I))?\\b");
 	private static final Pattern XP_NEEDED_PATTERN = Pattern.compile("\\s*(Wolf|Zombie|Spider|Enderman|Blaze|Vampire) Slayer LVL ([0-9]) - (?:Next LVL in ([\\d,]+) XP!|LVL MAXED OUT!)\\s*");
-	private static final Pattern LVL_UP_PATTERN = Pattern.compile("\\s*LVL UP! ➜ (Wolf|Zombie|Spider|Enderman|Blaze|Vampire) Slayer LVL [1-9]\\s*");
+	private static final Pattern LVL_UP_PATTERN = Pattern.compile("\\s*LVL UP! ➜ (Wolf|Zombie|Spider|Enderman|Blaze|Vampire) Slayer LVL [1-9]!\\s*");
+	private static final Pattern MINIBOSS_SPAWN_PATTERN = Pattern.compile("^MINIBOSS! A .+ spawned!$");
+	private static final Pattern BOSS_SPAWN_PATTERN = Pattern.compile("^SLAYER BOSS! The .+ spawned!$");
 	private static final Title BOSS_SPAWN = new Title(Component.translatable("skyblocker.slayer.bossSpawnAlert").withStyle(ChatFormatting.RED));
 	private static final Title MINIBOSS_SPAWN = new Title(Component.translatable("skyblocker.slayer.miniBossSpawnAlert").withStyle(ChatFormatting.RED));
 	private static final Path FILE = SkyblockerMod.CONFIG_DIR.resolve("slayers_data.json");
@@ -79,7 +81,6 @@ public class SlayerManager {
 	private static final Set<Entity> ENTITIES_CACHE = Collections.newSetFromMap(new WeakHashMap<>());
 	private static @Nullable SlayerQuest slayerQuest;
 	private static @Nullable BossFight bossFight;
-
 	private static float slayerExpBuff = 1.0f;
 
 	@Init
@@ -97,10 +98,6 @@ public class SlayerManager {
 
 	private static void onMayorChange() {
 		slayerExpBuff = 1.0f;
-		// TODO: Remove when Aura leaves office
-		if (MayorUtils.getActivePerks().contains("Work Smarter")) {
-			slayerExpBuff *= 1.5f;
-		}
 		if (MayorUtils.getActivePerks().contains("Slayer XP Buff")) {
 			slayerExpBuff *= 1.25f;
 		}
@@ -109,9 +106,9 @@ public class SlayerManager {
 	@SuppressWarnings("SameReturnValue")
 	private static boolean onChatMessage(Component text, boolean overlay) {
 		if (overlay || !Utils.isOnSkyblock()) return true;
-		String message = text.getString();
+		String message = text.getString().strip();
 
-		switch (message.stripLeading()) {
+		switch (message) {
 			case "Your Slayer Quest has been cancelled!", "SLAYER QUEST FAILED!" -> {
 				slayerQuest = null;
 				CallMaddox.onSlayerFailed();
@@ -131,12 +128,20 @@ public class SlayerManager {
 				if (slayerQuest != null) SlayerTimer.sendMessage();
 				return true;
 			}
-			case String s when s.startsWith("SLAYER MINI-BOSS") -> {
-				if (SkyblockerConfigManager.get().slayers.miniBossSpawnAlert && !SkyblockerConfigManager.get().slayers.alertOtherMinibosses) {
-					TitleContainer.addTitleAndPlaySound(MINIBOSS_SPAWN, 20);
-				}
-			}
 			default -> {}
+		}
+
+		// Miniboss Spawn Alert
+		var slayersConfig = SkyblockerConfigManager.get().slayers;
+		if (slayersConfig.miniBossSpawnAlert && !slayersConfig.alertOtherMinibosses && MINIBOSS_SPAWN_PATTERN.matcher(message).matches()) {
+			TitleContainer.addTitleAndPlaySound(MINIBOSS_SPAWN, 20);
+			return true;
+		}
+
+		// Boss Spawn Alert
+		if (slayersConfig.bossSpawnAlert && BOSS_SPAWN_PATTERN.matcher(message).matches()) {
+			TitleContainer.addTitleAndPlaySound(BOSS_SPAWN, 20);
+			return true;
 		}
 
 		if (slayerQuest != null) {
@@ -241,10 +246,6 @@ public class SlayerManager {
 		if (boss != null) {
 			bossFight = boss;
 			slayerQuest.onBossSpawn();
-			if (!slayerQuest.sentBossAlert) {
-				BossFight.alert();
-				slayerQuest.sentBossAlert = true;
-			}
 			return;
 		}
 
@@ -369,11 +370,10 @@ public class SlayerManager {
 	}
 
 	/**
-	 * Returns whether the given entity is a slayer miniboss or boss and should be highlighted based on the given highlight type.
+	 * Returns whether the given entity should be highlighted based on the given highlight type.
 	 */
 	public static boolean shouldGlow(Entity entity, SlayersConfig.HighlightSlayerEntities highlightType) {
-		if (SkyblockerConfigManager.get().slayers.highlightMinis == highlightType && isInSlayerQuest() && slayerQuest.minibosses.contains(entity)) return true;
-		return SkyblockerConfigManager.get().slayers.highlightBosses == highlightType && isSelectedBoss(entity.getUUID());
+		return SkyblockerConfigManager.get().slayers.highlightMinis == highlightType && isInSlayerQuest() && slayerQuest.minibosses.contains(entity);
 	}
 
 	/**
@@ -482,12 +482,6 @@ public class SlayerManager {
 			this.slayerTier = slayerTier;
 		}
 
-		private static void alert() {
-			if (SkyblockerConfigManager.get().slayers.bossSpawnAlert) {
-				TitleContainer.addTitleAndPlaySound(BOSS_SPAWN, 20);
-			}
-		}
-
 		public static void remove() {
 			SlayerManager.bossFight = null;
 			ENTITIES_CACHE.clear();
@@ -507,7 +501,6 @@ public class SlayerManager {
 		public @Nullable Instant bossSpawnTime;
 		public @Nullable Instant bossDeathTime;
 		public boolean bossSpawned;
-		public boolean sentBossAlert;
 
 		private SlayerQuest(SlayerType slayerType, SlayerTier slayerTier) {
 			this.slayerType = slayerType;
@@ -528,7 +521,6 @@ public class SlayerManager {
 		}
 
 		private void update(int level, int xpRemaining, boolean saveCache) {
-			this.sentBossAlert = false;
 			this.level = level;
 			this.xpRemaining = xpRemaining <= 0 && level != -1 && level < slayerType.maxLevel ?
 					slayerType.levelMilestones[level + 1] - slayerType.levelMilestones[level] : xpRemaining;
