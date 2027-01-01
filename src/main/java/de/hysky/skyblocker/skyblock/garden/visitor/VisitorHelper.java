@@ -19,6 +19,8 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 
+import net.azureaaron.hmapi.data.rank.PackageRank;
+import net.azureaaron.hmapi.data.rank.RankType;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -301,6 +303,8 @@ public class VisitorHelper extends AbstractWidget {
 
 		for (Object2IntMap.Entry<Component> entry : groupedItems.object2IntEntrySet()) {
 			Component itemName = entry.getKey();
+			// TODO: This should ideally calculate the remaining amount of items needed after subtracting the amount the player already has across the player's inventory, sacks, ender chest & backpacks
+			//       and render the current amount the player already has alongside the total amount needed while only using remaining amount when copying to clipboard.
 			int totalAmount = entry.getIntValue();
 			List<Visitor> visitors = visitorsByItem.get(itemName);
 
@@ -317,10 +321,20 @@ public class VisitorHelper extends AbstractWidget {
 						: name.append(" x" + totalAmount);
 
 				if (isMouseOverText(textRenderer, itemText, textX, yPosition, click.x(), click.y())) {
+					// Copying is unconditional, as the user might need the amount in both bazaar buy amount and supercraft amount
 					Minecraft.getInstance().keyboardHandler.setClipboard(String.valueOf(totalAmount));
 					copiedTimestamps.put(itemName, System.currentTimeMillis());
 
-					MessageScheduler.INSTANCE.sendMessageAfterCooldown("/bz " + itemName.getString(), true);
+					// Supercraft is only possible with a rank, so the user is locked to just bz if they don't have one
+					if (Minecraft.getInstance().hasShiftDown() && RankType.compare(Utils.getRank(), PackageRank.VIP) >= 0) {
+						NEURepoManager.getItemByName(itemName.getString())
+								.stream()
+								.findFirst()
+								.ifPresent(item -> MessageScheduler.INSTANCE.sendMessageAfterCooldown("/viewrecipe " + item.getSkyblockItemId(), true));
+					} else if (!Utils.isOnIronman() && !Utils.isOnBingo() && !Utils.isOnStranded()) {
+						// These game modes can't buy any items from the bazaar, so we don't need to show "buy booster cookie to use this" for a useless command
+						MessageScheduler.INSTANCE.sendMessageAfterCooldown("/bz " + itemName.getString(), true);
+					}
 
 					return;
 				}

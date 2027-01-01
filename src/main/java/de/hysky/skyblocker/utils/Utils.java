@@ -214,6 +214,14 @@ public class Utils {
 		return profile.endsWith("Ⓑ");
 	}
 
+	public static boolean isOnIronman() {
+		return profile.endsWith("♲");
+	}
+
+	public static boolean isOnStranded() {
+		return profile.endsWith("☀");
+	}
+
 	public static boolean isGuest() {
 		return isGuest;
 	}
