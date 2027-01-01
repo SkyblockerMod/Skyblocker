@@ -141,7 +141,7 @@
     "skyblocker.config.eventNotifications.notificationSound.sound.DING": "Ding",
     "skyblocker.config.dungeons.dungeonScore.enableDungeonCryptsMessage.@Tooltip": "Gửi tin nhắn nếu có ít hơn 5 crypts được tìm thấy khi điểm đạt mức nhất định.",
     "skyblocker.config.eventNotifications.criterion.NONE": "Không",
-    "skyblocker.config.slayer.highlightMinis.OFF": "Tắt",
+    "skyblocker.config.slayer.highlightBosses.OFF": "Tắt",
     "skyblocker.config.misc": "Linh tinh",
     "skyblocker.config.chat.filter.chatFilterResult.FILTER": "Lọc",
     "skyblocker.config.misc.richPresence.info.BITS": "BITS",
