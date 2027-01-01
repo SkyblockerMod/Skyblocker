@@ -114,6 +114,8 @@ public class SkyblockerJEIPlugin implements IModPlugin {
 	private static class StorageOverlayHandler implements IGuiContainerHandler<StorageOverlayScreen> {
 		@Override
 		public List<Rect2i> getGuiExtraAreas(StorageOverlayScreen screen) {
+			if (SkyblockerConfigManager.get().uiAndVisuals.storageOverlay.hideItemList)
+				return List.of(new Rect2i(0, 0, screen.width, screen.height));
 			return List.of(screen.getMainExclusionZone(), screen.getButtonsExclusionZone());
 		}
 	}

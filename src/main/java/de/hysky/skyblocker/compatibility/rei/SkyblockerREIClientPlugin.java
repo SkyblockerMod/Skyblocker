@@ -154,10 +154,14 @@ public class SkyblockerREIClientPlugin implements REIClientPlugin {
 					.toList();
 		});
 
-		zones.register(StorageOverlayScreen.class, screen -> List.of(
-				rectangleFromRectangle(screen.getMainExclusionZone()),
-				rectangleFromRectangle(screen.getButtonsExclusionZone())
-		));
+		zones.register(StorageOverlayScreen.class, screen -> {
+			if (SkyblockerConfigManager.get().uiAndVisuals.storageOverlay.hideItemList)
+				return List.of(new Rectangle(0, 0, screen.width, screen.height));
+			return List.of(
+					rectangleFromRectangle(screen.getMainExclusionZone()),
+					rectangleFromRectangle(screen.getButtonsExclusionZone())
+			);
+		});
 	}
 
 	public Rectangle rectangleFromRectangle(Rect2i rect2i) {

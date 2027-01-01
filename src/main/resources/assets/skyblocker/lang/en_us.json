@@ -1609,6 +1609,8 @@
   "skyblocker.config.uiAndVisuals.storageOverlay.enabled.@Tooltip": "Enables the overlay for ender chest and backpacks.",
   "skyblocker.config.uiAndVisuals.storageOverlay.farmingToolkitButton": "Farming Toolkit",
   "skyblocker.config.uiAndVisuals.storageOverlay.hideButton": "Hide",
+  "skyblocker.config.uiAndVisuals.storageOverlay.hideItemList": "Hide Item Lists",
+  "skyblocker.config.uiAndVisuals.storageOverlay.hideItemList.@Tooltip": "Whether to hide Item List mods when the Storage Overlay is open.",
   "skyblocker.config.uiAndVisuals.storageOverlay.homeButton": "Home",
   "skyblocker.config.uiAndVisuals.storageOverlay.huntingToolkitButton": "Hunting Toolkit",
   "skyblocker.config.uiAndVisuals.storageOverlay.reloadButton": "No backpacks found :(. Click to reload storage.",
