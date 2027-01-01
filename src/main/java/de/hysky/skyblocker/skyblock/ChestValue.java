@@ -358,9 +358,9 @@ public class ChestValue {
 
 			List<Slot> slots = switch (screenType) {
 				case ScreenType.MINION -> getMinionSlots(handler);
-				case ScreenType.SACK -> handler.slots.subList(10, (handler.getRowCount() * 9) - 10); // Skip the glass pane rows so we don't have to iterate over them
 				case ScreenType.STASH -> handler.slots.subList(0, (handler.getRowCount() - 1) * 9); // Stash uses the bottom row for the menu, so we skip it
-				case ScreenType.OTHER, ScreenType.HUNTING_BOX -> handler.slots.subList(0, handler.getRowCount() * 9);
+				// Sacks with more than 28 items don't have a glass pane border, so every slot has to be checked
+				case ScreenType.OTHER, ScreenType.HUNTING_BOX, ScreenType.SACK -> handler.slots.subList(0, handler.getRowCount() * 9);
 			};
 
 			for (Slot slot : slots) {

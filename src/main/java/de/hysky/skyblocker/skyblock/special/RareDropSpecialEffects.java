@@ -83,7 +83,10 @@ public class RareDropSpecialEffects {
 			case "Ensnared Snail" -> "ENSNARED_SNAIL";
 			case "Primordial Eye" -> "PRIMORDIAL_EYE";
 			//Wolf
-			case "Overflux Capacitor" -> "OVERFLUX_CAPACITOR";
+			case "Nature Spirit" -> "NATURE_SPIRIT";
+			case "Pointy Eye" -> "POINTY_EYE";
+			case "Soul of the Omega" -> "SOUL_OF_THE_OMEGA";
+			case "Plasma Nucleus" -> "PLASMA_NUCLEUS";
 			//Enderman
 			case "End Stone Idol" -> "END_STONE_IDOL";
 			case "Judgement Core" -> "JUDGEMENT_CORE";
