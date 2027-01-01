@@ -1,17 +1,62 @@
-# Release 6.12.0 (Beta 3)
+# Release 6.12.0
 
 ## Highlight
+* Update to 26.3
+  * Has full support for Improved Transparency (OIT)
 * Add NPC Price Only option for Chest Value
 * Add Not Very Moldy Bread to Protected Consumables
-* Improve Enchanted Book Wiki Links
+* Add support for Sven T5 Minibosses for highlights
+* Add support for Sven T5 XP in the Slayer HUD
+* Add support for new Golemforge Ores in Pickobulus Helper
+* Add support for new minions in the Fancy HUD
+* Add Giant Killer 7 and Sharpness 7 to Dungeon/Rare Drop Special Effects
+* Dungeon Map now appears as soon as the run starts
+* Dead players no longer mess up Leap Menu ordering
+* Improve Enchanted Book and Pet Wiki Links
 * Improve sorting of items in the Recipe Book
 * Improve Fancy Tab editing interface
+* Improve Boulder Solver
+* Update Quiz Solver minion answer
+* Update "Gold Mine" to "Golemforge"
+* Update Enchantment Abbreviations for 0.28
+* Update Rare Drop Special Effects for Wolf Slayer
+* Update the name of two Dungeon Rooms
+* Change "Unknown" to "Everywhere" in Waypoints screen
 * Fix Sack Message Price Value using Incorrect Items
 * Fix Golemforge Fairy Soul Trivia Question
 * Fix Room Preview not working on 26.3+
-* Fix name for two Dungeon Rooms
+* Fix Accessory Helper not tracking accessories
+* Fix Rare Drop Special Effects not detecting some drop messages
+* Fix outdated Bits Helper prices
+* Fix Sweep Overlay warning potentially showing as soon as you join a new server
+* Fix Brass display in Garden Tab Widget
+* Fix Trophy Fish widget in the Crimson Isle having two buttons
+* Fix Upcoming Events toast tooltip spacing
+* Fix items in the Profile Viewer
+* Fix Custom Armor Trim command suggestions
+* Fix Chat Confirmation Prompt Helper not working
+* Fix HTTP sockets not closing
+* Fix NEU repo update problems
+* Fix Looting Enchantment Abbreviation not working
+* Fix Slayer Boss Bar not working
+* Fix McGrubber count updater
+* Fix Item Ability detection
+* Fix Map Blur causing crash when the window gets resized
+* Fix Swing on Ability not working
+* Fix Predicted mana ignoring overflow
+* Fix ContainerValue ignoring items in sacks
+* Fix Item Protection Toggle not working on Equipment in the Inventory
+* Remove BBE breaks clause
+* Remove Claw and Helix fossils from Fossil Solver
 
 ## What's Changed
+* Fix: mana cost regex by @ninjaguardian in https://github.com/SkyblockerMod/Skyblocker/pull/2866
+* Fix: predicted mana by @ninjaguardian in https://github.com/SkyblockerMod/Skyblocker/pull/2867
+* Add Giant Killer 7 to CroesusProfit by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2863
+* Use the repo wiki link for pets by @ejerram1 in https://github.com/SkyblockerMod/Skyblocker/pull/2875
+* Fix container value skipping items in large sacks by @PeytonBrown in https://github.com/SkyblockerMod/Skyblocker/pull/2882
+* feat: new Sven Slayer Drops for Rare Drop Effects by @jani270 in https://github.com/SkyblockerMod/Skyblocker/pull/2881
+* Fix item protection toggle not working on equipment slots from inventory by @Emirlol in https://github.com/SkyblockerMod/Skyblocker/pull/2873
 * Fix Golemforge fairy souls question by @AzureAaron in https://github.com/SkyblockerMod/Skyblocker/pull/2844
 * fix gl error spam on mac with GLA by @dogfountain in https://github.com/SkyblockerMod/Skyblocker/pull/2834
 * Various Room Preview Fixes by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2847
@@ -24,46 +69,6 @@
 * show sweep details HUD only when holding a foraging axe by @legentpc in https://github.com/SkyblockerMod/Skyblocker/pull/2810
 * Use the repo wiki link for enchanted books by @ejerram1 in https://github.com/SkyblockerMod/Skyblocker/pull/2850
 * NPC price only option for ChestValue by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2781
-
-## New Contributors
-* @dogfountain made their first contribution in https://github.com/SkyblockerMod/Skyblocker/pull/2834
-* @AvrgUser made their first contribution in https://github.com/SkyblockerMod/Skyblocker/pull/2835
-* @ejerram1 made their first contribution in https://github.com/SkyblockerMod/Skyblocker/pull/2849
-* @goldkunibert made their first contribution in https://github.com/SkyblockerMod/Skyblocker/pull/2784
-
-**Full Changelog**: https://github.com/SkyblockerMod/Skyblocker/compare/v6.12.0-beta.2+26.3...v6.12.0-beta.3+26.3
-
-___
-
-# Release 6.12.0 (Beta 2)
-
-## Highlight
-* Dungeon Map now appears as soon as the run starts
-* Dead players no longer mess up Leap Menu ordering
-* Update Quiz Solver minion answer
-* Improve Boulder Solver
-* Add support for Sven T5 Minibosses for highlights
-* Add support for Sven T5 XP in the Slayer HUD
-* Add support for new Golemforge Ores in Pickobulus Helper
-* Add support for new minions in the Fancy HUD
-* Add Giant Killer 7 and Sharpness 7 to Dungeon/Rare Drop Special Effects
-* Update "Gold Mine" to "Golemforge"
-* Update Enchantment Abbreviations for 0.28
-* Change "Unknown" to "Everywhere" in Waypoints screen
-* Remove BBE breaks clause
-* Remove Claw and Helix fossils from Fossil Solver
-* Fix Accessory Helper not tracking accessories
-* Fix Rare Drop Special Effects not detecting some drop messages
-* Fix outdated Bits Helper prices
-* Fix Sweep Overlay warning potentially showing as soon as you join a new server
-* Fix Brass display in Garden Tab Widget
-* Fix Trophy Fish widget in the Crimson Isle having two buttons
-* Fix Upcoming Events toast tooltip spacing
-* Fix items in the Profile Viewer
-* Fix Custom Armor Trim command suggestions
-* Fix Chat Confirmation Prompt Helper not working
-
-## What's Changed
 * Some small fixes for 26.3 by @kevinthegreat1 in https://github.com/SkyblockerMod/Skyblocker/pull/2831
 * RareDropSpecialEffects: log when item can't be found in repo and tweak regex by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2809
 * remove claw and helix fossils from excavator solver by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2824
@@ -78,26 +83,6 @@ ___
 * Boulder solver improvements by @kevinthegreat1 in https://github.com/SkyblockerMod/Skyblocker/pull/2752
 * Update unique minions count by @AzureAaron in https://github.com/SkyblockerMod/Skyblocker/pull/2838
 * Fix Chat ConfirmationPromptHelper by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2755
-
-
-**Full Changelog**: https://github.com/SkyblockerMod/Skyblocker/compare/v6.12.0-beta.1+26.3...v6.12.0-beta.2+26.3
-
-___
-
-# Release 6.12.0 (Beta 1)
-
-## Highlight
-* Update to 26.3
-  * Has full support for Improved Transparency (OIT)
-* Fix HTTP sockets not closing
-* Fix NEU repo update problems
-* Fix Looting Enchantment Abbreviation not working
-* Fix Slayer Boss Bar not working
-* Fix McGrubber count updater
-* Fix Item Ability detection
-* Fix Map Blur causing crash when the window gets resized
-
-## What's Changed
 * fix SlayerBossBar regex by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2805
 * looting_new Enchantment Abbreviation by @Bedrock-Armor in https://github.com/SkyblockerMod/Skyblocker/pull/2814
 * Remove Enrichment Swapper from BitsHelper by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2794
@@ -107,10 +92,15 @@ ___
 * redownload repo on JGitInternalException by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2808
 * fix mc grubber updater by @viciscat in https://github.com/SkyblockerMod/Skyblocker/pull/2791
 * Fix Map Blur crash when resizing game window by @Alex33856 in https://github.com/SkyblockerMod/Skyblocker/pull/2822
-* 26.3 by @AzureAaron in https://github.com/SkyblockerMod/Skyblocker/pull/2828
+* 26.3 by @AzureAaron in https://github.com/SkyblockerMod/Skyblocker/pull/2828 
 
+## New Contributors
+* @dogfountain made their first contribution in https://github.com/SkyblockerMod/Skyblocker/pull/2834
+* @AvrgUser made their first contribution in https://github.com/SkyblockerMod/Skyblocker/pull/2835
+* @ejerram1 made their first contribution in https://github.com/SkyblockerMod/Skyblocker/pull/2849
+* @goldkunibert made their first contribution in https://github.com/SkyblockerMod/Skyblocker/pull/2784
 
-**Full Changelog**: https://github.com/SkyblockerMod/Skyblocker/compare/v6.11.0+26.2...v6.12.0-beta.1+26.3
+**Full Changelog**: https://github.com/SkyblockerMod/Skyblocker/compare/v6.11.0+26.2...v6.12.0+26.3
 
 ___
 
