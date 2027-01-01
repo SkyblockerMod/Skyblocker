@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import de.hysky.skyblocker.compatibility.IrisCompatibility;
 import de.hysky.skyblocker.mixins.accessors.BlockEntityRenderStateAccessor;
 import de.hysky.skyblocker.utils.render.FrustumUtils;
 import de.hysky.skyblocker.utils.render.RenderHelper;
@@ -332,6 +333,9 @@ public final class PrimitiveCollectorImpl implements PrimitiveCollector {
 		}
 
 		CameraRenderState camera = levelState.cameraRenderState;
+		// Shader packs replace the vertex shaders that instancing relies on.
+		// This is checked here rather than during extraction because Iris prepares its pipeline in between.
+		boolean useInstancing = this.isVulkan && !IrisCompatibility.isShaderPackInUse();
 
 		if (!this.vanillaSubmittables.isEmpty()) {
 			for (VanillaSubmittable<?> submittable : this.vanillaSubmittables) {
@@ -340,7 +344,7 @@ public final class PrimitiveCollectorImpl implements PrimitiveCollector {
 		}
 
 		if (!this.filledBoxStates.isEmpty()) {
-			if (this.isVulkan) {
+			if (useInstancing) {
 				submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new FilledBoxInstancedFeatureRenderer.Submit(this.filledBoxStates, camera, false));
 			} else {
 				submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new FilledBoxFeatureRenderer.Submit(this.filledBoxStates, camera, false));
@@ -348,7 +352,7 @@ public final class PrimitiveCollectorImpl implements PrimitiveCollector {
 		}
 
 		if (!this.filledBoxThroughWallsStates.isEmpty()) {
-			if (this.isVulkan) {
+			if (useInstancing) {
 				submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new FilledBoxInstancedFeatureRenderer.Submit(this.filledBoxThroughWallsStates, camera, true));
 			} else {
 				submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new FilledBoxFeatureRenderer.Submit(this.filledBoxThroughWallsStates, camera, true));
@@ -356,7 +360,7 @@ public final class PrimitiveCollectorImpl implements PrimitiveCollector {
 		}
 
 		if (!this.outlinedBoxStates.isEmpty()) {
-			if (this.isVulkan) {
+			if (useInstancing) {
 				submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new OutlinedBoxInstancedFeatureRenderer.Submit(this.outlinedBoxStates, camera, false));
 			} else {
 				submitNodeCollector.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new OutlinedBoxFeatureRenderer.Submit(this.outlinedBoxStates, camera, false));
@@ -364,7 +368,7 @@ public final class PrimitiveCollectorImpl implements PrimitiveCollector {
 		}
 
 		if (!this.outlinedBoxThroughWallsStates.isEmpty()) {
-			if (this.isVulkan) {
+			if (useInstancing) {
 				submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new OutlinedBoxInstancedFeatureRenderer.Submit(this.outlinedBoxThroughWallsStates, camera, true));
 			} else {
 				submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new OutlinedBoxFeatureRenderer.Submit(this.outlinedBoxThroughWallsStates, camera, true));
