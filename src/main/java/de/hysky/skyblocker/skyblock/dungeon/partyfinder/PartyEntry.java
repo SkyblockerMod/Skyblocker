@@ -56,6 +56,7 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 	private static final int CLASS_TAKEN_OVERLAY_COLOR = 0xA0200038;
 	private static final int CLASS_TAKEN_TEXT_COLOR = 0xFFC77DFF;
 	private static final Pattern NUMBERS_PATTERN = Pattern.compile("\\d+$");
+	private static final Pattern LOCK_REASON_PATTERN = Pattern.compile("Requires (?:Catacombs Level|a Class at Level) \\d+!|Complete previous floor first!|You must complete .+");
 
 	public static final Component JOIN_TEXT = Component.translatable("skyblocker.partyFinder.join");
 	protected final PartyFinderScreen screen;
@@ -142,6 +143,19 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 	}
 
 	/**
+	 * @param line a line of the lore of a party
+	 * @return whether the line tells why the player can't join. Unknown reasons are recognized by their red color.
+	 */
+	static boolean isLockReason(Component line) {
+		String text = ChatFormatting.stripFormatting(line.getString());
+		// Members start with a space
+		if (text.startsWith(" ")) return false;
+		if (LOCK_REASON_PATTERN.matcher(text).matches()) return true;
+		// The color can be set for the whole line or only for its parts
+		return line.visit((style, part) -> part.isBlank() ? Optional.<Boolean>empty() : Optional.of(TextColor.RED.equals(style.getColor())), Style.EMPTY).orElse(false);
+	}
+
+	/**
 	 * @return whether both parties are for the same floor and mode
 	 */
 	boolean isSameFloor(PartyEntry other) {
@@ -197,7 +211,7 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 
 			} else if (lowerCase.contains("dungeon:")) {
 				dungeon = tooltipText.split(":")[1].trim();
-			} else if (!text.getSiblings().isEmpty() && Objects.equals(text.getSiblings().getFirst().getStyle().getColor(), TextColor.RED) && !lowerCase.startsWith(" ")) {
+			} else if (isLockReason(text)) {
 				isLocked = true;
 				lockReason = text;
 			} else if (lowerCase.contains("note:")) {
