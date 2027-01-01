@@ -1,4 +1,4 @@
-package de.hysky.skyblocker.skyblock.waypoint;
+package de.hysky.skyblocker.skyblock.mythological;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
