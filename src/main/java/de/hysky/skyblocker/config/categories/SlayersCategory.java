@@ -105,7 +105,6 @@ public class SlayersCategory {
 						.build())
 				.option(Option.<ChatFilterResult>createBuilder()
 						.name(Component.translatable("skyblocker.config.slayer.hideSlayerSpawnMessage"))
-						.tags(CommonTags.ADDED_IN_6_0_0)
 						.binding(defaults.slayers.hideSlayerSpawnMessage,
 								() -> config.slayers.hideSlayerSpawnMessage,
 								newValue -> config.slayers.hideSlayerSpawnMessage = newValue)
@@ -113,7 +112,6 @@ public class SlayersCategory {
 						.build())
 				.option(Option.<ChatFilterResult>createBuilder()
 						.name(Component.translatable("skyblocker.config.slayer.hideMiniBossSpawnMessage"))
-						.tags(CommonTags.ADDED_IN_6_0_0)
 						.binding(defaults.slayers.hideMiniBossSpawnMessage,
 								() -> config.slayers.hideMiniBossSpawnMessage,
 								newValue -> config.slayers.hideMiniBossSpawnMessage = newValue)
