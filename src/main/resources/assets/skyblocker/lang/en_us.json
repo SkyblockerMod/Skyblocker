@@ -361,8 +361,10 @@
 
   "skyblocker.config.dungeons.partyLeader": "Party Finder Leader",
   "skyblocker.config.dungeons.partyLeader.@Tooltip": "Options for your own dungeon group in the party finder. They only work while you are the party leader, with or without the Fancy Party Finder.",
-  "skyblocker.config.dungeons.partyLeader.allowedDuplicates": "Allow Duplicate %s",
-  "skyblocker.config.dungeons.partyLeader.allowedDuplicates.@Tooltip": "Players with this class are never kicked as duplicates, even if it's your own class. Ignored if only duplicates of your class are kicked.",
+  "skyblocker.config.dungeons.partyLeader.allowDuplicatesWhenMissing": "Allow Duplicates When Missing",
+  "skyblocker.config.dungeons.partyLeader.allowDuplicatesWhenMissing.@Tooltip": "Classes you don't want to wait for. If they are the only ones missing from your party, a duplicate of any class can take the place. For example, if you select Tank, a second Mage can join once you have every class except Tank.",
+  "skyblocker.config.dungeons.partyLeader.allowedDuplicates": "Allowed Duplicates",
+  "skyblocker.config.dungeons.partyLeader.allowedDuplicates.@Tooltip": "Classes that are never kicked as duplicates, even if it's your own class. Ignored if only duplicates of your class are kicked.",
   "skyblocker.config.dungeons.partyLeader.announceKicks": "Announce Kicks",
   "skyblocker.config.dungeons.partyLeader.announceKicks.@Tooltip": "Sends the reason to the party chat before a player is kicked. Otherwise only you can see it.",
   "skyblocker.config.dungeons.partyLeader.delistAlert": "Delist Alert",

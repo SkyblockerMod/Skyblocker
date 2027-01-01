@@ -1,5 +1,8 @@
 package de.hysky.skyblocker.skyblock.dungeon.partyfinder;
 
+import java.util.Collection;
+import java.util.List;
+
 import org.jspecify.annotations.Nullable;
 
 import de.hysky.skyblocker.config.configs.DungeonsConfig.DuplicateToKeep;
@@ -35,6 +38,16 @@ record GroupMember(String name, DungeonClass dungeonClass, int classLevel, boole
 		reason += " (%s %d/%d)".formatted(useMagicalPower ? "MP" : "Level", Math.min(joinedValue, currentValue), Math.max(joinedValue, currentValue));
 		if (joinedValue != currentValue) reason += ", sorry!";
 		return new Comparison(joinedIsBetter, reason);
+	}
+
+	/**
+	 * @param taken    the classes that are already in the party
+	 * @param optional the classes that the party doesn't wait for
+	 * @return whether some classes are missing, but all of them are optional
+	 */
+	static boolean onlyMissesOptional(Collection<DungeonClass> taken, Collection<DungeonClass> optional) {
+		List<DungeonClass> missing = DungeonClass.PLAYABLE.stream().filter(dungeonClass -> !taken.contains(dungeonClass)).toList();
+		return !missing.isEmpty() && optional.containsAll(missing);
 	}
 
 	/**

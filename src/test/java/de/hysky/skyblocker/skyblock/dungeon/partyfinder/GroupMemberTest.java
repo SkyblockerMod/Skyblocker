@@ -1,5 +1,7 @@
 package de.hysky.skyblocker.skyblock.dungeon.partyfinder;
 
+import java.util.List;
+
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -11,7 +13,9 @@ import de.hysky.skyblocker.config.configs.DungeonsConfig.DuplicateToKeep;
 import de.hysky.skyblocker.skyblock.dungeon.DungeonClass;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class GroupMemberTest {
 	@BeforeAll
@@ -50,6 +54,20 @@ public class GroupMemberTest {
 	void testNotReplaceable() {
 		check(false, "Duplicate Archer", DuplicateToKeep.HIGHER_CLASS_LEVEL, 40, 20, null, null, false);
 		check(false, "Duplicate Archer (Level 10/20), sorry!", DuplicateToKeep.HIGHER_CLASS_LEVEL, 10, 20, null, null, false);
+	}
+
+	@Test
+	void testOnlyMissesOptional() {
+		List<DungeonClass> noTank = List.of(DungeonClass.ARCHER, DungeonClass.BERSERK, DungeonClass.HEALER, DungeonClass.MAGE);
+		List<DungeonClass> noTankAndHealer = List.of(DungeonClass.ARCHER, DungeonClass.BERSERK, DungeonClass.MAGE);
+		assertTrue(GroupMember.onlyMissesOptional(noTank, List.of(DungeonClass.TANK)));
+		assertTrue(GroupMember.onlyMissesOptional(noTank, List.of(DungeonClass.TANK, DungeonClass.HEALER)));
+		assertTrue(GroupMember.onlyMissesOptional(noTankAndHealer, List.of(DungeonClass.TANK, DungeonClass.HEALER)));
+		// The party still waits for a healer
+		assertFalse(GroupMember.onlyMissesOptional(noTankAndHealer, List.of(DungeonClass.TANK)));
+		assertFalse(GroupMember.onlyMissesOptional(noTank, List.of(DungeonClass.HEALER)));
+		assertFalse(GroupMember.onlyMissesOptional(noTank, List.of()));
+		assertFalse(GroupMember.onlyMissesOptional(DungeonClass.PLAYABLE, List.of()));
 	}
 
 	@Test

@@ -1,7 +1,6 @@
 package de.hysky.skyblocker.config.categories;
 
 import java.awt.Color;
-import java.util.List;
 
 import net.azureaaron.dandelion.api.ButtonOption;
 import net.azureaaron.dandelion.api.ConfigCategory;
@@ -20,7 +19,7 @@ import de.hysky.skyblocker.config.CommonTags;
 import de.hysky.skyblocker.config.ConfigUtils;
 import de.hysky.skyblocker.config.SkyblockerConfig;
 import de.hysky.skyblocker.config.configs.DungeonsConfig;
-import de.hysky.skyblocker.skyblock.dungeon.DungeonClass;
+import de.hysky.skyblocker.skyblock.dungeon.DungeonClassSelectionScreen;
 import de.hysky.skyblocker.skyblock.dungeon.DungeonMapConfigScreen;
 import de.hysky.skyblocker.skyblock.dungeon.DungeonMapLabels;
 import de.hysky.skyblocker.skyblock.tabhud.config.WidgetsConfigurationScreen;
@@ -28,10 +27,8 @@ import de.hysky.skyblocker.utils.Location;
 import de.hysky.skyblocker.utils.waypoint.Waypoint.Type;
 
 public class DungeonsCategory {
-	private static final List<DungeonClass> CLASSES = List.of(DungeonClass.ARCHER, DungeonClass.BERSERK, DungeonClass.HEALER, DungeonClass.MAGE, DungeonClass.TANK);
-
 	private static OptionGroup createPartyLeaderGroup(SkyblockerConfig defaults, SkyblockerConfig config) {
-		OptionGroup.Builder builder = OptionGroup.createBuilder()
+		return OptionGroup.createBuilder()
 				.name(Component.translatable("skyblocker.config.dungeons.partyLeader"))
 				.description(Component.translatable("skyblocker.config.dungeons.partyLeader.@Tooltip"))
 				.collapsed(true)
@@ -66,21 +63,23 @@ public class DungeonsCategory {
 								() -> config.dungeons.partyLeader.onlyMyClass,
 								newValue -> config.dungeons.partyLeader.onlyMyClass = newValue)
 						.controller(ConfigUtils.createBooleanController())
-						.build());
-		for (DungeonClass dungeonClass : CLASSES) {
-			builder.option(Option.<Boolean>createBuilder()
-					.name(Component.translatable("skyblocker.config.dungeons.partyLeader.allowedDuplicates", dungeonClass.displayName()))
-					.description(Component.translatable("skyblocker.config.dungeons.partyLeader.allowedDuplicates.@Tooltip"))
-					.binding(defaults.dungeons.partyLeader.allowedDuplicates.contains(dungeonClass),
-							() -> config.dungeons.partyLeader.allowedDuplicates.contains(dungeonClass),
-							newValue -> {
-								config.dungeons.partyLeader.allowedDuplicates.remove(dungeonClass);
-								if (newValue) config.dungeons.partyLeader.allowedDuplicates.add(dungeonClass);
-							})
-					.controller(ConfigUtils.createBooleanController())
-					.build());
-		}
-		return builder
+						.build())
+				.option(ButtonOption.createBuilder()
+						.name(Component.translatable("skyblocker.config.dungeons.partyLeader.allowedDuplicates"))
+						.description(Component.translatable("skyblocker.config.dungeons.partyLeader.allowedDuplicates.@Tooltip"))
+						.prompt(Component.translatable("text.skyblocker.open"))
+						.action(screen -> Minecraft.getInstance().gui.setScreen(new DungeonClassSelectionScreen(screen,
+								Component.translatable("skyblocker.config.dungeons.partyLeader.allowedDuplicates"),
+								newConfig -> newConfig.dungeons.partyLeader.allowedDuplicates)))
+						.build())
+				.option(ButtonOption.createBuilder()
+						.name(Component.translatable("skyblocker.config.dungeons.partyLeader.allowDuplicatesWhenMissing"))
+						.description(Component.translatable("skyblocker.config.dungeons.partyLeader.allowDuplicatesWhenMissing.@Tooltip"))
+						.prompt(Component.translatable("text.skyblocker.open"))
+						.action(screen -> Minecraft.getInstance().gui.setScreen(new DungeonClassSelectionScreen(screen,
+								Component.translatable("skyblocker.config.dungeons.partyLeader.allowDuplicatesWhenMissing"),
+								newConfig -> newConfig.dungeons.partyLeader.allowDuplicatesWhenMissing)))
+						.build())
 				.option(Option.<Boolean>createBuilder()
 						.name(Component.translatable("skyblocker.config.dungeons.partyLeader.announceKicks"))
 						.description(Component.translatable("skyblocker.config.dungeons.partyLeader.announceKicks.@Tooltip"))

@@ -127,6 +127,11 @@ public class DungeonsConfig {
 
 		public List<DungeonClass> allowedDuplicates = new ArrayList<>();
 
+		/**
+		 * Any duplicate is allowed if nothing but these classes is missing.
+		 */
+		public List<DungeonClass> allowDuplicatesWhenMissing = new ArrayList<>();
+
 		public boolean announceKicks = false;
 
 		public boolean delistAlert = false;

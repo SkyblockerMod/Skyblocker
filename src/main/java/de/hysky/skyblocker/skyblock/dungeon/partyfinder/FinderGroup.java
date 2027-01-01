@@ -1,6 +1,7 @@
 package de.hysky.skyblocker.skyblock.dungeon.partyfinder;
 
 import java.time.Duration;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -271,10 +272,13 @@ public class FinderGroup {
 	}
 
 	/**
-	 * @return whether the config allows kicking duplicates of this class
+	 * @return whether the config allows kicking duplicates of this class from the current party
 	 */
 	private static boolean canBeKickedAsDuplicate(DungeonClass dungeonClass) {
 		if (dungeonClass == DungeonClass.UNKNOWN) return false;
+		Set<DungeonClass> taken = EnumSet.of(SelectedDungeonClass.get());
+		MEMBERS.values().forEach(member -> taken.add(member.dungeonClass()));
+		if (GroupMember.onlyMissesOptional(taken, getConfig().allowDuplicatesWhenMissing)) return false;
 		return getConfig().onlyMyClass ? dungeonClass == SelectedDungeonClass.get() : !getConfig().allowedDuplicates.contains(dungeonClass);
 	}
 

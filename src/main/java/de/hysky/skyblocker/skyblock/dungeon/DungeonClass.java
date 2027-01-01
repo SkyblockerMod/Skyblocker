@@ -1,6 +1,7 @@
 package de.hysky.skyblocker.skyblock.dungeon;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
@@ -20,6 +21,8 @@ public enum DungeonClass {
 	ARCHER("Archer", 0xED240E, Ico.BOW),
 	TANK("Tank", 0x138717, Ico.L_CHESTPLATE);
 
+	/// Every class except {@link #UNKNOWN}
+	public static final List<DungeonClass> PLAYABLE = List.of(ARCHER, BERSERK, HEALER, MAGE, TANK);
 	private static final Map<String, DungeonClass> CLASSES_BY_DISPLAY_NAME = Arrays.stream(values())
 			.collect(Collectors.toUnmodifiableMap(DungeonClass::displayName, Function.identity()));
 
@@ -60,5 +63,10 @@ public enum DungeonClass {
 	/// {@return the class whose display name matches {@code name} or {@link #UNKNOWN}}
 	public static DungeonClass from(String name) {
 		return CLASSES_BY_DISPLAY_NAME.getOrDefault(name, UNKNOWN);
+	}
+
+	@Override
+	public String toString() {
+		return this.name;
 	}
 }
