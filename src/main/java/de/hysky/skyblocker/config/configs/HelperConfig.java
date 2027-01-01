@@ -152,9 +152,12 @@ public class HelperConfig {
 
 		// Hoppity's Hunt
 
+		// Controls sharing discovered egg locations; name kept to preserve existing configs
 		public boolean enableEggFinder = true;
 
-		public boolean sendEggFoundMessages = true;
+		public boolean renderEggWaypoints = false;
+
+		public boolean sendEggFoundMessages = false;
 
 		public Waypoint.Type waypointType = Waypoint.Type.WAYPOINT;
 
