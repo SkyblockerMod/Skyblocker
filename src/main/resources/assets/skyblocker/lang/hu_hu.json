@@ -814,7 +814,7 @@
     "skyblocker.dungeons.secretsTracker.failFeedback": "Nem sikerült kiszámolni, hogy ki mennyi titkot talált meg ebben a körben!",
     "skyblocker.config.dungeons.map.backgroundBlur": "Háttér Elmosása",
     "skyblocker.config.dungeons.map.showOutline": "Körvonal Mutatása",
-    "skyblocker.config.general.itemProtection.protectValuableConsumables.@Tooltip": "Megakadályozza az olyan tárgyak elfogyasztását, mint Bottles of Jyrre, Dark Cacao Truffle, Discrite, Moby Duck, és Rosewater Flask mielőtt azok kifejlődnek.",
+    "skyblocker.config.general.itemProtection.protectValuableConsumables.@Tooltip": "Megakadályozza az olyan tárgyak elfogyasztását, mint Bottles of Jyrre, Dark Cacao Truffle, Discrite, Moby Duck, Rosewater Flask és Not Very Moldy Bread mielőtt azok kifejlődnek.",
     "skyblocker.config.general.itemTooltip.enableAccessoriesHelper": "Kiegészítők (Accessories) Segítő Leírás Engedélyezése",
     "skyblocker.config.general.specialEffects.rareDyeDropEffects": "Ritka festék Drop Effektek",
     "skyblocker.config.mining.crystalsWaypoints.enabled": "Helyjelölők Engedélyezve",
@@ -1953,7 +1953,14 @@
     "skyblocker.config.helpers.bazaar.enableBazaarMax": "Bazaar Max Jelző Engedélyezése",
     "skyblocker.config.helpers.bazaar.enableBazaarMax.@Tooltip": "Írd be: 'max' (vagy: 'm', 'x') egy Bazaar mennyiségmegadó táblába és nyomd meg a szóközt, hogy a maximális rendelési mennyiséget használd ami a menüben látható.",
     "skyblocker.config.hunting.moongladeMobs.highlightInvisibug": "Invisibug Kiemelése",
-    "skyblocker.config.hunting.moongladeMobs.highlightInvisibug.@Tooltip": "Kiemeli az Invisibugokat alapértelmezetten türkizzel, ezt a színt módosítani lehet.",
+    "skyblocker.config.hunting.moongladeMobs.highlightInvisibug.@Tooltip": "Kiemeli az Invisibugokat amik az égen rejtőzködnek.",
     "skyblocker.config.hunting.moongladeMobs.highlightInvisibugColor": "Invisibug Kemelés Színe",
-    "skyblocker.itemProtection.added.safer": "*tárgyad most már egy picit nagyobb biztonságban érzi magát :')*"
+    "skyblocker.itemProtection.added.safer": "*tárgyad most már egy picit nagyobb biztonságban érzi magát :')*",
+    "skyblocker.config.dungeons.map.showScoreMap": "Pont Térkép Mutatása",
+    "skyblocker.config.dungeons.map.showScoreMap.@Tooltip": "A térkép folyamatos mutatása a képernyőn, amikor az a Dungeon Pontokat mutatja.",
+    "skyblocker.config.hud.widget.hide": "Elrejtés",
+    "skyblocker.config.hud.widget.unlock": "Feloldás",
+    "skyblocker.config.hud.widget.unlock.@Tooltip": "Feloldja a widget-et a szép tabról, így mozgathatóvá teszi.",
+    "skyblocker.config.uiAndVisuals.chestValue.useNpcPriceOnly": "Csak NPC Árak Használata",
+    "skyblocker.config.uiAndVisuals.chestValue.useNpcPriceOnly.@Tooltip": "Csak az NPC áraival számol, a Bazárt és az Aukciókat figyelmen kívül hagyja."
 }

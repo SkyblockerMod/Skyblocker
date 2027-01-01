@@ -228,7 +228,7 @@ public class SkyblockInventoryScreen extends InventoryScreen implements HoveredI
 		if (client.isWindowActive() && client.player != null) {
 			for (SlotWidget equipmentSlot : this.equipmentSlotWidgets) {
 				if (equipmentSlot.isHovered()) {
-					if (WikiLookupManager.handleWikiLookup(Either.left(equipmentSlot.slot()), client.player, input)) {
+					if (WikiLookupManager.handleWikiLookup(Either.left(equipmentSlot.slot()), client.player, input) || ItemProtection.handleItemProtection(Either.left(equipmentSlot.slot()), input)) {
 						return true;
 					}
 				}
