@@ -1,10 +1,7 @@
 package de.hysky.skyblocker.skyblock.slayers;
 
 import java.util.EnumSet;
-import java.util.Objects;
 import java.util.Set;
-
-import org.jspecify.annotations.Nullable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -22,24 +19,17 @@ import de.hysky.skyblocker.utils.Location;
 
 @RegisterWidget
 public class SlayerHudWidget extends ElementBasedWidget {
-	private static final Set<Location> AVAILABLE_LOCATIONS = EnumSet.of(Location.CRIMSON_ISLE, Location.HUB, Location.SPIDERS_DEN, Location.THE_END, Location.THE_PARK, Location.THE_RIFT);
-	private static final Minecraft CLIENT = Minecraft.getInstance();
+	private static final Set<Location> AVAILABLE_LOCATIONS = EnumSet.of(Location.CRIMSON_ISLE, Location.HUB, Location.SPIDERS_DEN, Location.THE_END, Location.THE_PARK, Location.THE_RIFT, Location.GALATEA);
 	private static final int TEXTURE_SIZE = 16;
-	private static @Nullable SlayerHudWidget instance;
 
 	public SlayerHudWidget() {
 		super(Component.literal("Slayer").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD), TextColor.DARK_PURPLE.getValue(), new Information("hud_slayer", Component.literal("Slayer HUD"), AVAILABLE_LOCATIONS));
-		instance = this;
 		update();
 	}
 
 	@Override
 	public boolean shouldUpdateBeforeRendering() {
 		return true;
-	}
-
-	public static SlayerHudWidget getInstance() {
-		return Objects.requireNonNull(instance, "SlayerHudWidget not initialized");
 	}
 
 	@Override
@@ -50,7 +40,7 @@ public class SlayerHudWidget extends ElementBasedWidget {
 	@Override
 	public void updateContent() {
 		SlayerManager.SlayerQuest slayerQuest = SlayerManager.getSlayerQuest();
-		if (CLIENT.player == null || slayerQuest == null) return;
+		if (Minecraft.getInstance().player == null || slayerQuest == null) return;
 
 		SlayerType slayerType = slayerQuest.slayerType;
 		SlayerTier slayerTier = slayerQuest.slayerTier;

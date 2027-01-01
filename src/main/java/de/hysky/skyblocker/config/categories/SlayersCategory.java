@@ -171,20 +171,18 @@ public class SlayersCategory {
 				.group(OptionGroup.createBuilder()
 						.name(Component.translatable("skyblocker.config.slayer.wolfSlayer"))
 						.collapsed(true)
+						.option(ButtonOption.createBuilder()
+								.name(Component.translatable("skyblocker.config.slayer.wolfSlayer.svenHud"))
+								.description(Component.translatable("skyblocker.config.hud.movedMessage"))
+								.prompt(Component.translatable("text.skyblocker.open"))
+								.action(screen -> Minecraft.getInstance().gui.setScreen(new WidgetsConfigurationScreen(Location.HUB, screen)))
+								.build())
 						.option(Option.<Boolean>createBuilder()
 								.name(Component.translatable("skyblocker.config.slayer.wolfSlayer.muteWolfSounds"))
 								.tags(CommonTags.ADDED_IN_6_0_0)
 								.binding(defaults.slayers.wolfSlayer.muteWolfSounds,
 										() -> config.slayers.wolfSlayer.muteWolfSounds,
 										newValue -> config.slayers.wolfSlayer.muteWolfSounds = newValue)
-								.controller(ConfigUtils.createBooleanController())
-								.build())
-						.option(Option.<Boolean>createBuilder()
-								.name(Component.translatable("skyblocker.config.slayer.wolfSlayer.hideSvenPupNametag"))
-								.tags(CommonTags.ADDED_IN_6_0_0)
-								.binding(defaults.slayers.wolfSlayer.hideSvenPupNametag,
-										() -> config.slayers.wolfSlayer.hideSvenPupNametag,
-										newValue -> config.slayers.wolfSlayer.hideSvenPupNametag = newValue)
 								.controller(ConfigUtils.createBooleanController())
 								.build())
 						.build())

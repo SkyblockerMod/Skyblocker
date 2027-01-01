@@ -1537,7 +1537,6 @@
     "skyblocker.config.uiAndVisuals.slotText.chipLevel": "Chip Szint",
     "skyblocker.config.slayer.spiderSlayer.muteSpiderSounds.@Tooltip": "Lenémítja az Pókok, denevérek, Ezüstmolyok és Csontvázak Hangjait.",
     "skyblocker.config.slayer.wolfSlayer": "Wolf Slayer",
-    "skyblocker.config.slayer.wolfSlayer.hideSvenPupNametag": "Sven Pup Neveinek Elrejtése",
     "skyblocker.config.slayer.wolfSlayer.muteWolfSounds": "Farkas Hangok Némítása",
     "skyblocker.config.uiAndVisuals.slotText.chipLevel.@tooltip": "Mutatja a chipek szintjét a chip menüben.",
     "skyblocker.farming.visitorHelper.command.clearedAllVisitors": "Összes látogató eltávolítva!",

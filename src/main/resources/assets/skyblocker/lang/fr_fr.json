@@ -1522,7 +1522,6 @@
     "skyblocker.config.slayer.spiderSlayer.muteSpiderSounds": "Désactiver les Sons d'Araignées",
     "skyblocker.config.slayer.spiderSlayer.muteSpiderSounds.@Tooltip": "Désactive les Sons d'Araignées, de Chauve-Souris, de Poisson d'argent et de Squelette.",
     "skyblocker.config.slayer.wolfSlayer": "Wolf Slayer",
-    "skyblocker.config.slayer.wolfSlayer.hideSvenPupNametag": "Masquer le nom des Sven Pup",
     "skyblocker.config.slayer.wolfSlayer.muteWolfSounds": "Désactiver les Sons de Loup",
     "skyblocker.config.dungeons.map.hideCheckmarks.@Tooltip": "Masque les coches pour les salles avec des noms. Nécessite l'activation de l'option \"Afficher les Noms des Salles\".",
     "skyblocker.config.dungeons.map.hideCheckmarks": "Masquer les Coches",
