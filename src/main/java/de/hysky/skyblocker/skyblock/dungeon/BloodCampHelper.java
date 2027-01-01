@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -15,7 +16,9 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.zombie.Zombie;
@@ -24,6 +27,8 @@ import net.minecraft.world.phys.Vec3;
 
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
+import de.hysky.skyblocker.events.ServerTickCallback;
+import de.hysky.skyblocker.utils.ColorUtils;
 import de.hysky.skyblocker.utils.ItemUtils;
 import de.hysky.skyblocker.utils.Utils;
 import de.hysky.skyblocker.utils.render.LevelRenderExtractionCallback;
@@ -77,8 +82,14 @@ public class BloodCampHelper {
 			"eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTZmYzg1NGJiODRjZjRiNzY5NzI5Nzk3M2UwMmI3OWJjMTA2OTg0NjBiNTFhNjM5YzYwZTVlNDE3NzM0ZTExIn19fQ=="
 	);
 
-	private static final float[] BOX_COLOR = {1f, 0f, 0f};
-	private static final float[] LINE_COLOR = {1f, 1f, 0f};
+	private static final int FAR_COLOR = 0xFFFFE83D;
+	private static final int SOON_COLOR = 0xFFFF851A;
+	private static final int SPAWN_COLOR = 0xFFE3122A;
+	/**
+	 * How long mobs take to reach their spawn position, in milliseconds.
+	 */
+	private static final long FIRST_WAVE_TRAVEL_TIME = 3900;
+	private static final long TRAVEL_TIME = 1900;
 
 	private static final Set<Zombie> WATCHERS = new HashSet<>();
 	private static final Map<ArmorStand, TrackedMob> MOBS = new HashMap<>();
@@ -91,6 +102,8 @@ public class BloodCampHelper {
 	 * Used to determine which mobs are part of the first wave.
 	 */
 	private static int mobsPredicted = 0;
+	private static int serverTicks = 0;
+	private static long lastServerTickTime = 0;
 
 	@Init
 	public static void init() {
@@ -98,6 +111,7 @@ public class BloodCampHelper {
 		ClientEntityEvents.ENTITY_UNLOAD.register(BloodCampHelper::onEntityUnload);
 		LevelRenderExtractionCallback.EVENT.register(BloodCampHelper::extractRendering);
 		ClientTickEvents.END_CLIENT_TICK.register(_ -> tick());
+		ServerTickCallback.EVENT.register(BloodCampHelper::onServerTick);
 		ClientPlayConnectionEvents.JOIN.register((_, _, _) -> reset());
 		ClientPlayConnectionEvents.DISCONNECT.register((_, _) -> reset());
 	}
@@ -161,15 +175,35 @@ public class BloodCampHelper {
 		}
 	}
 
+	private static void onServerTick() {
+		serverTicks++;
+		lastServerTickTime = System.currentTimeMillis();
+	}
+
 	private static void extractRendering(PrimitiveCollector collector) {
 		if (!Utils.isInDungeons() || !SkyblockerConfigManager.get().dungeons.bloodCampHelper) return;
+		// Time since the last server tick, capped at one tick so the countdown pauses when the server lags
+		long partialTickTime = Math.min(System.currentTimeMillis() - lastServerTickTime, 50);
 		for (TrackedMob mob : MOBS.values()) {
-			if (mob.predictedPos != null) {
-				collector.submitOutlinedBox(mob.entity.getBoundingBox().move(0f, 2f, 0f), LINE_COLOR, 2, true);
-				collector.submitLinesFromPoints(new Vec3[]{mob.entity.position().add(0f, 2f, 0f), mob.predictedPos.add(0f, 2f, 0f)}, LINE_COLOR, 0.5f, 2f, true);
-				AABB box = new AABB(mob.predictedPos.x - 0.5, mob.predictedPos.y + 2, mob.predictedPos.z - 0.5,
-						mob.predictedPos.x + 0.5, mob.predictedPos.y + 4, mob.predictedPos.z + 0.5);
-				collector.submitOutlinedBox(box, BOX_COLOR, 5, true);
+			if (mob.predictedPos == null) continue;
+
+			// The mob spawns with its feet at the height of the floating head
+			Vec3 spawnPos = mob.predictedPos.add(0, 2, 0);
+			// Blood mobs are player entities
+			AABB hitbox = EntityTypes.PLAYER.getDimensions().makeBoundingBox(spawnPos);
+			long travelTime = mob.firstWave ? FIRST_WAVE_TRAVEL_TIME : TRAVEL_TIME;
+			long timeLeft = travelTime - (serverTicks - mob.startTick) * 50L - partialTickTime;
+			// Fades from yellow at 2.5s left to red at 0.3s left
+			float[] color = ColorUtils.getFloatComponents(ColorUtils.interpolate((2500 - timeLeft) / 2200d, FAR_COLOR, SOON_COLOR, SPAWN_COLOR));
+
+			collector.submitFilledBox(hitbox, color, timeLeft > 0 ? 0.25f : 0.55f, false);
+			collector.submitOutlinedBox(hitbox, color, 3f, false);
+
+			if (timeLeft > 0) {
+				// Shrinks onto the hitbox as the mob gets closer to spawning
+				double frameGap = 0.55 * timeLeft / travelTime;
+				collector.submitOutlinedBox(hitbox.inflate(frameGap), color, 1.5f, false);
+				collector.submitText(Component.literal(String.format(Locale.US, "%.1fs", timeLeft / 1000f)), spawnPos.add(0, 2.5 + 1.5 * frameGap, 0), 2f, false);
 			}
 		}
 	}
@@ -184,7 +218,7 @@ public class BloodCampHelper {
 	private static class TrackedMob {
 		final ArmorStand entity;
 		final Vec3 startPos;
-		long startTime = -1;
+		int startTick = -1;
 		Vec3 lastPos;
 		long lastTime;
 		boolean firstWave;
@@ -207,8 +241,8 @@ public class BloodCampHelper {
 			lastPos = currentPos;
 			inMotion = delta.lengthSqr() > 0 && dt > 0;
 			if (inMotion) {
-				if (startTime < 0) {
-					startTime = now - dt;
+				if (startTick < 0) {
+					startTick = serverTicks;
 				}
 				if (deltas.size() == DELTA_SAMPLES) {
 					deltas.removeFirst();
