@@ -6,7 +6,7 @@ import de.hysky.skyblocker.utils.chat.ChatFilterResult;
 
 public class SlayerSpawnMessageFilter extends SimpleChatFilter {
 	public SlayerSpawnMessageFilter() {
-		super("^(?:SLAYER BOSS! The|MINIBOSS! A) .+ spawned!$");
+		super("^SLAYER BOSS! The .+ spawned!$");
 	}
 
 	@Override

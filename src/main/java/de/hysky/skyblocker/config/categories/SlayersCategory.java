@@ -111,6 +111,14 @@ public class SlayersCategory {
 								newValue -> config.slayers.hideSlayerSpawnMessage = newValue)
 						.controller(ConfigUtils.createEnumController())
 						.build())
+				.option(Option.<ChatFilterResult>createBuilder()
+						.name(Component.translatable("skyblocker.config.slayer.hideMiniBossSpawnMessage"))
+						.tags(CommonTags.ADDED_IN_6_0_0)
+						.binding(defaults.slayers.hideMiniBossSpawnMessage,
+								() -> config.slayers.hideMiniBossSpawnMessage,
+								newValue -> config.slayers.hideMiniBossSpawnMessage = newValue)
+						.controller(ConfigUtils.createEnumController())
+						.build())
 				.option(Option.<Boolean>createBuilder()
 						.name(Component.translatable("skyblocker.config.slayer.highlightUnclaimedRewards"))
 						.description(Component.translatable("skyblocker.config.slayer.highlightUnclaimedRewards.@Tooltip"))

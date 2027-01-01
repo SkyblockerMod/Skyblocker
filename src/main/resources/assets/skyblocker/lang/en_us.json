@@ -1271,7 +1271,9 @@
   "skyblocker.config.slayer.endermanSlayer.highlightNukekubiHeads": "Nukekubi Head Highlighting",
   "skyblocker.config.slayer.endermanSlayer.lazerTimer": "Lazer Timer",
 
-  "skyblocker.config.slayer.hideSlayerSpawnMessage": "Hide Slayer Miniboss/Boss Spawn Messages",
+  "skyblocker.config.slayer.hideMiniBossSpawnMessage": "Hide Slayer Miniboss Spawn Messages",
+
+  "skyblocker.config.slayer.hideSlayerSpawnMessage": "Hide Slayer Boss Spawn Messages",
 
   "skyblocker.config.slayer.highlightColor": "Miniboss Highlight Color",
 

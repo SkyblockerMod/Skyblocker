@@ -38,6 +38,8 @@ public class SlayersConfig {
 
 	public ChatFilterResult hideSlayerSpawnMessage = ChatFilterResult.PASS;
 
+	public ChatFilterResult hideMiniBossSpawnMessage = ChatFilterResult.PASS;
+
 	public boolean highlightUnclaimedRewards = true;
 
 	public CallMaddox callMaddox = new CallMaddox();
