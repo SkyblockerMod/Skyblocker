@@ -1,15 +1,24 @@
 package de.hysky.skyblocker.config.configs;
 
 import java.awt.Color;
+import java.util.ArrayList;
+import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.resources.language.I18n;
 
+import de.hysky.skyblocker.skyblock.dungeon.DungeonClass;
 import de.hysky.skyblocker.skyblock.dungeon.DungeonMapLabels;
 import de.hysky.skyblocker.utils.waypoint.Waypoint;
 
 public class DungeonsConfig {
 	public boolean fancyPartyFinder = false;
+
+	public boolean markTakenClass = true;
+
+	public PartyRequirements partyRequirements = new PartyRequirements();
+
+	public PartyLeader partyLeader = new PartyLeader();
 
 	public boolean croesusHelper = true;
 
@@ -73,6 +82,73 @@ public class DungeonsConfig {
 	public DungeonScore dungeonScore = new DungeonScore();
 
 	public DungeonChestProfit dungeonChestProfit = new DungeonChestProfit();
+
+	public static class PartyRequirements {
+		public MinimumCompletion minimumCompletion = MinimumCompletion.NONE;
+
+		/**
+		 * In seconds, 900 means there is no limit.
+		 */
+		public int maximumTime = 900;
+
+		/**
+		 * 0 means there is no minimum.
+		 */
+		public int minimumMagicalPower = 0;
+
+		/**
+		 * @return whether there is nothing to check. The maximum time needs a minimum completion.
+		 */
+		public boolean isEmpty() {
+			return minimumCompletion == MinimumCompletion.NONE && minimumMagicalPower == 0;
+		}
+	}
+
+	public enum MinimumCompletion {
+		NONE,
+		COMPLETED,
+		S,
+		S_PLUS;
+
+		@Override
+		public String toString() {
+			return I18n.get("skyblocker.config.dungeons.partyRequirements.minimumCompletion." + name());
+		}
+	}
+
+	public static class PartyLeader {
+		public boolean kickUnmetRequirements = false;
+
+		public boolean kickDuplicateClasses = false;
+
+		public DuplicateToKeep duplicateToKeep = DuplicateToKeep.FIRST;
+
+		public boolean onlyMyClass = false;
+
+		public List<DungeonClass> allowedDuplicates = new ArrayList<>();
+
+		/**
+		 * Any duplicate is allowed if nothing but these classes is missing.
+		 */
+		public List<DungeonClass> allowDuplicatesWhenMissing = new ArrayList<>();
+
+		public boolean announceKicks = false;
+
+		public boolean delistAlert = false;
+
+		public boolean enterWhenFull = false;
+	}
+
+	public enum DuplicateToKeep {
+		FIRST,
+		HIGHER_CLASS_LEVEL,
+		HIGHER_MAGICAL_POWER;
+
+		@Override
+		public String toString() {
+			return I18n.get("skyblocker.config.dungeons.partyLeader.duplicateToKeep." + name());
+		}
+	}
 
 	public static class DungeonMap {
 		public boolean enableMap = true;

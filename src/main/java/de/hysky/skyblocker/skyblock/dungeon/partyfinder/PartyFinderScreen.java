@@ -22,12 +22,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.SpriteIconButton;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
@@ -46,6 +49,9 @@ import de.hysky.skyblocker.SkyblockerMod;
 import de.hysky.skyblocker.annotations.Init;
 import de.hysky.skyblocker.config.SkyblockerConfigManager;
 import de.hysky.skyblocker.debug.Debug;
+import de.hysky.skyblocker.skyblock.dungeon.DungeonClass;
+import de.hysky.skyblocker.skyblock.dungeon.SelectedDungeonClass;
+import de.hysky.skyblocker.utils.Constants;
 import de.hysky.skyblocker.utils.ContainerUtils;
 import de.hysky.skyblocker.utils.ItemUtils;
 import de.hysky.skyblocker.utils.Utils;
@@ -57,8 +63,14 @@ public class PartyFinderScreen extends Screen {
 			SkyblockerMod.id("party_finder/background"),
 			Identifier.withDefaultNamespace("social_interactions/background"));
 	protected static final Identifier SEARCH_ICON_TEXTURE = Identifier.withDefaultNamespace("icon/search");
+	private static final WidgetSprites REFRESH_SPRITES = new WidgetSprites(SkyblockerMod.id("party_finder/refresh"), SkyblockerMod.id("party_finder/refresh_disabled"), SkyblockerMod.id("party_finder/refresh"));
 	protected static final Component SEARCH_TEXT = Component.translatable("gui.socialInteractions.search_hint").withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.GRAY);
 	public static boolean isInKuudraPartyFinder = false;
+	private static boolean askedForClass = false;
+	/**
+	 * How long to wait for slow stats before the parties are sorted without them.
+	 */
+	private static final long MAX_CHECK_TIME = 5000;
 
 	public static boolean DEBUG = false;
 	public static final List<String> possibleInventoryNames = List.of(
@@ -169,14 +181,15 @@ public class PartyFinderScreen extends Screen {
 		searchField.setHint(SEARCH_TEXT);
 		searchField.setResponder(s -> partyEntryListWidget.setSearch(s));
 		// Refresh button
-		refreshButton = Button.builder(Component.literal("⟳").setStyle(Style.EMPTY.withColor(ChatFormatting.GREEN)), _ -> {
+		refreshButton = SpriteIconButton.builder(Component.translatable("skyblocker.partyFinder.refresh"), _ -> {
 					if (refreshSlotId != -1) {
 						clickAndWaitForServer(refreshSlotId);
 						resetScroll = true;
 					}
-				})
-				.pos(searchField.getX() + searchField.getWidth() + 12 * 2, searchField.getY())
-				.size(12, 12).build();
+				}, true)
+				.size(12, 12)
+				.sprite(REFRESH_SPRITES, 8, 8).build();
+		refreshButton.setPosition(searchField.getX() + searchField.getWidth() + 12 * 2, searchField.getY());
 		refreshButton.active = false;
 
 		// Prev and next page buttons
@@ -289,8 +302,8 @@ public class PartyFinderScreen extends Screen {
 				graphics.text(font, String.valueOf(settingsButtonSlotId), settingsButton.getX() + settingsButton.getWidth() / 2, Math.max(0, settingsButton.getY() - 8), CommonColors.WHITE, true);
 			}
 		}
-		if (isWaitingForServer()) {
-			String s = "Waiting for server...";
+		if (isWaitingForServer() || checkingRequirements) {
+			String s = isWaitingForServer() ? "Waiting for server..." : "Checking players...";
 			graphics.text(font, s, this.width - font.width(s) - 5, this.height - font.lineHeight - 2, CommonColors.WHITE, true);
 		}
 	}
@@ -376,6 +389,7 @@ public class PartyFinderScreen extends Screen {
 		signTextSlot = slot;
 		this.sign = sign;
 		waitingForServer = false;
+		setFocused(settingsContainer);
 		if (!settingsContainer.handleSign(sign, slot)) abort();
 	}
 
@@ -474,14 +488,62 @@ public class PartyFinderScreen extends Screen {
 			// Remove the party if it's already in the list from the search results
 			parties.removeIf(party -> party.partyLeader != null
 					&& party.partyLeader.name.getString().equals((playerName)));
-			parties.add(new PartyEntry.YourParty(title, ItemUtils.getLore(yourPartyStack), this, deListSlotId));
+			PartyEntry yourParty = new PartyEntry.YourParty(title, ItemUtils.getLore(yourPartyStack), this, deListSlotId);
+			FinderGroup.setFloor(yourParty.dungeonFloor);
+			parties.add(yourParty);
 		}
+		if (SkyblockerConfigManager.get().dungeons.markTakenClass) markTakenClass(parties);
 		this.partyEntryListWidget.setEntries(parties);
 
 		if (resetScroll) {
 			resetScroll = false;
 			partyEntryListWidget.setScrollAmount(0);
 		}
+	}
+
+	private boolean checkingRequirements = false;
+	private long checkStart;
+	private long lastSort;
+
+	/**
+	 * Checks the players against the requirements and moves the parties which don't meet them down once all of them are known,
+	 * so the list doesn't move with every loaded player.
+	 */
+	private void tickRequirements() {
+		if (currentPage != Page.FINDER || SkyblockerConfigManager.get().dungeons.partyRequirements.isEmpty()) return;
+		boolean checking = partyEntryListWidget.checkRequirements();
+		long now = System.currentTimeMillis();
+		if (checking && !checkingRequirements) checkStart = now;
+		if (checkingRequirements && (!checking || now - checkStart > MAX_CHECK_TIME)) {
+			checkStart = now;
+			// Otherwise the party under the mouse would move away
+			if (partyEntryListWidget.isSingleFloor()) {
+				partyEntryListWidget.updateDisplay();
+				lastSort = now;
+			}
+		}
+		checkingRequirements = checking;
+	}
+
+	private void markTakenClass(List<PartyEntry> parties) {
+		DungeonClass ownClass = SelectedDungeonClass.get();
+		if (ownClass == DungeonClass.UNKNOWN) {
+			askForClass();
+			return;
+		}
+		for (PartyEntry party : parties) {
+			if (!(party instanceof PartyEntry.YourParty)) party.markIfClassTaken(ownClass);
+		}
+	}
+
+	/**
+	 * Tells the player once how to make the selected class known.
+	 */
+	static void askForClass() {
+		if (askedForClass) return;
+		askedForClass = true;
+		Minecraft.getInstance().player.sendSystemMessage(Constants.PREFIX.get().append(Component.translatable("skyblocker.partyFinder.unknownClass")
+				.withStyle(style -> style.withClickEvent(new ClickEvent.RunCommand("/widgets")))));
 	}
 
 	private boolean aborted = false;
@@ -512,6 +574,7 @@ public class PartyFinderScreen extends Screen {
 		super.tick();
 		// Slight delay to make sure all slots are received, because they are most of the time sent one at a time
 		if (dirty && System.currentTimeMillis() - dirtiedTime > 60) update();
+		tickRequirements();
 		assert this.minecraft.player != null;
 		if (!this.minecraft.player.isAlive() || this.minecraft.player.isRemoved() && currentPage != Page.SIGN) {
 			this.minecraft.player.closeContainer();
@@ -520,10 +583,15 @@ public class PartyFinderScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+		// The party under the mouse might have just changed
+		if (currentPage == Page.FINDER && System.currentTimeMillis() - lastSort < 300) return true;
 		if (settingsContainer != null && settingsContainer.hasOpenOption()) {
 			return settingsContainer.mouseClicked(click, doubled);
 		}
-		return super.mouseClicked(click, doubled);
+		boolean handled = super.mouseClicked(click, doubled);
+		// Focused buttons are highlighted, which looks like the last clicked button is still pressed
+		if (getFocused() instanceof Button) setFocused(null);
+		return handled;
 	}
 
 	public void clickAndWaitForServer(int slotID) {

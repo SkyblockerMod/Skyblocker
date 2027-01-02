@@ -5,15 +5,19 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.blaze3d.platform.InputConstants;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.joml.Matrix3x2fStack;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -37,12 +41,22 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
 
 import de.hysky.skyblocker.SkyblockerMod;
+import de.hysky.skyblocker.config.SkyblockerConfigManager;
+import de.hysky.skyblocker.skyblock.dungeon.DungeonClass;
 
 public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 	private static final Identifier PARTY_CARD_TEXTURE = SkyblockerMod.id("textures/gui/party_card.png");
 	private static final Identifier PARTY_CARD_TEXTURE_HOVER = SkyblockerMod.id("textures/gui/party_card_hover.png");
 	private static final Map<String, ResolvableProfile> SKULL_CACHE = new Object2ObjectOpenHashMap<>();
+	private static final int CARD_WIDTH = 336;
+	private static final int CARD_HEIGHT = 64;
+	private static final int MASTER_MODE_TEXT_COLOR = 0xFFAA0000;
+	private static final int LOCKED_OVERLAY_COLOR = 0x90000000;
+	private static final int UNMET_REQUIREMENT_TEXT_COLOR = 0xFFFFAA00;
+	private static final int CLASS_TAKEN_OVERLAY_COLOR = 0xA0200038;
+	private static final int CLASS_TAKEN_TEXT_COLOR = 0xFFC77DFF;
 	private static final Pattern NUMBERS_PATTERN = Pattern.compile("\\d+$");
+	private static final Pattern LOCK_REASON_PATTERN = Pattern.compile("Requires (?:Catacombs Level|a Class at Level) \\d+!|Complete previous floor first!|You must complete .+");
 
 	public static final Component JOIN_TEXT = Component.translatable("skyblocker.partyFinder.join");
 	protected final PartyFinderScreen screen;
@@ -51,6 +65,10 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 	Player partyLeader;
 	String floor = "???";
 	String dungeon = "???";
+	/**
+	 * {@code null} if this isn't a real party or the floor is unknown.
+	 */
+	@Nullable DungeonFloor dungeonFloor = null;
 	String note = "";
 	PropertyMap floorSkullProperties = PropertyMap.EMPTY;
 	Identifier partyLeaderSkin = DefaultPlayerSkin.getDefaultTexture();
@@ -65,6 +83,84 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 
 	boolean isLocked = false;
 	Component lockReason = Component.empty();
+	private DungeonClass takenClass = DungeonClass.UNKNOWN;
+	private @Nullable Component unmetRequirement = null;
+	private @Nullable CompletableFuture<Void> requirementCheck = null;
+
+	/**
+	 * @return whether the class of the player is already in this party. The party can still be joined.
+	 */
+	public boolean isClassTaken() {
+		return takenClass != DungeonClass.UNKNOWN;
+	}
+
+	/**
+	 * Marks this party if it already has a player with the given class.
+	 * Parties which can't be joined are left alone because their lock reason is more important.
+	 *
+	 * @param ownClass the class the player has selected, {@link DungeonClass#UNKNOWN} never marks the party
+	 */
+	void markIfClassTaken(DungeonClass ownClass) {
+		if (isLocked) return;
+		if (getPlayers().anyMatch(player -> player.dungeonClass == ownClass)) takenClass = ownClass;
+	}
+
+	/**
+	 * @return the leader and members, nobody if this isn't a real party such as {@link NoParties}
+	 */
+	private Stream<Player> getPlayers() {
+		return Stream.concat(Stream.of(partyMembers), Stream.ofNullable(partyLeader)).filter(Objects::nonNull);
+	}
+
+	/**
+	 * @return whether a player is known to not meet the requirements from the config. The party can still be joined.
+	 */
+	public boolean hasUnmetRequirement() {
+		return unmetRequirement != null;
+	}
+
+	boolean isCheckingRequirements() {
+		return requirementCheck != null && !requirementCheck.isDone();
+	}
+
+	/**
+	 * Loads the stats of all players and compares them with the requirements. Does nothing if this was already done.
+	 * Parties which are already below the others are skipped to save requests.
+	 */
+	void checkRequirements() {
+		DungeonFloor floor = dungeonFloor;
+		if (requirementCheck != null || slotID == -1 || isLocked || isClassTaken() || floor == null) return;
+		requirementCheck = CompletableFuture.allOf(getPlayers()
+				.map(player -> player.uuid
+						.thenCompose(uuid -> uuid.map(id -> DungeonStats.load(id, DungeonStats.CACHE_TIME)).orElseGet(() -> CompletableFuture.completedFuture(Optional.empty())))
+						.thenAcceptAsync(stats -> {
+							// Unknown stats don't count as an unmet requirement
+							if (stats.isEmpty() || unmetRequirement != null) return;
+							DungeonStats.UnmetRequirement unmet = stats.get().getUnmetRequirement(player.name.getString(), floor, SkyblockerConfigManager.get().dungeons.partyRequirements);
+							if (unmet != null) unmetRequirement = unmet.message();
+						}, Minecraft.getInstance()))
+				.toArray(CompletableFuture[]::new));
+	}
+
+	/**
+	 * @param line a line of the lore of a party
+	 * @return whether the line tells why the player can't join. Unknown reasons are recognized by their red color.
+	 */
+	static boolean isLockReason(Component line) {
+		String text = ChatFormatting.stripFormatting(line.getString());
+		// Members start with a space
+		if (text.startsWith(" ")) return false;
+		if (LOCK_REASON_PATTERN.matcher(text).matches()) return true;
+		// The color can be set for the whole line or only for its parts
+		return line.visit((style, part) -> part.isBlank() ? Optional.<Boolean>empty() : Optional.of(TextColor.RED.equals(style.getColor())), Style.EMPTY).orElse(false);
+	}
+
+	/**
+	 * @return whether both parties are for the same floor and mode
+	 */
+	boolean isSameFloor(PartyEntry other) {
+		return floor.equals(other.floor) && dungeon.equals(other.dungeon);
+	}
 
 
 	public PartyEntry(Component title, List<Component> tooltips, PartyFinderScreen screen, int slotID) {
@@ -115,7 +211,7 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 
 			} else if (lowerCase.contains("dungeon:")) {
 				dungeon = tooltipText.split(":")[1].trim();
-			} else if (!text.getSiblings().isEmpty() && Objects.equals(text.getSiblings().getFirst().getStyle().getColor(), TextColor.RED) && !lowerCase.startsWith(" ")) {
+			} else if (isLockReason(text)) {
 				isLocked = true;
 				lockReason = text;
 			} else if (lowerCase.contains("note:")) {
@@ -127,6 +223,8 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 				}
 			}
 		}
+
+		dungeonFloor = DungeonFloor.parse(dungeon, floor);
 
 		if (membersIndex != -1) {
 			for (int i = membersIndex, j = 0; i < membersIndex + 5; i++, j++) {
@@ -149,10 +247,13 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 				int classLevel = -1;
 				Matcher matcher = Pattern.compile("\\((\\d+)\\)").matcher(parts[1]);
 				if (matcher.find()) classLevel = Integer.parseInt(matcher.group(1));
-				Player player = new Player(playerName, className, classLevel);
+				Player player = new Player(playerName, DungeonClass.from(className), classLevel);
 
-				client.playerSkinRenderCache().lookup(ResolvableProfile.createUnresolved(playerNameTrim)).thenAccept(
-						gameProfile -> gameProfile.ifPresent(entry -> player.skinTexture = entry.playerSkin().body().texturePath()));
+				player.uuid = client.playerSkinRenderCache().lookup(ResolvableProfile.createUnresolved(playerNameTrim)).thenApply(
+						gameProfile -> gameProfile.map(entry -> {
+							player.skinTexture = entry.playerSkin().body().texturePath();
+							return entry.gameProfile().id();
+						}));
 
 				if (playerNameTrim.equals(partyHost)) {
 					partyLeader = player;
@@ -173,7 +274,7 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 			}
 		}
 		if (partyLeader == null) {
-			partyLeader = new Player(Component.literal("Error"), "Error", -1);
+			partyLeader = new Player(Component.literal("Error"), DungeonClass.UNKNOWN, -1);
 		}
 
 		client.playerSkinRenderCache().lookup(ResolvableProfile.createUnresolved(partyLeader.name.getString())).thenAccept(
@@ -194,8 +295,6 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 	public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
 		int x = this.getX();
 		int y = this.getY();
-		int entryWidth = this.getWidth();
-		int entryHeight = this.getHeight();
 		Matrix3x2fStack matrices = graphics.pose();
 		matrices.pushMatrix();
 		matrices.translate(x, y);
@@ -208,7 +307,9 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 		int mouseXLocal = mouseX - x;
 		int mouseYLocal = mouseY - y;
 
-		graphics.text(textRenderer, this.partyLeader.toText(), 18, 6, CommonColors.WHITE, true);
+		partyLeader.extractText(graphics, textRenderer, 18, 6);
+		// The overlay isn't shown when hovered
+		if (hovered && !isLocked && unmetRequirement != null) graphics.setTooltipForNextFrame(textRenderer, unmetRequirement, mouseX, mouseY);
 
 		if (PartyFinderScreen.DEBUG) {
 			graphics.text(textRenderer, String.valueOf(slotID), 166, 6, CommonColors.WHITE, true);
@@ -220,7 +321,7 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 		for (int i = 0; i < partyMembers.length; i++) {
 			Player partyMember = partyMembers[i];
 			if (partyMember == null) continue;
-			graphics.text(textRenderer, partyMember.toText(), 17 + 136 * (i % 2), 24 + 14 * (i / 2), CommonColors.WHITE);
+			partyMember.extractText(graphics, textRenderer, 17 + 136 * (i % 2), 24 + 14 * (i / 2));
 			PlayerFaceExtractor.extractRenderState(graphics, partyMember.skinTexture, 6 + 136 * (i % 2), 24 + 14 * (i / 2), 8, true, false, -1);
 		}
 
@@ -241,28 +342,42 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 		stack.set(DataComponents.PROFILE, SKULL_CACHE.computeIfAbsent("SkyblockerCustomPFSkull" + dungeon + floor, name -> ResolvableProfile.createResolved(new GameProfile(UUID.randomUUID(), name, floorSkullProperties))));
 		graphics.item(stack, 317, 3);
 
-		int textWidth = textRenderer.width(floor);
-		graphics.text(textRenderer, floor, 314 - textWidth, 7, 0xA0000000, false);
+		// Hypixel uses the same floor names in both modes
+		boolean masterMode = dungeonFloor != null && dungeonFloor.masterMode();
+		String floorText = masterMode ? dungeonFloor.toString() : floor;
+		int textWidth = textRenderer.width(floorText);
+		graphics.text(textRenderer, floorText, 314 - textWidth, 7, masterMode ? MASTER_MODE_TEXT_COLOR : 0xA0000000, false);
 
 		graphics.text(textRenderer, note, 5, 52, CommonColors.WHITE, true);
 
 		if (isLocked) {
-			graphics.fill(0, 0, entryWidth, entryHeight, 0x90000000); // darken
-			matrices.pushMatrix();
-			matrices.translate((float) entryWidth / 2, (float) entryHeight / 2);
-
-			int lockWidth = textRenderer.width(lockReason) + 6; // 3 px padding on both sides
-			int textHeight = textRenderer.lineHeight;
-
-			// The locked text can sometimes overlap with player names, so a background is drawn to make keep it visible.
-			graphics.fill(-lockWidth / 2, -2, lockWidth / 2, textHeight, 0x7F000000); // Colors.BLACK with 1/2 alpha
-			graphics.centeredText(textRenderer, lockReason, 0, 0, CommonColors.SOFT_RED);
-
-			matrices.popMatrix();
+			extractOverlay(graphics, textRenderer, lockReason, LOCKED_OVERLAY_COLOR, CommonColors.SOFT_RED);
+		} else if (!hovered && unmetRequirement != null) { // These parties can still be joined, so they are shown normally when hovered
+			extractOverlay(graphics, textRenderer, unmetRequirement, LOCKED_OVERLAY_COLOR, UNMET_REQUIREMENT_TEXT_COLOR);
+		} else if (!hovered && isClassTaken()) {
+			extractOverlay(graphics, textRenderer, Component.translatable("skyblocker.partyFinder.partyCard.classTaken", takenClass.displayName()), CLASS_TAKEN_OVERLAY_COLOR, CLASS_TAKEN_TEXT_COLOR);
 		}
 
 		matrices.popMatrix();
 
+	}
+
+	/**
+	 * Darkens the party card and draws a message in the center.
+	 */
+	private void extractOverlay(GuiGraphicsExtractor graphics, Font textRenderer, Component message, int overlayColor, int textColor) {
+		graphics.fill(0, 0, CARD_WIDTH, CARD_HEIGHT, overlayColor);
+		Matrix3x2fStack matrices = graphics.pose();
+		matrices.pushMatrix();
+		matrices.translate((float) CARD_WIDTH / 2, (float) CARD_HEIGHT / 2);
+
+		int messageWidth = textRenderer.width(message) + 6; // 3 px padding on both sides
+
+		// The message can sometimes overlap with player names, so a background is drawn to keep it visible.
+		graphics.fill(-messageWidth / 2, -2, messageWidth / 2, textRenderer.lineHeight, 0x7F000000); // Colors.BLACK with 1/2 alpha
+		graphics.centeredText(textRenderer, message, 0, 0, textColor);
+
+		matrices.popMatrix();
 	}
 
 	@Override
@@ -280,19 +395,24 @@ public class PartyEntry extends ContainerObjectSelectionList.Entry<PartyEntry> {
 
 	public static class Player {
 		public final Component name;
-		public final String dungeonClass;
+		public final DungeonClass dungeonClass;
 		public final int classLevel;
 		public Identifier skinTexture = DefaultPlayerSkin.getDefaultTexture();
+		private CompletableFuture<Optional<UUID>> uuid = CompletableFuture.completedFuture(Optional.empty());
 
-		Player(Component name, String dungeonClass, int classLevel) {
+		Player(Component name, DungeonClass dungeonClass, int classLevel) {
 			this.name = name;
 			this.dungeonClass = dungeonClass;
 			this.classLevel = classLevel;
 		}
 
-		public Component toText() {
-			char dClass = dungeonClass.isEmpty() ? '?' : dungeonClass.charAt(0);
-			return name.copy().append(Component.literal(" " + dClass + " " + classLevel).withStyle(ChatFormatting.YELLOW));
+		/**
+		 * Draws the name, class and class level in the color of the class.
+		 */
+		void extractText(GuiGraphicsExtractor graphics, Font textRenderer, int x, int y) {
+			char classLetter = dungeonClass == DungeonClass.UNKNOWN ? '?' : dungeonClass.displayName().charAt(0);
+			int color = dungeonClass == DungeonClass.UNKNOWN ? CommonColors.WHITE : dungeonClass.color();
+			graphics.text(textRenderer, name.getString() + " " + classLetter + " " + classLevel, x, y, color, true);
 		}
 	}
 

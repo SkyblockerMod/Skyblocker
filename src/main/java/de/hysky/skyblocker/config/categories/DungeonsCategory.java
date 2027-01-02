@@ -19,6 +19,7 @@ import de.hysky.skyblocker.config.CommonTags;
 import de.hysky.skyblocker.config.ConfigUtils;
 import de.hysky.skyblocker.config.SkyblockerConfig;
 import de.hysky.skyblocker.config.configs.DungeonsConfig;
+import de.hysky.skyblocker.skyblock.dungeon.DungeonClassSelectionScreen;
 import de.hysky.skyblocker.skyblock.dungeon.DungeonMapConfigScreen;
 import de.hysky.skyblocker.skyblock.dungeon.DungeonMapLabels;
 import de.hysky.skyblocker.skyblock.tabhud.config.WidgetsConfigurationScreen;
@@ -26,6 +27,85 @@ import de.hysky.skyblocker.utils.Location;
 import de.hysky.skyblocker.utils.waypoint.Waypoint.Type;
 
 public class DungeonsCategory {
+	private static OptionGroup createPartyLeaderGroup(SkyblockerConfig defaults, SkyblockerConfig config) {
+		return OptionGroup.createBuilder()
+				.name(Component.translatable("skyblocker.config.dungeons.partyLeader"))
+				.description(Component.translatable("skyblocker.config.dungeons.partyLeader.@Tooltip"))
+				.collapsed(true)
+				.option(Option.<Boolean>createBuilder()
+						.name(Component.translatable("skyblocker.config.dungeons.partyLeader.kickUnmetRequirements"))
+						.description(Component.translatable("skyblocker.config.dungeons.partyLeader.kickUnmetRequirements.@Tooltip"))
+						.binding(defaults.dungeons.partyLeader.kickUnmetRequirements,
+								() -> config.dungeons.partyLeader.kickUnmetRequirements,
+								newValue -> config.dungeons.partyLeader.kickUnmetRequirements = newValue)
+						.controller(ConfigUtils.createBooleanController())
+						.build())
+				.option(Option.<Boolean>createBuilder()
+						.name(Component.translatable("skyblocker.config.dungeons.partyLeader.kickDuplicateClasses"))
+						.description(Component.translatable("skyblocker.config.dungeons.partyLeader.kickDuplicateClasses.@Tooltip"))
+						.binding(defaults.dungeons.partyLeader.kickDuplicateClasses,
+								() -> config.dungeons.partyLeader.kickDuplicateClasses,
+								newValue -> config.dungeons.partyLeader.kickDuplicateClasses = newValue)
+						.controller(ConfigUtils.createBooleanController())
+						.build())
+				.option(Option.<DungeonsConfig.DuplicateToKeep>createBuilder()
+						.name(Component.translatable("skyblocker.config.dungeons.partyLeader.duplicateToKeep"))
+						.description(Component.translatable("skyblocker.config.dungeons.partyLeader.duplicateToKeep.@Tooltip"))
+						.binding(defaults.dungeons.partyLeader.duplicateToKeep,
+								() -> config.dungeons.partyLeader.duplicateToKeep,
+								newValue -> config.dungeons.partyLeader.duplicateToKeep = newValue)
+						.controller(ConfigUtils.createEnumController())
+						.build())
+				.option(Option.<Boolean>createBuilder()
+						.name(Component.translatable("skyblocker.config.dungeons.partyLeader.onlyMyClass"))
+						.description(Component.translatable("skyblocker.config.dungeons.partyLeader.onlyMyClass.@Tooltip"))
+						.binding(defaults.dungeons.partyLeader.onlyMyClass,
+								() -> config.dungeons.partyLeader.onlyMyClass,
+								newValue -> config.dungeons.partyLeader.onlyMyClass = newValue)
+						.controller(ConfigUtils.createBooleanController())
+						.build())
+				.option(ButtonOption.createBuilder()
+						.name(Component.translatable("skyblocker.config.dungeons.partyLeader.allowedDuplicates"))
+						.description(Component.translatable("skyblocker.config.dungeons.partyLeader.allowedDuplicates.@Tooltip"))
+						.prompt(Component.translatable("text.skyblocker.open"))
+						.action(screen -> Minecraft.getInstance().gui.setScreen(new DungeonClassSelectionScreen(screen,
+								Component.translatable("skyblocker.config.dungeons.partyLeader.allowedDuplicates"),
+								newConfig -> newConfig.dungeons.partyLeader.allowedDuplicates)))
+						.build())
+				.option(ButtonOption.createBuilder()
+						.name(Component.translatable("skyblocker.config.dungeons.partyLeader.allowDuplicatesWhenMissing"))
+						.description(Component.translatable("skyblocker.config.dungeons.partyLeader.allowDuplicatesWhenMissing.@Tooltip"))
+						.prompt(Component.translatable("text.skyblocker.open"))
+						.action(screen -> Minecraft.getInstance().gui.setScreen(new DungeonClassSelectionScreen(screen,
+								Component.translatable("skyblocker.config.dungeons.partyLeader.allowDuplicatesWhenMissing"),
+								newConfig -> newConfig.dungeons.partyLeader.allowDuplicatesWhenMissing)))
+						.build())
+				.option(Option.<Boolean>createBuilder()
+						.name(Component.translatable("skyblocker.config.dungeons.partyLeader.announceKicks"))
+						.description(Component.translatable("skyblocker.config.dungeons.partyLeader.announceKicks.@Tooltip"))
+						.binding(defaults.dungeons.partyLeader.announceKicks,
+								() -> config.dungeons.partyLeader.announceKicks,
+								newValue -> config.dungeons.partyLeader.announceKicks = newValue)
+						.controller(ConfigUtils.createBooleanController())
+						.build())
+				.option(Option.<Boolean>createBuilder()
+						.name(Component.translatable("skyblocker.config.dungeons.partyLeader.delistAlert"))
+						.description(Component.translatable("skyblocker.config.dungeons.partyLeader.delistAlert.@Tooltip"))
+						.binding(defaults.dungeons.partyLeader.delistAlert,
+								() -> config.dungeons.partyLeader.delistAlert,
+								newValue -> config.dungeons.partyLeader.delistAlert = newValue)
+						.controller(ConfigUtils.createBooleanController())
+						.build())
+				.option(Option.<Boolean>createBuilder()
+						.name(Component.translatable("skyblocker.config.dungeons.partyLeader.enterWhenFull"))
+						.description(Component.translatable("skyblocker.config.dungeons.partyLeader.enterWhenFull.@Tooltip"))
+						.binding(defaults.dungeons.partyLeader.enterWhenFull,
+								() -> config.dungeons.partyLeader.enterWhenFull,
+								newValue -> config.dungeons.partyLeader.enterWhenFull = newValue)
+						.controller(ConfigUtils.createBooleanController())
+						.build())
+				.build();
+	}
 
 	public static ConfigCategory create(SkyblockerConfig defaults, SkyblockerConfig config) {
 		return ConfigCategory.createBuilder()
@@ -38,6 +118,14 @@ public class DungeonsCategory {
 						.binding(defaults.dungeons.fancyPartyFinder,
 								() -> config.dungeons.fancyPartyFinder,
 								newValue -> config.dungeons.fancyPartyFinder = newValue)
+						.controller(ConfigUtils.createBooleanController())
+						.build())
+				.option(Option.<Boolean>createBuilder()
+						.name(Component.translatable("skyblocker.config.dungeons.markTakenClass"))
+						.description(Component.translatable("skyblocker.config.dungeons.markTakenClass.@Tooltip"))
+						.binding(defaults.dungeons.markTakenClass,
+								() -> config.dungeons.markTakenClass,
+								newValue -> config.dungeons.markTakenClass = newValue)
 						.controller(ConfigUtils.createBooleanController())
 						.build())
 				.option(Option.<Boolean>createBuilder()
@@ -142,6 +230,39 @@ public class DungeonsCategory {
 								newValue -> config.dungeons.bloodCampHelper = newValue)
 						.controller(ConfigUtils.createBooleanController())
 						.build())
+
+				// Party Finder Requirements
+				.group(OptionGroup.createBuilder()
+						.name(Component.translatable("skyblocker.config.dungeons.partyRequirements"))
+						.collapsed(true)
+						.option(Option.<DungeonsConfig.MinimumCompletion>createBuilder()
+								.name(Component.translatable("skyblocker.config.dungeons.partyRequirements.minimumCompletion"))
+								.description(Component.translatable("skyblocker.config.dungeons.partyRequirements.minimumCompletion.@Tooltip"))
+								.binding(defaults.dungeons.partyRequirements.minimumCompletion,
+										() -> config.dungeons.partyRequirements.minimumCompletion,
+										newValue -> config.dungeons.partyRequirements.minimumCompletion = newValue)
+								.controller(ConfigUtils.createEnumController())
+								.build())
+						.option(Option.<Integer>createBuilder()
+								.name(Component.translatable("skyblocker.config.dungeons.partyRequirements.maximumTime"))
+								.description(Component.translatable("skyblocker.config.dungeons.partyRequirements.maximumTime.@Tooltip"))
+								.binding(defaults.dungeons.partyRequirements.maximumTime,
+										() -> config.dungeons.partyRequirements.maximumTime,
+										newValue -> config.dungeons.partyRequirements.maximumTime = newValue)
+								.controller(IntegerController.createBuilder().range(120, 900).slider(5).build())
+								.build())
+						.option(Option.<Integer>createBuilder()
+								.name(Component.translatable("skyblocker.config.dungeons.partyRequirements.minimumMagicalPower"))
+								.description(Component.translatable("skyblocker.config.dungeons.partyRequirements.minimumMagicalPower.@Tooltip"))
+								.binding(defaults.dungeons.partyRequirements.minimumMagicalPower,
+										() -> config.dungeons.partyRequirements.minimumMagicalPower,
+										newValue -> config.dungeons.partyRequirements.minimumMagicalPower = newValue)
+								.controller(IntegerController.createBuilder().range(0, 2000).slider(10).build())
+								.build())
+						.build())
+
+				// Party Finder Leader
+				.group(createPartyLeaderGroup(defaults, config))
 
 				// Map
 				.group(OptionGroup.createBuilder()
